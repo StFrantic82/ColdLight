@@ -242,6 +242,7 @@
     ['Activation', 'Activation', 'Aktivierung'], ['Emplacement', 'Slot', 'Feld'], ['Professeur', 'Professor', 'Professor'], ['coût', 'cost', 'Kosten'],
     ['Annuler le dernier coup', 'Undo last move', 'Letzten Zug zurücknehmen'], ['Annuler le choix', 'Undo choice', 'Auswahl zurücknehmen'],
     ['Avancer le train de 1', 'Move the train 1 space', 'Zug 1 Feld vorrücken'], ['avancer le train de 1', 'move the train 1 space', 'Zug 1 Feld vorrücken'], ['aucun', 'none', 'keiner'], ['Média +1', 'Media +1', 'Medien +1'],
+    ['Clique une action en surbrillance sur le plateau, ou ton plateau perso.', 'Click a highlighted action on the board, or your player board.', 'Klicke eine hervorgehobene Aktion auf dem Plan oder dein Spielertableau.'], ['Poser un ouvrier ici', 'Place a worker here', 'Arbeiter hier einsetzen'],
   ];
   I.dict.en = {}; I.dict.de = {};
   T.forEach(([fr, en, de]) => { I.dict.en[fr] = en; I.dict.de[fr] = de; });

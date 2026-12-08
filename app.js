@@ -117,6 +117,7 @@
 
   // ---------- Rendu ----------
   function render() {
+    if (typeof hov !== 'undefined') hov.classList.add('hidden'); // l'élément survolé peut disparaître sans mouseout
     const S = G.S, ask = G.ask;
     const pc = pid => S.players[pid].color;
     $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> <span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
@@ -211,8 +212,9 @@
   // Choix cliquables sur le plateau (emplacements de construction)
   function picks() {
     const a = G && G.ask, P = {};
-    if (!a || a.type !== 'buildSpot') return P;
+    if (!a || (a.type !== 'buildSpot' && a.type !== 'turn')) return P;
     const p = G.cfg.players[a.pid]; if (p.bot || (G.online && !G.online.mine.includes(a.pid))) return P;
+    if (a.type === 'turn') { a.options.forEach(o => { const m = /^w(\d)$/.exec(o.key); if (m) P['w' + m[1]] = o; if (o.key === 'wb') P.board = o; }); return P; }
     a.options.forEach(o => { if (o.b === 'fs') P['f' + o.row + o.side] = o.key; else P['c' + o.ci + '_' + o.b] = o.key; });
     return P;
   }
@@ -229,7 +231,7 @@
     const pTip = (lab, o) => lab + ' ×' + o.mult + (o.cost ? ' (' + t('coût') + ' ' + effText(o.cost).replace(/\+/g, '') + ')' : '') + (o.bonus ? ' : ' + effText(o.bonus, u) : '');
     const imp = S.players.map(p => '<span class="iv" style="--pc:' + PC[p.color] + '">' + CL.impact(S, p.id, ci) + '</span>').join('');
     return '<div class="city ' + C.color + '">' +
-      '<div class="ch"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + '</span><span class="mk2">' + markers + '</span></div>' +
+      '<div class="ch' + (PK['w' + ci] ? ' pick" data-k="' + PK['w' + ci].key + '" title="' + esc(PK['w' + ci].label) : '') + '"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + (PK['w' + ci] && c.workers.length === S.n ? ' <small class="paytag">1 ' + t('crédit') + '</small>' : '') + '</span><span class="mk2">' + markers + '</span></div>' +
       '<div class="cgrid">' +
         '<div class="zone wz"><div class="zl">' + t('Ouvriers') + '</div><div class="wk">' + workers + '</div></div>' +
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
@@ -332,7 +334,7 @@
       '<div class="pbhead"><span class="nm">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (active ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span>' +
       '<span class="icons">' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span></div>' +
       '<div class="tabs">' + tabs + '</div>' +
-      '<div class="board"><img src="img/pboard_' + p.color + '.webp" alt="' + t('Plateau de ') + esc(p.name) + '">' + ov + '</div>' +
+      (() => { const PB2 = picks().board, mine = PB2 && G.ask.pid === p.id; return '<div class="board' + (mine ? ' pick" data-k="wb" title="' + esc(t('1 crédit + 2 bonus')) : '') + '"><img src="img/pboard_' + p.color + '.webp" alt="' + t('Plateau de ') + esc(p.name) + '">' + ov + (mine ? '<span class="picklab">' + t('Poser un ouvrier ici') + ' · ' + t('1 crédit + 2 bonus') + '</span>' : '') + '</div>'; })() +
       '<div class="dslots">' + discos + '</div></div>';
   }
   function scoreHtml(S) {
@@ -380,7 +382,8 @@
       return '<button class="free" data-k="' + esc(o.key) + '" title="' + esc(o.label) + '">' + ic + '<span>' + esc(o.label.replace(/^[^:]*: /, '')) + '</span></button>';
     }).join('');
     const end = byKey.end ? '<button class="free endturn" data-k="end">' + ICON.end + '<span>' + t('Fin du tour') + '</span></button>' : '';
-    return '<div class="turnpick">' + (wb || ask.options.some(o => /^w\d/.test(o.key)) ? '<div class="minimap">' + grid + '</div><div class="side">' + board + '</div>' : '') +
+    const hint = (wb || ask.options.some(o => /^w\d/.test(o.key))) ? '<div class="pickhint">' + t('Clique une action en surbrillance sur le plateau, ou ton plateau perso.') + '</div>' : '';
+    return '<div class="turnpick">' + hint +
       (free || end ? '<div class="frees">' + (free ? '<div class="fl">' + t('Actions gratuites') + '</div>' : '') + free + end + '</div>' : '') + '</div>';
   }
   function renderDecision() {
