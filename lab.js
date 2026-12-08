@@ -20,7 +20,7 @@
         prof: S.univ.filter(u => u.prof === pid).length, cc: S.univ.filter(u => u.cc === pid).length, stud,
         spies: p.spies.length, rows: p.cell.filter(r => r.every(x => x != null)).length,
         bld: Object.values(p.built).reduce((a, b) => a + b, 0), laps: p.train.laps * 12 + Math.max(0, p.train.pos),
-        not: p.notIdx, inf: p.inf, dec: dec[pid]
+        not: p.notIdx, inf: p.inf, dec: dec[pid], bt: ['fs', 'iu', 'obs', 'cc', 'found'].map(b => p.built[b] || 0)
       };
     });
     return { n, seat: S.order.slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), acts: S.players.map(p => Object.assign({}, p.acts)), first: S.players.map(p => p.first.slice()), fifth: S.fifthType, univ: S.univ.map(u => u.id), meta };

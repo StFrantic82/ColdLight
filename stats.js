@@ -9,7 +9,7 @@
   const COMP = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements'];
   const ACTS = ['logistics', 'patent', 'espionage', 'funding', 'build', 'research', 'board'];
   const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Financements non validés' };
-  const META = ['tr', 'st', 'sf', 'l1', 'fu', 'fv', 'dist', 'prof', 'cc', 'stud', 'spies', 'rows', 'bld', 'laps', 'not', 'inf', 'dec'];
+  const META = ['tr', 'st', 'sf', 'l1', 'fu', 'fv', 'dist', 'prof', 'cc', 'stud', 'spies', 'rows', 'bld', 'laps', 'not', 'inf', 'dec', 'bt'];
   let sec = 'ov';
   let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'expert', c: '30' }, view = { n: 'all', l: 'expert' };
   // Résultats du laboratoire gardés d'une session à l'autre (format compact, 3000 parties max)
@@ -118,7 +118,7 @@
     let body;
     if (sec === 'start') body = note + startBlock(M);
     else if (sec === 'cards') body = note + cardsBlock(results, M);
-    else if (sec === 'play') body = actionsBlock(results) + note + profileBlock(M);
+    else if (sec === 'play') body = actionsBlock(results) + note + buildBlock(M) + profileBlock(M);
     else body = byCount(results) + distBlock(results) + '<div class="labg"><div>' + posH + compH + '</div><div>' + srcH + '</div></div>';
     return kpi + nav + body;
   }
@@ -160,6 +160,24 @@
     return '<div class="labg labw"><div>' + disco + dist + '</div><div>' + fund + '</div></div>' + note2('« Validé » = part des joueurs qui ont pris la carte et l\'ont validée.');
   }
   // Profil des gagnants : moyennes gagnants / tous / derniers + corrélation avec le score
+  // Bâtiments : fréquence de construction et victoires
+  const BT = ['fs', 'iu', 'obs', 'cc', 'found'];
+  const bName = b => root.CL.BUILD[b] ? root.CL.BUILD[b].name : b, bIco = b => '<img class="bico" src="img/bld/' + b + '_black.webp" alt="">';
+  function buildBlock(M) {
+    const L = M.filter(r => r.meta.every(m => m && m.bt));
+    if (!L.length) return '<h4>' + esc(t('Bâtiments construits')) + '</h4><p class="muted">' + esc(t('Pas encore assez de parties (relance des simulations : les anciennes n\'ont pas ce détail).')) + '</p>';
+    const rows = BT.map((b, i) => { let n = 0, has = 0, cnt = 0, w = 0, exp = 0, wn = 0, en = 0, nn = 0, sc = 0;
+      L.forEach(r => r.meta.forEach((m, pid) => { n++; const c = m.bt[i]; cnt += c; const win = winOf(r, pid);
+        if (c > 0) { has++; w += win; exp += 1 / r.n; sc += r.scores[pid].total; } else { nn++; wn += win; en += 1 / r.n; } }));
+      const wr = has ? w / has : 0, ex = has ? exp / has : 0, d = wr - ex, wr0 = nn ? wn / nn : 0;
+      return '<tr><td data-sort="' + i + '">' + bIco(b) + ' ' + esc(bName(b)) + '</td><td data-sort="' + has / n + '">' + Math.round(100 * has / n) + ' %</td><td data-sort="' + cnt / n + '">' + (cnt / n).toFixed(2) + '</td><td data-sort="' + (has ? cnt / has : 0) + '">' + (has ? (cnt / has).toFixed(2) : '—') + '</td><td data-sort="' + wr + '">' + Math.round(100 * wr) + ' %</td><td data-sort="' + wr0 + '">' + (nn ? Math.round(100 * wr0) + ' %' : '—') + '</td><td data-sort="' + d + '" class="' + (d > .03 ? 'up' : d < -.03 ? 'down' : '') + '">' + (d >= 0 ? '+' : '') + Math.round(100 * d) + '</td><td data-sort="' + (has ? sc / has : 0) + '">' + (has ? (sc / has).toFixed(1) : '—') + '</td></tr>'; }).join('');
+    const tot = L.reduce((a, r) => a + r.meta.reduce((x, m) => x + m.bt.reduce((y, c) => y + c, 0), 0), 0) / L.reduce((a, r) => a + r.n, 0);
+    const head = ['Bâtiment', 'Joueurs qui en construisent', 'Nombre moyen par joueur', 'Nombre moyen (s\'il en construit)', 'Victoires (s\'il en construit)', 'Victoires (sinon)', 'Écart', 'Score moyen'];
+    const t1 = '<h4>' + esc(t('Bâtiments construits')) + '</h4><div class="scroll"><table class="st-t wt" data-id="bld"><thead><tr>' + head.map(h => '<th>' + esc(t(h)) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="muted small">' + esc(t('{n} bâtiments construits en moyenne par joueur et par partie, sur {g} parties.').replace('{n}', tot.toFixed(1)).replace('{g}', L.length)) + ' ' + esc(t('« Écart » = victoires de ceux qui en construisent moins la chance moyenne attendue, en points.')) + '</p>';
+    const t2 = winTable('bldn', t('Victoires selon le nombre construit'), L, (r, pid) => BT.map((b, i) => r.meta[pid].bt[i] ? b + ':' + r.meta[pid].bt[i] : null), k => { const [b, c] = k.split(':'); return { text: bName(b) + ' ×' + c, sort: BT.indexOf(b) + c }; }, { col: t('Bâtiment') });
+    return t1 + t2;
+  }
   function profileBlock(M) {
     if (!M.length) return '';
     const F = [['prof', 'Professeurs'], ['cc', 'Centres de recherche'], ['stud', 'Étudiants sur le plateau'], ['spies', 'Espions capturés'], ['rows', 'Lignes de cellule complètes'], ['bld', 'Bâtiments construits'],
