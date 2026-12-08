@@ -7,7 +7,8 @@ Adaptation jouable dans le navigateur du jeu **Cold Light** (Guillaume Montiage 
 - [x] Moteur de règles (`engine.js`), pur, sans DOM, utilisable sous Node et dans le navigateur
 - [x] Bots v1 : Hasard, Stratège (glouton, `node tests/arena.js`)
 - [x] Interface v1 (`index.html`, `app.js`) : sur cet écran et solo contre bots
-- [ ] Jeu en ligne (base de données de l'artefact Claude) et GitHub Pages
+- [x] GitHub Pages : https://stfrantic82.github.io/ColdLight/
+- [ ] Jeu en ligne (base de données de l'artefact Claude)
 
 ## Moteur
 Une partie = configuration (graine, joueurs) + liste de réponses. `new CL.Game(config, moves)` rejoue la partie ;

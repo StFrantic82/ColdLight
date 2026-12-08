@@ -6,6 +6,9 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - URL : https://claude.ai/artifact/YS7Vv1rhMtpiaJVdjqnec8 (slug fe8ce5c6-bc4e-4ee9-969f-ff7c8b786471)
 - Publication : index.html, data.js, engine.js, bots.js, app.js, img/ (images allégées par tools/build_images.py)
 
+## GitHub Pages
+- https://stfrantic82.github.io/ColdLight/ (branche main, racine) : modes sur cet écran et solo
+
 ## Direction graphique
 - Rétrofuturiste sobre, affiche scientifique des années 50 (réf. donnée : Manhattan Project) : pétrole #163c41, crème papier, orange signal #e0662a, moutarde #e2a92b ; titres Big Shoulders Display, texte Barlow / Barlow Condensed ; fiches à ombre décalée
 - Repère de niveau : de bonnes parties tournent autour de 100 PV (dit par l'auteur) ; les bots v1 font ~45
