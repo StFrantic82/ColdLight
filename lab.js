@@ -8,7 +8,7 @@
     while (g.ask) g.choose(B.pick(g, level));
     const S = g.S, src = S.players.map(() => ({}));
     S.log.forEach(l => { if (l.pid == null) return; const m = l.msg.match(/^([+-]?\d+) (?:PV|VP|SP) \((.*)\)$/); if (m) { const k = m[2].replace(/ (Nord|Sud|Centre)-(Ouest|Est)$/, ''); src[l.pid][k] = (src[l.pid][k] || 0) + +m[1]; } });
-    return { n, seat: S.order.slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), fifth: S.fifthType };
+    return { n, seat: S.order.slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), acts: S.players.map(p => Object.assign({}, p.acts)), first: S.players.map(p => p.first.slice()), fifth: S.fifthType };
   }
   // Agrège une liste de résumés
   function aggregate(list) {

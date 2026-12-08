@@ -764,6 +764,7 @@
       const o = yield* ask(S, pid, 'spendInf', tr('Tu as ') + ap + (ap > 1 ? tr(' points') : tr(' point')) + tr(' d\'action pour ') + ACTION_NAMES[action] + tr('. Dépenser de l\'Influence ?'), os, { force: true });
       p.inf -= o.n; ap += o.n;
     }
+    p.acts[action] = (p.acts[action] || 0) + 1; if (p.first.length < 3) p.first.push(action);
     yield* doAction(S, pid, action, ap);
   }
   function* turn(S, pid) {
@@ -788,7 +789,7 @@
       if (o.key.startsWith('fo')) { used.once = true; yield* useOnce(S, pid, o.id); continue; }
       if (o.key.startsWith('fd')) { yield* useDecade(S, pid, o.id); continue; }
       if (o.key === 'wb') {
-        p.workers--; p.c += 1; log(S, pid, tr('pose un ouvrier sur son plateau'));
+        p.workers--; p.c += 1; p.acts.board = (p.acts.board || 0) + 1; if (p.first.length < 3) p.first.push('board'); log(S, pid, tr('pose un ouvrier sur son plateau'));
         yield* anyBonus(S, pid, 2, true); done = true; continue;
       }
       yield* placeWorker(S, pid, o.ci); done = true;
@@ -899,7 +900,7 @@
       train: { pos: -1, tile: null, level1: false, laps: 0 }, built: { fs: 0, iu: 0, obs: 0, cc: 0, found: 0 },
       cell: [[null, null, null, null], [null, null, null, null], [null, null, null, null]], spies: [], spyDecade: 0,
       disco: [null, null, null, null, null, null], used: {}, tapped: {}, pendingInstant: [], fundings: [], distinctions: [],
-      patentMarker: false, fundMarker: false,
+      patentMarker: false, fundMarker: false, acts: {}, first: [],
     }));
     const actions = shuffle(ACTIONS.slice(), r), impacts = shuffle(D.impact.tiles.map(t => t.id), r);
     const fTok = shuffle(D.foundations.tokens.map(t => t.id), r);

@@ -7,16 +7,17 @@
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const PC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   const COMP = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements'];
+  const ACTS = ['logistics', 'patent', 'espionage', 'funding', 'build', 'research', 'board'];
   const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Financements non validés' };
   let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'moyen', c: '30' }, view = { n: 'all', l: 'all' };
   // Résultats du laboratoire gardés d'une session à l'autre (format compact, 3000 parties max)
   const LABK = 'coldlight-lab', LABMAX = 3000;
   function packOne(r, level) {
     const keys = []; const ki = k => { let i = keys.indexOf(k); if (i < 0) { keys.push(k); i = keys.length - 1; } return i; };
-    return { n: r.n, l: level, o: r.seat, w: r.winners, s: r.scores.map(x => COMP.map(c => x[c]).concat(x.total)), d: r.disco, k: keys, x: r.src.map(o => Object.entries(o).map(([k, v]) => [ki(k), v])) };
+    return { n: r.n, l: level, o: r.seat, w: r.winners, s: r.scores.map(x => COMP.map(c => x[c]).concat(x.total)), d: r.disco, k: keys, x: r.src.map(o => Object.entries(o).map(([k, v]) => [ki(k), v])), a: r.acts ? r.acts.map(o => ACTS.map(k => o[k] || 0)) : null, f: r.first ? r.first.map(l => l.map(k => ACTS.indexOf(k))) : null };
   }
   function unpack(c) {
-    return { n: c.n, level: c.l, seat: c.o, winners: c.w, scores: c.s.map(a => { const o = { total: a[6] }; COMP.forEach((k, i) => o[k] = a[i]); return o; }), disco: c.d, src: c.x.map(arr => Object.fromEntries(arr.map(([i, v]) => [c.k[i], v]))) };
+    return { n: c.n, level: c.l, seat: c.o, winners: c.w, scores: c.s.map(a => { const o = { total: a[6] }; COMP.forEach((k, i) => o[k] = a[i]); return o; }), disco: c.d, src: c.x.map(arr => Object.fromEntries(arr.map(([i, v]) => [c.k[i], v]))), acts: c.a ? c.a.map(a => Object.fromEntries(ACTS.map((k, i) => [k, a[i]]))) : null, first: c.f ? c.f.map(l => l.map(i => ACTS[i])) : null };
   }
   function loadLab() { try { return (JSON.parse(localStorage.getItem(LABK)) || []).map(unpack); } catch (e) { return []; } }
   let saved = null;
@@ -75,6 +76,31 @@
     if (!rows) return '';
     return '<h4>' + esc(t('Comparaison par nombre de joueurs')) + '</h4><div class="scroll"><table class="st-t"><thead><tr><th></th><th>' + esc(t('Parties')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Meilleur score')) + '</th>' + COMP.map(c => '<th>' + esc(t(COMPN[c])) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
+  const actName = k => k === 'board' ? t('Plateau perso') : root.CL.ACTION_NAMES[k];
+  const actIcon = k => k === 'board' ? '<span class="aico b" title="' + esc(actName(k)) + '">P</span>' : '<img class="aico" src="img/action/' + k + '.webp" title="' + esc(actName(k)) + '" alt="' + esc(actName(k)) + '">';
+  function actionsBlock(list) {
+    const L = list.filter(r => r.acts);
+    if (!L.length) return '';
+    const grp = { w: [], m: [], l: [] };
+    L.forEach(r => { const min = Math.min(...r.scores.map(s => s.total));
+      r.acts.forEach((a, pid) => { grp.m.push(a); if (r.winners.includes(pid)) grp.w.push(a); else if (r.scores[pid].total === min) grp.l.push(a); }); });
+    const avg = (arr, k) => arr.length ? arr.reduce((x, a) => x + (a[k] || 0), 0) / arr.length : 0;
+    const rows = ACTS.map(k => { const w = avg(grp.w, k), m = avg(grp.m, k), l = avg(grp.l, k);
+      return '<tr><td>' + actIcon(k) + ' ' + esc(actName(k)) + '</td><td class="' + (w > l + .3 ? 'up' : w < l - .3 ? 'down' : '') + '">' + w.toFixed(1) + '</td><td>' + m.toFixed(1) + '</td><td>' + l.toFixed(1) + '</td></tr>'; }).join('');
+    const tot = g => g.length ? (g.reduce((x, a) => x + ACTS.reduce((y, k) => y + (a[k] || 0), 0), 0) / g.length).toFixed(1) : '—';
+    const actsH = '<h4>' + esc(t('Actions effectuées par partie (moyenne par joueur)')) + '</h4><div class="scroll"><table class="st-t acts"><thead><tr><th>' + esc(t('Action')) + '</th><th>' + esc(t('Gagnants')) + '</th><th>' + esc(t('Moyenne')) + '</th><th>' + esc(t('Perdants')) + '</th></tr></thead><tbody>' + rows +
+      '<tr class="tot"><td>' + esc(t('Total')) + '</td><td>' + tot(grp.w) + '</td><td>' + tot(grp.m) + '</td><td>' + tot(grp.l) + '</td></tr></tbody></table></div><p class="muted small">' + esc(t('Perdant = dernier de la partie.')) + '</p>';
+    // 3 premières actions (combinaison, ordre ignoré)
+    const combos = {};
+    L.filter(r => r.first).forEach(r => r.first.forEach((f, pid) => { if (f.length < 3) return; const key = f.slice().sort((a, b) => ACTS.indexOf(a) - ACTS.indexOf(b)).join('|');
+      const c = combos[key] = combos[key] || { key, n: 0, w: 0, exp: 0, score: 0 }; c.n++; c.score += r.scores[pid].total; c.exp += 1 / r.n; if (r.winners.includes(pid)) c.w += 1 / r.winners.length; }));
+    const minN = Math.max(3, Math.round(L.length / 100));
+    const cs = Object.values(combos).filter(c => c.n >= minN).sort((a, b) => b.w / b.n - a.w / a.n);
+    const firstH = '<h4>' + esc(t('Victoires selon les 3 premières actions')) + '</h4>' + (cs.length ? '<div class="scroll"><table class="st-t acts"><thead><tr><th>' + esc(t('3 premières actions')) + '</th><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Victoires')) + '</th><th>' + esc(t('Attendu')) + '</th><th>' + esc(t('Score moyen')) + '</th></tr></thead><tbody>' +
+      cs.map(c => { const wr = c.w / c.n, ex = c.exp / c.n; return '<tr><td class="combo3">' + c.key.split('|').map(actIcon).join('') + '</td><td>' + c.n + '</td><td class="' + (wr > ex + .05 ? 'up' : wr < ex - .05 ? 'down' : '') + '">' + Math.round(wr * 100) + ' %</td><td>' + Math.round(ex * 100) + ' %</td><td>' + (c.score / c.n).toFixed(1) + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="muted small">' + esc(t('Ordre ignoré. « Attendu » = chance de victoire moyenne pour ce nombre de joueurs. Seules les combinaisons jouées au moins {n} fois sont listées.').replace('{n}', minN)) + '</p>' : '<p class="muted">' + esc(t('Pas encore assez de parties.')) + '</p>');
+    return '<div class="labg"><div>' + actsH + '</div><div>' + firstH + '</div></div>';
+  }
   function labResults() {
     const results = filtered();
     if (!results.length) return '<p class="st-empty">' + esc(t('Lancez une simulation pour voir les résultats : victoires par place, composition des scores, valeur des Brevets.')) + '</p>';
@@ -90,7 +116,7 @@
     const ds = Object.values(A.disco).filter(d => d.owned >= 2).map(d => ({ ...d, avg: d.score / d.owned, wr: d.wins / d.owned })).sort((a, b) => b.avg - a.avg);
     const dH = '<h4>' + esc(t('Brevets : score moyen de leurs propriétaires')) + '</h4><div class="scroll"><table class="st-t"><thead><tr><th>' + esc(t('Brevet')) + '</th><th>' + esc(t('Pris')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Victoires')) + '</th></tr></thead><tbody>' +
       ds.map(d => '<tr><td><img src="img/disco/' + d.id + '.webp" data-zoom="img/disco/' + d.id + '.webp" alt=""> ' + esc(root.CL.DISCO[d.id].name) + '</td><td>' + d.owned + '</td><td>' + d.avg.toFixed(1) + '</td><td>' + Math.round(d.wr * 100) + ' %</td></tr>').join('') + '</tbody></table></div>';
-    return kpi + byCount(results) + '<div class="labg"><div>' + posH + compH + '</div><div>' + srcH + '</div></div>' + dH;
+    return kpi + byCount(results) + actionsBlock(results) + '<div class="labg"><div>' + posH + compH + '</div><div>' + srcH + '</div></div>' + dH;
   }
   function startLab() {
     if (running) { running.stop(); return; }
