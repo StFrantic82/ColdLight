@@ -167,3 +167,8 @@ Variante trainc : score 93,1 → 86,6 ; Logistique 2,97 → 2,64 actions, écart
 | D | 59 | 47 % | 93,5 | 3,37 | 17,3 |
 | E | 42 | 60 % | 104,0 | 3,93 | 22,5 |
 Duels E contre une autre tuile : 60 % de victoires, +10,1 PV. E + Logistique ≥ 4 : 72 % / 109 PV (autres tuiles + Logistique ≥ 4 : 60 % / 98,5).
+
+### Proposition de tuiles Train de départ équilibrées (Expert, 2 j., `TV=v3 node tests/train-e.js`)
+v3 : A Impact 2, +2 crédits +2 Influence · B Impact 3, +2 savoir · C Impact 2, +1 déplacement · D Impact 1, +1 déplacement, +2 blueprints · E Impact 1, +1 déplacement, avancer le train de 2 à la pose.
+Résultat sur 240 parties (480 joueurs) : A 47 % / 96,9 · B 50 % / 95,4 · C 50 % / 95,2 · D 51 % / 97,3 · E 53 % / 97,8 (actuel : A 45 · B 42 · C 59 · D 47 · E 60 %, E 104 PV).
+Essais intermédiaires : v1 (A +2c+1inf, D +2b+1c) → A 38 %, D 59 % ; v2 (E avance de 3) → E 65 %.
