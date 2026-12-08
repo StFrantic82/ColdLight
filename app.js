@@ -350,6 +350,7 @@
   }
   function renderDecision() {
     const S = G.S, ask = G.ask, el = $('#decision');
+    el.classList.toggle('compact', !!ask && ask.type === 'combo');
     if (!ask) { el.innerHTML = '<div class="q">' + t('Partie terminée.') + '</div><div class="opts"><button class="primary" id="again">' + t('Nouvelle partie') + '</button></div>'; $('#again').onclick = () => { store.del(SAVE); showSetup(); }; return; }
     const p = S.players[ask.pid];
     if (G.online && !p.bot && !G.online.mine.includes(ask.pid)) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(t('En attente de')) + ' ' + esc(p.name) + '…</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
@@ -359,7 +360,8 @@
         const minor = ['done', 'no', 'end'].includes(o.key);
         if (ask.type === 'combo') {
           const c = S.combos[o.i];
-          return '<button data-k="' + esc(o.key) + '" class="combo" aria-label="' + esc(o.label) + '"><img src="' + img.start(c.start) + '" alt=""><img src="' + img.fund(c.fund) + '" alt=""><img class="tile" src="' + img.train(c.train) + '" alt=""></button>';
+          const z = (src, cls) => '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + src + '" data-zoom="' + src + '" alt="">';
+          return '<button data-k="' + esc(o.key) + '" class="combo" title="' + esc(o.label) + '" aria-label="' + esc(o.label) + '">' + z(img.start(c.start)) + z(img.fund(c.fund)) + z(img.train(c.train), 'tile') + '</button>';
         }
         const im = optImage(ask, o);
         return '<button data-k="' + esc(o.key) + '" class="' + (minor ? 'minor' : '') + '">' + (im ? '<img src="' + im + '" alt="">' : '') + '<span>' + esc(o.label) + '</span></button>';
