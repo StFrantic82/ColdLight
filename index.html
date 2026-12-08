@@ -242,6 +242,27 @@
   #decision .opts button.combo img { width: 92px; height: auto; flex: none; }
   #decision .opts button.combo img.tile { width: 110px; height: auto; object-fit: contain; align-self: center; }
   #decision .opts button.minor { background: transparent; color: var(--paper); border-color: #6d9a9f; box-shadow: 3px 3px 0 #0a1f22; }
+  .turnpick { display: flex; gap: 14px; align-items: stretch; flex-wrap: wrap; }
+  .minimap { display: grid; grid-template-columns: repeat(2, 200px); gap: 6px; }
+  .turnpick .side { display: flex; }
+  #decision .turnpick button.act { flex-direction: row; justify-content: flex-start; gap: 8px; max-width: none; width: 100%; min-height: 54px; padding: 6px 8px; color: #0c2428; text-align: left; box-shadow: 3px 3px 0 #0a1f22; }
+  #decision .turnpick button.act img { width: 36px; border-radius: 5px; flex: none; }
+  #decision .turnpick button.act svg { width: 40px; height: 40px; flex: none; }
+  .act .an { font: 800 18px "Big Shoulders Display", sans-serif; flex: 1; }
+  .act .aw { font: 600 12px "Barlow Condensed", sans-serif; white-space: nowrap; }
+  #decision .turnpick .act.orange { background: var(--c-orange); } #decision .turnpick .act.red { background: var(--c-red); } #decision .turnpick .act.yellow { background: var(--c-yellow); }
+  #decision .turnpick .act.purple { background: var(--c-purple); } #decision .turnpick .act.blue { background: var(--c-blue); } #decision .turnpick .act.green { background: var(--c-green); }
+  #decision .turnpick .act.board { background: var(--paper); flex-direction: column; justify-content: center; align-items: center; text-align: center; width: 150px; }
+  #decision .turnpick .act.board svg { width: 58px; height: 58px; }
+  #decision .turnpick .act.on { outline: 3px solid var(--mustard); outline-offset: 1px; }
+  #decision .turnpick .act.on:hover { box-shadow: 5px 5px 0 var(--orange); }
+  #decision .turnpick .act.off { opacity: .35; cursor: not-allowed; filter: grayscale(.6); box-shadow: none; transform: none; }
+  .frees { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+  .frees .fl { font: 700 14px "Barlow Condensed", sans-serif; color: var(--mustard); }
+  #decision .turnpick button.free { flex-direction: row; gap: 8px; justify-content: flex-start; max-width: 300px; text-align: left; padding: 6px 10px; }
+  #decision .turnpick button.free svg, #decision .turnpick button.free img { width: 30px; height: auto; flex: none; border-radius: 3px; }
+  #decision .turnpick button.endturn { background: var(--orange); color: #fff; border-color: #0c2428; }
+  @media (max-width: 640px) { .minimap { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } .turnpick .side { width: 100%; } #decision .turnpick .act.board { width: 100%; flex-direction: row; } }
   #zoom { position: fixed; inset: 0; background: #0c2428e6; display: flex; align-items: center; justify-content: center; z-index: 20; }
   #zoom img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 8px 8px 0 #000a; }
 </style>

@@ -163,13 +163,39 @@
     }
     return null;
   }
+  // Mini plateau : 6 villes en 2 colonnes × 3 lignes + plateau perso ; actions gratuites en icônes
+  const ICON = {
+    board: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="9" width="32" height="22" rx="2" fill="#f6eedd" stroke="#0c2428" stroke-width="2.5"/><rect x="8" y="13" width="10" height="7" fill="#e0662a"/><rect x="22" y="13" width="10" height="7" fill="#1f5c63"/><rect x="8" y="23" width="24" height="4" fill="#e2a92b"/></svg>',
+    fv: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="3" fill="#7b5a44" stroke="#0c2428" stroke-width="2.5"/><path d="M14 21l5 5 9-11" fill="none" stroke="#7ee08a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fp: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="6" fill="#0c2428"/><path d="M8 35c0-8 5-13 12-13s12 5 12 13z" fill="#0c2428"/><path d="M8 9l12-5 12 5-12 5z" fill="#e2a92b" stroke="#0c2428" stroke-width="1.5"/></svg>',
+    end: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 20h18M22 12l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  function turnPicker(S, ask) {
+    const byKey = {}; ask.options.forEach(o => byKey[o.key] = o);
+    const cell = ci => {
+      const c = S.cities[ci], C = CL.CITIES[ci], o = byKey['w' + ci], full = c.workers.length >= S.n + 1, pay = c.workers.length === S.n;
+      return '<button class="act ' + C.color + (o ? ' on' : ' off') + '"' + (o ? ' data-k="' + o.key + '"' : ' disabled') + ' title="' + esc(o ? o.label : 'Indisponible') + '">' +
+        '<img src="' + img.action(c.action) + '" alt=""><span class="an">' + CL.ACTION_NAMES[c.action] + '</span>' +
+        '<span class="aw">' + c.workers.map(w => dot(S.players[w].color)).join('') + (full ? ' complet' : pay ? ' · 1 crédit' : '') + '</span></button>';
+    };
+    const grid = [0, 1, 2].map(r => cell(CL.CITIES.findIndex(c => c.row === r && c.col === 0)) + cell(CL.CITIES.findIndex(c => c.row === r && c.col === 1))).join('');
+    const wb = byKey.wb;
+    const board = '<button class="act board' + (wb ? ' on' : ' off') + '"' + (wb ? ' data-k="wb"' : ' disabled') + ' title="1 crédit + 2 bonus différents">' + ICON.board + '<span class="an">Plateau perso</span><span class="aw">1 crédit + 2 bonus</span></button>';
+    const free = ask.options.filter(o => !o.key.startsWith('w') && o.key !== 'end').map(o => {
+      const ic = o.key === 'fv' ? ICON.fv : o.key === 'fp' ? ICON.fp : '<img src="' + img.disco(o.id) + '" alt="">';
+      return '<button class="free" data-k="' + esc(o.key) + '" title="' + esc(o.label) + '">' + ic + '<span>' + esc(o.label.replace(/^Action gratuite : /, '')) + '</span></button>';
+    }).join('');
+    const end = byKey.end ? '<button class="free endturn" data-k="end">' + ICON.end + '<span>Fin du tour</span></button>' : '';
+    return '<div class="turnpick">' + (wb || ask.options.some(o => /^w\d/.test(o.key)) ? '<div class="minimap">' + grid + '</div><div class="side">' + board + '</div>' : '') +
+      (free || end ? '<div class="frees">' + (free ? '<div class="fl">Actions gratuites</div>' : '') + free + end + '</div>' : '') + '</div>';
+  }
   function renderDecision() {
     const S = G.S, ask = G.ask, el = $('#decision');
     if (!ask) { el.innerHTML = '<div class="q">Partie terminée.</div><div class="opts"><button class="primary" id="again">Nouvelle partie</button></div>'; $('#again').onclick = () => { store.del(SAVE); showSetup(); }; return; }
     const p = S.players[ask.pid];
     if (p.bot) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' réfléchit…</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' — ' + esc(ask.text) + '</div><div class="opts">' +
-      ask.options.map((o, i) => {
+      (ask.type === 'turn' ? turnPicker(S, ask) : ask.options.map((o, i) => {
         const minor = ['done', 'no', 'end'].includes(o.key);
         if (ask.type === 'combo') {
           const c = S.combos[o.i];
@@ -177,7 +203,7 @@
         }
         const im = optImage(ask, o);
         return '<button data-k="' + esc(o.key) + '" class="' + (minor ? 'minor' : '') + '">' + (im ? '<img src="' + im + '" alt="">' : '') + '<span>' + esc(o.label) + '</span></button>';
-      }).join('') + '</div>';
+      }).join('')) + '</div>';
     el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k));
   }
 
