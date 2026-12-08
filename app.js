@@ -121,21 +121,26 @@
   function playerHtml(S, p, active) {
     const tile = p.train.tile ? (p.train.level1 ? CL.TRAIN_L1 : CL.TRAIN_START)[p.train.tile] : null;
     const cell = [0, 1, 2].map(i => [0, 1, 2, 3].map(j => { const s = p.cell[i][j], c = CL.CELL[i][j]; return '<div class="c" title="' + c.req + '+' + (c.c ? ' coût ' + Object.entries(c.c).map(([k, v]) => v + ' ' + CL.RES_NAMES[k]).join('') : '') + '">' + (s != null ? I(img.spy(s)) : c.req + '+') + '</div>'; }).join('') + '<div class="vp">' + CL.CELL_ROW_VP[i] + ' PV</div>').join('');
-    const discos = p.disco.map((id, i) => id == null ? '<div class="d">' + CL.DISCO_SLOT_COST[i] + ' 📗</div>' : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))).join('');
+    const discos = p.disco.map((id, i) => id == null ? '<div class="d"><span class="coin k sm">' + CL.DISCO_SLOT_COST[i] + '</span></div>' : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))).join('');
     const funds = p.fundings.map(f => '<div class="f">' + I(img.fund(f.id), '', CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>').join('');
-    const blt = CL.BUILD_KEYS.map(b => CL.BUILD[b].name.split(' ')[0] + ' ' + p.built[b] + '/' + CL.BUILD[b].levels.length).join(' · ');
+    const tok = (cls, n, label, sub) => '<div class="tok" title="' + esc(label) + '"><span class="coin ' + cls + '">' + n + '</span><span class="tl">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>';
+    const bl = CL.BUILD_KEYS.map(b => '<span class="bld' + (p.built[b] ? ' on' : '') + '">' + { fs: 'Field', iu: 'Intel', obs: 'Obs', cc: 'Conf', found: 'Found' }[b] + ' ' + p.built[b] + '/' + CL.BUILD[b].levels.length + '</span>').join('');
+    const nt = CL.NOT_LEVEL.map((lv, i) => '<span class="nc' + (i <= p.notIdx ? ' on' : '') + (CL.NOT_GATE[i] ? ' gate' : '') + '" title="Niveau ' + lv + (CL.NOT_GATE[i] ? ' (2 savoir pour entrer)' : '') + '">' + lv + '</span>').join('');
+    const md = [0, 1, 2, 3, 4, 5].map(i => '<span class="nc' + (i <= p.media ? ' on' : '') + '" title="' + (['Départ', '1', '1950', '1960', '1970', '5'][i]) + '">' + (['S', '1', '50', '60', '70', '5'][i]) + '</span>').join('');
     return '<div class="panel player ' + p.color + (active ? ' active' : '') + '">' +
-      '<div class="head"><span>' + dot(p.color) + ' ' + esc(p.name) + (p.bot ? ' <span class="muted">(bot)</span>' : '') + '</span><span>' + p.vp + ' PV</span></div>' +
-      '<div class="res"><span>📗 savoir <b>' + p.k + '</b></span><span>📘 blueprint <b>' + p.b + '</b></span><span>🪙 crédit <b>' + p.c + '</b></span><span>✋ Influence <b>' + p.inf + '</b>/6</span>' +
-      '<span>🎖 Notoriété niv. <b>' + CL.NOT_LEVEL[p.notIdx] + '</b> (case ' + (p.notIdx + 1) + '/9)</span><span>🎙 Média <b>' + p.media + '</b>/5 (+' + p.mediaVal + ')</span>' +
-      '<span>Ouvriers <b>' + p.workers + '</b></span><span>Étudiants en réserve <b>' + p.students + '</b></span>' +
-      '<span>🚂 ' + (p.train.pos < 0 ? 'au départ' : CL.CITIES[CL.TRAIN[p.train.pos]].name) + ', Impact ' + CL.trainImpact(p) + (tile && tile.extraMove ? ', +' + tile.extraMove + ' déplacement' : '') + '</span></div>' +
-      '<div class="small muted">' + blt + '</div>' +
-      '<div class="label" style="margin-top:6px">Cellule</div><div class="cell">' + cell + '</div>' +
-      '<div class="label" style="margin-top:6px">Découvertes</div><div class="discos">' + discos + '</div>' +
-      (p.fundings.length ? '<div class="label" style="margin-top:6px">Financements</div><div class="funds">' + funds + '</div>' : '') +
-      (p.distinctions.length ? '<div class="label" style="margin-top:6px">Distinctions</div><div class="funds">' + p.distinctions.map(d => I(img.dist(d), '', CL.DIST[d].text).replace('<img', '<img style="width:70px"')).join('') + '</div>' : '') +
-      '</div>';
+      '<div class="head"><span class="nm">' + esc(p.name) + (p.bot ? ' <small>bot</small>' : '') + (active ? ' <small class="turn">à jouer</small>' : '') + '</span>' +
+      '<span class="vpstar" title="Points de victoire"><svg viewBox="-20 -20 40 40" aria-hidden="true"><polygon points="' + Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 13 : 19, a = i * Math.PI / 8; return (r * Math.sin(a)).toFixed(1) + ',' + (-r * Math.cos(a)).toFixed(1); }).join(' ') + '"/></svg><b>' + p.vp + '</b></span></div>' +
+      '<div class="body">' +
+      '<div class="toks">' + tok('k', p.k, 'savoir') + tok('b', p.b, 'blueprint') + tok('c', p.c, 'crédit') + tok('i', p.inf, 'Influence', '/6') +
+      tok('w', p.workers, 'ouvriers') + tok('s', p.students, 'étudiants') + tok('t', CL.trainImpact(p), 'train', (p.train.pos < 0 ? 'départ' : CL.CITIES[CL.TRAIN[p.train.pos]].name) + (tile && tile.extraMove ? ' · +' + tile.extraMove : '')) + '</div>' +
+      '<div class="track"><span class="tn">Notoriété</span>' + nt + '</div>' +
+      '<div class="track"><span class="tn">Média +' + p.mediaVal + '</span>' + md + '</div>' +
+      '<div class="blds2">' + bl + '</div>' +
+      '<div class="sec">Cellule</div><div class="cell">' + cell + '</div>' +
+      '<div class="sec">Découvertes</div><div class="discos">' + discos + '</div>' +
+      (p.fundings.length ? '<div class="sec">Financements</div><div class="funds">' + funds + '</div>' : '') +
+      (p.distinctions.length ? '<div class="sec">Distinctions</div><div class="funds">' + p.distinctions.map(d => I(img.dist(d), '', CL.DIST[d].text).replace('<img', '<img style="width:70px"')).join('') + '</div>' : '') +
+      '</div></div>';
   }
   function scoreHtml(S) {
     const rows = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements', 'total'];
@@ -164,9 +169,15 @@
     const p = S.players[ask.pid];
     if (p.bot) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' réfléchit…</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' — ' + esc(ask.text) + '</div><div class="opts">' +
-      ask.options.map((o, i) => { const im = optImage(ask, o); const minor = ['done', 'no', 'end'].includes(o.key);
-        return '<button data-k="' + esc(o.key) + '" class="' + (minor ? 'minor' : '') + '">' + (im ? '<img src="' + im + '" alt="">' : '') + '<span>' + esc(o.label) + '</span>' +
-          (ask.type === 'combo' ? '<span style="display:flex;gap:4px"><img src="' + img.fund(S.combos[o.i].fund) + '" style="width:60px"><img src="' + img.train(S.combos[o.i].train) + '" style="width:60px"></span>' : '') + '</button>'; }).join('') + '</div>';
+      ask.options.map((o, i) => {
+        const minor = ['done', 'no', 'end'].includes(o.key);
+        if (ask.type === 'combo') {
+          const c = S.combos[o.i];
+          return '<button data-k="' + esc(o.key) + '" class="combo" aria-label="' + esc(o.label) + '"><img src="' + img.start(c.start) + '" alt=""><img src="' + img.fund(c.fund) + '" alt=""><img class="tile" src="' + img.train(c.train) + '" alt=""></button>';
+        }
+        const im = optImage(ask, o);
+        return '<button data-k="' + esc(o.key) + '" class="' + (minor ? 'minor' : '') + '">' + (im ? '<img src="' + im + '" alt="">' : '') + '<span>' + esc(o.label) + '</span></button>';
+      }).join('') + '</div>';
     el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k));
   }
 
