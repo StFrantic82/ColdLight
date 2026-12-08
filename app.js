@@ -226,7 +226,10 @@
     const PK = picks();
     const c = S.cities[ci], C = CL.CITIES[ci], u = S.univ[ci], ud = CL.UNIV[u.id], tile = CL.IMPACT[c.impact], pc = pid => S.players[pid].color;
     const cap = S.n + 1;
-    const workers = Array.from({ length: cap }, (_, i) => c.workers[i] != null ? pawn.worker(pc(c.workers[i])) : '<span class="hole' + (i === cap - 1 ? ' pay' : '') + '"' + (i === cap - 1 ? ' title="1 ' + t('crédit') + '"' : '') + '></span>').join('');
+    const pw = PK['w' + ci], me = pw && G.ask.pid, C0 = CL.CITIES[ci];
+    const power = pw ? Math.max(...[x => x.row === C0.row, x => x.col === C0.col].map(f => S.cities.reduce((n, cc, i) => n + (f(CL.CITIES[i]) ? cc.workers.filter(w => w === me).length : 0), 1))) + (c.build.cc != null ? 1 : 0) : 0;
+    const workers = Array.from({ length: cap }, (_, i) => { if (c.workers[i] != null) return pawn.worker(pc(c.workers[i])); const pay = i === cap - 1, nxt = pw && i === c.workers.length;
+      return '<span class="ws' + (pay ? ' pay' : '') + (nxt ? ' pick" data-k="' + pw.key : '') + '" title="' + esc(nxt ? pw.label + ' · ' + t('Puissance') + ' ' + power + (c.build.cc != null ? ' (' + t('dont +1 Centre de conférence') + ')' : '') + ' ' + t('avant Influence') : pay ? '1 ' + t('crédit') : t('Emplacement d\'ouvrier')) + '">' + (nxt ? '<b>' + power + '</b>' : '') + (pay ? '<i class="wcost">−1</i>' : '') + '</span>'; }).join('');
     const spies = C.spySlots.map(n => { const s = c.spies[n], k = PK['s' + n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : k ? '<span class="spyw pick" data-k="' + k.key + '" title="' + esc(k.label) + '"><img class="spy" src="' + img.spy(s) + '" alt=""><small class="paytag">' + k.cost + '</small></span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
     const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs' + (PK['c' + ci + '_' + b] ? ' pick" data-k="' + PK['c' + ci + '_' + b] : '') + '" title="' + BLD_SHORT[b] + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<img class="bghost" src="img/bld/' + b + '_black.webp" alt="">')) + '</span>').join('');
     const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : '<span class="hole r"></span>').join('');
@@ -235,9 +238,8 @@
     const pTip = (lab, o) => lab + ' ×' + o.mult + (o.cost ? ' (' + t('coût') + ' ' + effText(o.cost).replace(/\+/g, '') + ')' : '') + (o.bonus ? ' : ' + effText(o.bonus, u) : '');
     const imp = S.players.map(p => '<span class="iv" style="--pc:' + PC[p.color] + '">' + CL.impact(S, p.id, ci) + '</span>').join('');
     return '<div class="city ' + C.color + '">' +
-      '<div class="ch' + (PK['w' + ci] ? ' pick" data-k="' + PK['w' + ci].key + '" title="' + esc(PK['w' + ci].label) : '') + '"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + (PK['w' + ci] && c.workers.length === S.n ? ' <small class="paytag">1 ' + t('crédit') + '</small>' : '') + '</span><span class="mk2">' + markers + '</span></div>' +
+      '<div class="ch' + (pw ? ' can' : '') + '"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + '</span><span class="wk" title="' + t('Ouvriers') + '">' + workers + '</span><span class="mk2">' + markers + '</span></div>' +
       '<div class="cgrid">' +
-        '<div class="zone wz"><div class="zl">' + t('Ouvriers') + '</div><div class="wk">' + workers + '</div></div>' +
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
         '<div class="zone iz" title="' + esc(tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV')) + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
@@ -313,7 +315,7 @@
     const media = [0, 1, 2, 3, 4, 5].map(i => '<div class="ms' + ([2, 3, 4].includes(i) ? ' dec' : '') + (i - 2 === S.decade ? ' now' : '') + '"><span>' + [t('Départ'), '1', '1950', '1960', '1970', '5'][i] + '</span><div>' + S.players.filter(p => p.media === i).sort((a, b) => a.mediaStamp - b.mediaStamp).map(p => pawn.disc(p.color)).join('') + '</div></div>').join('');
     const order = S.order.map((pid, i) => '<span class="ord">' + (i + 1) + ' ' + pawn.disc(pc(pid)) + '</span>').join('');
     return '<div class="trk"><div class="tl2">' + t('Ordre du tour') + '</div><div class="ords">' + order + '</div></div>' +
-      '<div class="trk"><div class="tl2">' + t('Piste Média') + '</div><div class="media">' + media + '</div></div>';
+      '<div class="trk"><div class="tl2">' + ICN.media('') + ' ' + t('Piste Média') + '</div><div class="media">' + media + '</div></div>';
   }
 
   function playerHtml(S, p, active) {
@@ -387,7 +389,7 @@
       return '<button class="free" data-k="' + esc(o.key) + '" title="' + esc(o.label) + '">' + ic + '<span>' + esc(o.label.replace(/^[^:]*: /, '')) + '</span></button>';
     }).join('');
     const end = byKey.end ? '<button class="free endturn" data-k="end">' + ICON.end + '<span>' + t('Fin du tour') + '</span></button>' : '';
-    const hint = (wb || ask.options.some(o => /^w\d/.test(o.key))) ? '<div class="pickhint">' + t('Clique une action en surbrillance sur le plateau, ou ton plateau perso.') + '</div>' : '';
+    const hint = (wb || ask.options.some(o => /^w\d/.test(o.key))) ? '<div class="pickhint">' + t('Clique un emplacement d\'ouvrier en surbrillance (le chiffre = puissance de l\'action), ou ton plateau perso.') + '</div>' : '';
     return '<div class="turnpick">' + hint +
       (free || end ? '<div class="frees">' + (free ? '<div class="fl">' + t('Actions gratuites') + '</div>' : '') + free + end + '</div>' : '') + '</div>';
   }
