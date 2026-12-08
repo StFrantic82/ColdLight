@@ -13,6 +13,12 @@
     v += p.fundings.filter(x => x.v).length * w.fundV + p.fundings.filter(x => !x.v).length * w.fundU;
     S.univ.forEach(u => { v += [4, 5, 6].filter(s => u.slots[s] === pid).length * w.student + ((u.prof === pid) + (u.cc === pid)) * w.prof; });
     v += Object.values(p.built).reduce((a, b) => a + b, 0) * w.build + p.workers * w.worker + (p.train.pos + 1) * w.train;
+    // Revenus à venir : Financements validés (par type) et lignes de cellule, × décennies restantes
+    const R = 3 - S.decade, types = new Set(p.fundings.filter(x => x.v).map(x => CL.FUND[x.id].type)).size;
+    v += R * [0, 0, 2, 4, 7, 10, 15][types] * .8;
+    p.cell.forEach((row, i) => { const f = row.filter(x => x != null).length; v += R * CL.CELL_ROW_VP[i] * (f === 4 ? .9 : f * .12); });
+    // Financements validables : presque acquis
+    p.fundings.forEach(x => { if (!x.v && CL.fundCondition(S, pid, CL.FUND[x.id])) v += 1.5; });
     // Impact dans les villes décomptées cette décennie
     S.cities.forEach((c, ci) => {
       const t = CL.IMPACT[c.impact];
@@ -30,18 +36,32 @@
     if ((o.key === 'done' || o.key === 'no' || o.key === 'end') && os.length > 1 && rnd() < .7) o = os[Math.floor(rnd() * os.length)];
     return o.key;
   }
+  // Glouton à un coup (sert de politique interne aux simulations)
+  function oneStep(h, pid, w) {
+    const os = h.ask.options; if (os.length === 1) return os[0].key;
+    let best = os[0].key, bv = -Infinity;
+    for (const o of os) {
+      let v; try { v = value(new CL.Game(h.cfg, h.moves.concat([o.key])).S, pid, w); } catch (e) { v = -Infinity; }
+      if (v > bv) { bv = v; best = o.key; }
+    }
+    return best;
+  }
+  // Pour chaque option : on joue la suite de ses propres décisions (jusqu'à son prochain tour ou la main adverse), puis on évalue
+  function rollout(g, key, pid, w, limit) {
+    const h = new CL.Game(g.cfg, g.moves.concat([key]));
+    let n = 0;
+    while (h.ask && h.ask.pid === pid && h.ask.type !== 'turn' && n++ < limit) h.choose(oneStep(h, pid, w));
+    // après la pose : si le tour continue (actions gratuites), on évalue l'état
+    return value(h.S, pid, w);
+  }
   function pickGreedy(g, w) {
     const pid = g.ask.pid, os = g.ask.options;
     if (os.length === 1) return os[0].key;
     let best = null, bv = -Infinity;
     for (const o of os) {
       let v;
-      try {
-        const h = new CL.Game(g.cfg, g.moves.concat([o.key]));
-        // avance les questions qui suivent pour le même joueur avec le hasard léger : on évalue tel quel
-        v = value(h.S, pid, w);
-      } catch (e) { v = -Infinity; }
-      if (o.key === 'end' || o.key === 'done') v += 0.01; // à égalité, ne pas tourner en rond
+      try { v = rollout(g, o.key, pid, w, 12); } catch (e) { v = -Infinity; }
+      if (o.key === 'end' || o.key === 'done') v += 0.01;
       if (v > bv) { bv = v; best = o.key; }
     }
     return best;
