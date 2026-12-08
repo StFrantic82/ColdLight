@@ -397,9 +397,10 @@
   .kpi b { display: block; font: 900 30px "Big Shoulders Display", sans-serif; color: var(--orange); } .kpi span { font: 600 14px "Barlow Condensed", sans-serif; color: var(--petrol2); }
   table.st-t { border-collapse: collapse; width: 100%; font-size: 14px; } .st-t th { text-align: left; font: 700 14px "Barlow Condensed", sans-serif; color: var(--petrol2); border-bottom: 2px solid #0c2428; padding: 5px 6px; }
   .st-t td { border-bottom: 1px solid var(--line); padding: 5px 6px; vertical-align: middle; } .st-t td img { width: 26px; vertical-align: middle; border-radius: 2px; cursor: zoom-in; }
-  .st-t td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+  .st-t td:nth-child(n+2) { font-variant-numeric: tabular-nums; } .st-t td:first-child { white-space: nowrap; }
   .sp2 { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; white-space: nowrap; } .sp2 i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #0c2428; } .sp2.win b { color: var(--orange); }
   .labf { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; } .labf label { display: flex; gap: 6px; align-items: center; font: 600 15px "Barlow Condensed", sans-serif; }
+  .labv { margin-top: -6px; } button.minor2 { min-height: 0; padding: 4px 10px; font-size: 14px; box-shadow: 2px 2px 0 #0c2428; }
   .lablab { font: 700 15px "Barlow Condensed", sans-serif; color: var(--petrol2); } .seg.sm button { padding: 5px 10px; font-size: 14px; }
   .labf select { font: 500 15px Barlow, sans-serif; padding: 6px 8px; border: 2px solid #0c2428; border-radius: 4px; background: #fffaf0; }
   .labg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 8px 28px; } .labg h4, #stats h4 { font: 800 19px "Big Shoulders Display", sans-serif; color: var(--petrol); margin: 12px 0 6px; }
@@ -433,6 +434,7 @@
 <script src="data.js"></script>
 <script src="i18n.js"></script>
 <script src="engine.js"></script>
+<script src="bots-weights.js"></script>
 <script src="bots.js"></script>
 <script src="lab.js"></script>
 <script src="stats.js"></script>
