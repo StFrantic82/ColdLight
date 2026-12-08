@@ -13,7 +13,7 @@ function stats(g, pid) {
   const cellVp = rows.reduce((a, n, i) => a + (n === 4 ? CL.CELL_ROW_VP[i] * 3 : 0), 0);
   return { score: g.S.scores[pid].total, esp: p.acts.espionage || 0, spies: p.spies.length, full: rows.filter(n => n === 4).length, cellVpApprox: cellVp };
 }
-function run(m, e, games, seed0, level = 'moyen') {
+function run(m, e, games, seed0, level = process.env.LEVEL || 'moyen') {
   const wA = variant(m, e), acc = { A: [], B: [], winA: 0 };
   for (let k = 0; k < games; k++) {
     const aSeat = k % 2, ws = aSeat ? [B.W, wA] : [wA, B.W];

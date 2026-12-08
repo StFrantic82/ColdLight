@@ -151,3 +151,9 @@ Régression score ~ nombre d'actions de chaque type (coefficients relatifs) et �
 | Colloque | 3,1 | 17,0 | −0,25 |
 | Plateau perso | 2,6 | 16,7 | −1,10 |
 Variante « trainc » (les 2 tronçons crédit ne donnent que 1 crédit) : score moyen 84,5 → 78,1 ; Logistique 2,9 → 2,6 actions ; écart gagnants-perdants en Logistique +1,04 → +0,77 (Logistique reste en tête avec les Brevets).
+
+### Refait au niveau Expert (celui de l'app) — `LEVEL=expert`
+Score moyen Expert vs Expert (2 j., Revenu, Première partie) : 93,1 (écart-type 22).
+Bot espion vs standard (40 parties) : règle actuelle 88,7 / 98,1 (27,5 % de victoires) ; lignes 6/8/10 + bonus 89,2 / 95,0 (55 %) ; lignes 8/10/12 + bonus 97,9 / 94,2 (57,5 %).
+Valeur des actions (80 parties) — coef. / gagnant−perdant : Logistique 18,0 / +0,69 ; Projet gouv. 18,3 / +0,14 ; Construction 18,3 / +0,44 ; Brevets 17,2 / +0,27 ; Colloque 12,7 / −0,14 ; Plateau 11,6 / −0,81 ; Contre-espionnage 11,4 / −0,61.
+Variante trainc : score 93,1 → 86,6 ; Logistique 2,97 → 2,64 actions, écart gagnants-perdants inchangé (+0,73).
