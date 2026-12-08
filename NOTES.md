@@ -80,3 +80,8 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - Points d'action : ligne OU colonne, la meilleure automatiquement ; Favor marker = marqueur Média
 
 - Super Conductivity = Construction, Optical Fibers = Financement, Pulsed X-Ray = Espionnage : icône Recherche erronée, corrigée dans assets/patents (originaux dans assets/patents/original)
+
+## Bot : jugement à long terme (déc. 2026)
+- `bots.js` : `feats(S, pid)` décrit une position (mêmes clés que les poids) ; valeur = somme pondérée. Nouvelles caractéristiques : `fundPot` (projets en main d'un type nouveau), `discoInc` (Brevets de revenu évalués selon l'état actuel), `cellPot` (lignes de cellule pondérées par la chance de trouver les espions manquants).
+- `bots-weights.js` contient `byDecade` : un jeu de poids par décennie = ½ poids d'auto-jeu (×2) + ½ régression du score final sur des positions de parties Expert (scripts hors dépôt : gather.js + régression ridge). PV acquis ≥ 1.
+- Duels contre l'ancien bot : 70 % puis 58 % de victoires (64 parties chacun), +7 à +26 PV ; PV de projets validés 9,6 → 13,5. Lignes de cellule : pas d'amélioration nette.
