@@ -200,8 +200,8 @@
   .label { font: 700 14px "Barlow Condensed", sans-serif; color: var(--petrol2); margin-bottom: 5px; border-bottom: 1.5px solid var(--line); padding-bottom: 2px; }
   .rows3 { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: start; }
   .rowcards { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; }
-  .rowcards .slot { position: relative; text-align: center; }
-  .cost { position: absolute; top: -6px; left: -4px; z-index: 1; } .cost svg.ic.ap { width: 26px; height: 34px; }
+  .rowcards .slot { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .cost { position: static; display: block; line-height: 0; } .cost svg.ic.ap { width: 22px; height: 28px; }
   .rowcards { padding-top: 8px; }
   svg.ic text.r { fill: #e0362a; stroke: #fff; stroke-width: 2.5px; }
   img.card { width: 92px; border-radius: 5px; display: block; cursor: zoom-in; }
