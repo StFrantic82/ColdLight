@@ -5,7 +5,7 @@
   const decadeLabel = d => CL_I18N.lang === 'fr' ? 'Années ' + d : t('décennie').replace('{d}', d);
   const COLORS = ['blue', 'green', 'red', 'yellow'], COLOR_NAMES = { blue: 'Bleu', green: 'Vert', red: 'Rouge', yellow: 'Jaune' };
   const SAVE = 'coldlight-save';
-  let G = null, botTimer = null;
+  let G = null, botTimer = null; window.CL_DEBUG = () => G;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const dot = c => '<span class="dot ' + c + '"></span>';
@@ -114,7 +114,7 @@
   document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z && z.isConnected && !z.closest('#decision')) { $('#zoom').innerHTML = '<img src="' + z.dataset.zoom + '">'; $('#zoom').classList.remove('hidden'); } });
   $('#zoom').onclick = () => $('#zoom').classList.add('hidden');
   document.addEventListener('click', e => { const b = e.target.closest('#players [data-k]'); if (b && G && G.ask) { e.stopPropagation(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
-  document.addEventListener('click', e => { const b = e.target.closest('#fund-row .pick[data-k], #disco-row .pick[data-k]'); if (b && G && G.ask) { e.stopPropagation(); e.preventDefault(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('#fund-row .pick[data-k], #disco-row .pick[data-k], #dist-row .pick[data-k]'); if (b && G && G.ask) { e.stopPropagation(); e.preventDefault(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   document.addEventListener('click', e => { const b = e.target.closest('#map .pick[data-k]'); if (b && G && G.ask) { e.stopPropagation(); e.preventDefault(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   const hov = document.createElement('div'); hov.id = 'hover'; hov.className = 'hidden'; document.body.appendChild(hov);
   document.addEventListener('mouseover', e => { if (matchMedia('(hover: none)').matches) return; const z = e.target.closest('[data-zoom],[data-tip]'); if (!z) return; if (!z.dataset.zoom) { hov.classList.remove('half'); hov.innerHTML = '<div class="cap sm">' + esc(z.dataset.tip) + '</div><div class="zclone ' + esc(z.dataset.tipc || '') + '">' + z.outerHTML + '</div>'; hov.classList.remove('hidden'); return; } hov.innerHTML = (z.dataset.cap ? '<div class="cap">' + esc(z.dataset.cap) + '</div>' : '') + '<img src="' + z.dataset.zoom + '" alt="">'; hov.classList.toggle('half', /img\/(fund|disco)\//.test(z.dataset.zoom)); hov.classList.remove('hidden'); });
@@ -132,7 +132,7 @@
     const RP = picks(), rp = (kind, id) => G.ask && G.ask.type === kind && RP['card' + id] ? ' pick" data-k="' + RP['card' + id].key : '';
     $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot' + rp('pickFunding', id) + '"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].name + ' — ' + CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
     $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot' + rp('pickDisco', id) + '"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
-    $('#dist-row').innerHTML = S.distRow.map(id => '<div class="slot">' + I(img.dist(id), 'dist', CL.DIST[id].text) + '</div>').join('');
+    $('#dist-row').innerHTML = S.distRow.map(id => '<div class="slot' + rp('distinction', 'D' + id) + '">' + I(img.dist(id), 'dist', CL.DIST[id].text) + '</div>').join('');
     // Plateau redessiné
     $('#map').innerHTML = mapHtml(S);
     fitMap(S);
@@ -257,8 +257,16 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && oppView != null) { oppView = null; $('#oppmodal').classList.add('hidden'); } });
   function picks() {
     const a = G && G.ask, P = {};
-    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK', 'discoSlot', 'pickDisco', 'pickFunding', 'student'].includes(a.type)) return P;
+    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK', 'discoSlot', 'pickDisco', 'pickFunding', 'student', 'train', 'validate', 'promote', 'distinction', 'marker', 'pickBuild', 'penicillin', 'anyAction', 'spaceSuit'].includes(a.type)) return P;
     const p = G.cfg.players[a.pid]; if (p.bot || (G.online && !G.online.mine.includes(a.pid))) return P;
+    if (a.type === 'train') { const pos = G.S.players[a.pid].train.pos; a.options.forEach(o => { const n = +o.key.slice(1); if (n > 0) P['t' + (((pos + n) % 12) + 12) % 12] = o; }); return P; }
+    if (a.type === 'validate') { a.options.forEach(o => { if (o.i != null) P['v' + o.i] = o; }); return P; }
+    if (a.type === 'promote') { a.options.forEach(o => { if (o.ci != null) P['pr' + o.ci] = o; }); return P; }
+    if (a.type === 'distinction') { a.options.forEach(o => { P['card' + 'D' + o.dist] = o; }); return P; }
+    if (a.type === 'marker') { a.options.forEach(o => { P['m' + o.ci] = o; }); return P; }
+    if (a.type === 'pickBuild' || a.type === 'penicillin') { a.options.forEach(o => { if (o.key !== 'done') P['b_' + o.key] = o; }); return P; }
+    if (a.type === 'anyAction') { a.options.forEach(o => { P['act_' + o.key] = o; }); return P; }
+    if (a.type === 'spaceSuit') { a.options.forEach(o => { P['su' + o.ci] = o; }); return P; }
     if (a.type === 'pickDisco' || a.type === 'pickFunding') { a.options.forEach(o => { if (o.id != null && /^[df]/.test(o.key)) P['card' + o.id] = o; }); return P; }
     if (a.type === 'student') { a.options.forEach(o => { if (o.ci != null) P['u' + o.ci + '_' + o.s] = o; }); return P; }
     if (a.type === 'discoSlot') { a.options.forEach(o => { P['d' + o.i] = o; }); return P; }
@@ -278,19 +286,19 @@
       return '<span class="ws' + (pay ? ' pay' : '') + (nxt ? ' pick" data-k="' + pw.key : '') + '" data-tip="' + esc(nxt ? pw.label + ' · ' + t('Puissance') + ' ' + power + (c.build.cc != null ? ' (' + t('dont +1 Centre de conférence') + ')' : '') + ' ' + t('avant Influence') : pay ? '1 ' + t('crédit') : t('Emplacement d\'ouvrier')) + '">' + (nxt ? '<b>' + power + '</b>' : '') + (pay ? '<i class="wcost">' + ICN.c(-1) + '</i>' : '') + '</span>'; }).join('');
     const spies = C.spySlots.map(n => { const s = c.spies[n], k = PK['s' + n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : k ? '<span class="spyw pick" data-k="' + k.key + '" title="' + esc(k.label) + '"><img class="spy" src="' + img.spy(s) + '" alt=""><small class="paytag">' + k.cost + '</small></span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
     const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs' + (PK['c' + ci + '_' + b] ? ' pick" data-k="' + PK['c' + ci + '_' + b] : '') + '" data-tip="' + esc(BLD_SHORT[b] + ' — ' + (c.build[b] != null ? t('construit par') + ' ' + S.players[c.build[b]].name : b === 'found' && c.foundToken ? CL.FOUND[c.foundToken].text : t('libre'))) + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<img class="bghost" src="img/bld/' + b + '_black.webp" alt="">')) + '</span>').join('');
-    const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : '<span class="hole r"></span>').join('');
-    const slot = (who, lab, cls, eff, tip) => { const k = PK['u' + ci + '_' + lab]; return '<span class="us ' + (cls || '') + (eff ? ' fx' : '') + (k ? ' pick' : '') + '"' + (k ? ' data-k="' + k.key + '"' : '') + ' data-tip="' + esc((k ? t('Placer un étudiant ici') + ' · ' : '') + (tip || lab)) + '" data-tipc="city ' + C.color + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span>'; };
+    const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : i === c.markers.length && PK['m' + ci] ? '<span class="hole r pick" data-k="' + PK['m' + ci].key + '" title="' + esc(t('Placer ton marqueur ici (+1 Impact)')) + '"></span>' : '<span class="hole r"></span>').join('');
+    const slot = (who, lab, cls, eff, tip) => { const k = PK['u' + ci + '_' + lab] || (who != null && G.ask && who === G.ask.pid && /^\d$/.test(lab) && PK['pr' + ci]) || null; return '<span class="us ' + (cls || '') + (eff ? ' fx' : '') + (k ? ' pick' : '') + '"' + (k ? ' data-k="' + k.key + '"' : '') + ' data-tip="' + esc((k ? (k.key[0] === 'p' ? t('Promouvoir en professeur') : t('Placer un étudiant ici')) + ' · ' : '') + (tip || lab)) + '" data-tipc="city ' + C.color + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span>'; };
     const pslot = (who, mult, icon, eff, tip) => '<span class="usw"><small class="mlt">×' + mult + '</small><span class="us pr' + (eff ? ' fx' : '') + '" data-tip="' + esc(tip) + '" data-tipc="city ' + C.color + '">' + (who != null ? pawn.student(pc(who)) : '<span class="pic">' + icon + '</span>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span></span>';
     const sTip = n => t('Emplacement') + ' ' + n + ' : ' + effText(ud.slots[n], u);
     const pTip = (lab, o) => lab + ' ×' + o.mult + (o.cost ? ' (' + t('coût') + ' ' + effText(o.cost).replace(/\+/g, '') + ')' : '') + (o.bonus ? ' : ' + effText(o.bonus, u) : '');
     const imp = S.players.map(p => '<span class="iv" style="--pc:' + PC[p.color] + '">' + CL.impact(S, p.id, ci) + '</span>').join('');
     return '<div class="city ' + C.color + '">' +
-      '<div class="ch' + (pw ? ' can' : '') + '"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + '</span><span class="wk" title="' + t('Ouvriers') + '">' + workers + '</span><span class="mk2">' + markers + '</span></div>' +
+      '<div class="ch' + (pw ? ' can' : '') + (PK['act_' + c.action] ? ' pick" data-k="' + PK['act_' + c.action].key : '') + '"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + '</span><span class="wk" title="' + t('Ouvriers') + '">' + workers + '</span><span class="mk2">' + markers + '</span></div>' +
       '<div class="cgrid">' +
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
         '<div class="zone iz" title="' + esc(tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV')) + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
-        '<div class="zone uz"><div class="uh"><span class="un" data-univ="' + ci + '" title="' + esc(t('Voir le récapitulatif')) + '">' + esc(ud.name) + '</span>' + 
+        '<div class="zone uz' + (PK['su' + ci] ? ' pick" data-k="' + PK['su' + ci].key + '" title="' + esc(t('Gagner le bonus de cette université')) : '') + '"><div class="uh"><span class="un" data-univ="' + ci + '" title="' + esc(t('Voir le récapitulatif')) + '">' + esc(ud.name) + '</span>' + 
           '</div>' +
           '<div class="ur">' + (ud.slots[4] ? slot(u.slots[4], '4', '', effIcon(ud.slots[4], u), sTip(4)) : slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus'))) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) +
           '<span class="sep"></span>' +
@@ -328,7 +336,8 @@
         g += '<foreignObject x="' + x + '" y="' + (y - 36) + '" width="27" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="fo col">' + Object.entries(seg).map(([k, n]) => resIcon(k, n)).join('') + '</div></foreignObject>'; });
     }
     // arrêts
-    pts.forEach(([x, y], i) => { g += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#f6eedd" stroke="#0c2428" stroke-width="2.5"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" class="stn">' + (i + 1) + '</text>'; });
+    const TP = picks();
+    pts.forEach(([x, y], i) => { const tk = TP['t' + i]; g += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#f6eedd" stroke="#0c2428" stroke-width="2.5"' + (tk ? ' class="pick tstop" data-k="' + tk.key + '"><title>' + esc(tk.label) + '</title></circle>' : '/>') + '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" class="stn">' + (i + 1) + '</text>'; });
     // départ
     g += '<path d="M92 ' + (TOT - 17) + ' L' + pts[0][0] + ' ' + (pts[0][1] + 14) + '" stroke="#0c2428" stroke-width="3" stroke-dasharray="5 5" fill="none"/><rect x="92" y="' + (TOT - 28) + '" width="56" height="23" rx="4" fill="#0c2428"/><text x="120" y="' + (TOT - 11) + '" text-anchor="middle" class="stw">' + t('Départ') + '</text>';
     // trains
@@ -372,14 +381,16 @@
     ov += '<span class="mk ' + p.color + '" style="' + at(PB.inf.x, PB.inf.y[p.inf]) + '" title="' + t('Influence') + ' ' + p.inf + '"></span>';
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (p.cell[i][j] != null) ov += '<img class="ov spy" src="' + img.spy(p.cell[i][j]) + '" data-zoom="' + img.spy(p.cell[i][j]) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '" alt="">';
     { const PKc = picks(); if (G.ask && G.ask.type === 'cell' && G.ask.pid === p.id) for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const o = PKc['cell' + i + j]; if (o) ov += '<span class="cpick" data-k="' + o.key + '" title="' + esc(o.label) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '"></span>'; } }
+    { const BP = G.ask && (G.ask.type === 'pickBuild' || G.ask.type === 'penicillin') && G.ask.pid === p.id ? picks() : {}; for (const b of CL.BUILD_KEYS) { const o = BP['b_' + b], xy = PB.build[b][p.built[b]]; if (o && xy) ov += '<span class="cpick bpk" data-k="' + o.key + '" title="' + esc(o.label) + '" style="' + at(xy[0], xy[1], 96, 96) + '"></span>'; } }
     for (const b of CL.BUILD_KEYS) PB.build[b].forEach((xy, i) => { if (i >= p.built[b]) ov += '<img class="bpiece" src="img/bld/' + b + '_' + p.color + '.webp" style="' + at(xy[0], xy[1], 78, 78) + '" title="' + CL.BUILD[b].name + ' (' + t('pas encore construit') + ')" alt="">'; });
     PB.students.forEach((xy, i) => { if (i < 6 - p.students) ov += '<span class="gone" style="' + at(xy[0], xy[1], 96, 110) + '"></span>'; });
     if (tile) ov += '<img class="ov" src="' + img.train(p.train.tile, p.train.level1) + '" data-zoom="' + img.train(p.train.tile, p.train.level1) + '" style="' + at(PB.train[0], PB.train[1], 175, 125) + '" alt="">';
     p.distinctions.forEach((d, i) => ov += '<img class="ov" src="' + img.dist(d) + '" data-zoom="' + img.dist(d) + '" data-cap="' + esc(CL.DIST[d].text) + '" style="' + at(PB.dist[0] + i * 26, PB.dist[1] + i * 22, 200, 104) + '" alt="">');
     if (!p.fundMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.fundMarker) + '" title="' + t('Marqueur Financement') + '"></span>';
     if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="' + t('Marqueur Brevet') + '"></span>';
+    const VP = G.ask && G.ask.type === 'validate' && G.ask.pid === p.id ? picks() : {};
     const byType = {}; p.fundings.forEach(f => (byType[CL.FUND[f.id].type] = byType[CL.FUND[f.id].type] || []).push(f));
-    const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => '<div class="fc">' + I(img.fund(f.id), '', CL.FUND[f.id].name + ' — ' + CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>').join('') + '</div>').join('');
+    const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => { const vk = G.ask && G.ask.pid === p.id && VP['v' + p.fundings.indexOf(f)]; return '<div class="fc' + (vk ? ' vpick" data-k="' + vk.key : '') + '">' + I(img.fund(f.id), '', CL.FUND[f.id].name + ' — ' + CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>'; }).join('') + '</div>').join('');
     const LINK = [null, ICN.inf(1), '<svg class="ic lk tr2" viewBox="0 0 52 24" aria-label="' + t('Avancer le train de 1') + '"><path d="M2 17V9h5V4h7v5h10l7 5v3z" fill="' + PC[p.color] + '" stroke="#0c2428" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="19" r="3.2" fill="#0c2428"/><circle cx="19" cy="19" r="3.2" fill="#0c2428"/><circle cx="27" cy="19" r="2.6" fill="#0c2428"/><path d="M34 5l7 7-7 7M42 5l7 7-7 7" fill="none" stroke="#2fb04a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>', ICN.media(''), ICN.vp(3)];
     const act = {}; if (G.ask && G.ask.type === 'turn' && G.ask.pid === p.id && !p.bot) G.ask.options.forEach(o => { if (/^f[do]\d/.test(o.key)) act[o.id] = o.key; });
     const DP = G.ask && G.ask.type === 'discoSlot' && G.ask.pid === p.id ? picks() : {};
@@ -453,6 +464,23 @@
     return '<div class="turnpick">' + hint +
       (free || end ? '<div class="frees">' + (free ? '<div class="fl">' + t('Actions gratuites') + '</div>' : '') + free + end + '</div>' : '') + '</div>';
   }
+  const PICK_HINT = {
+    student: 'Clique un emplacement d\'étudiant en surbrillance dans une université.', pickDisco: 'Clique un Brevet en surbrillance.', pickFunding: 'Clique un Projet gouvernemental en surbrillance.',
+    discoSlot: 'Clique sous ton plateau l\'emplacement en surbrillance où poser le Brevet.', buildSpot: 'Clique un emplacement en surbrillance.', cell: 'Clique une case de ta cellule en surbrillance.',
+    pickSpy: 'Clique un espion en surbrillance.', spyK: 'Clique un espion en surbrillance.', train: 'Clique l\'arrêt en surbrillance où amener ton train.', validate: 'Clique un Projet en surbrillance sur ton plateau.',
+    promote: 'Clique l\'étudiant en surbrillance à promouvoir.', distinction: 'Clique une Distinction en surbrillance.', marker: 'Clique un emplacement de marqueur en surbrillance.',
+    pickBuild: 'Clique sur ton plateau le bâtiment en surbrillance à construire.', penicillin: 'Clique sur ton plateau le bâtiment en surbrillance à construire.', anyAction: 'Clique une action en surbrillance.', spaceSuit: 'Clique une université en surbrillance.' };
+  // Boutons-icônes (le texte n'apparaît qu'au survol)
+  function iconBtn(ask, o, small) {
+    const b = (inner, cls) => '<button data-k="' + esc(o.key) + '" class="ib ' + (cls || '') + '" title="' + esc(o.label) + '" aria-label="' + esc(o.label) + '">' + inner + '</button>';
+    if (o.key === 'yes') return b('<span class="okx ok">✓</span>');
+    if (o.key === 'no' || o.key === 's0') return b('<span class="okx ko">✗</span>', 'minor');
+    if (ask.type === 'bonus6') return b(({ inf: ICN.inf, k: ICN.k, not: ICN.not, vp: ICN.vp, b: ICN.b, media: ICN.media })[o.key]('+1'));
+    if (ask.type === 'melbourne') return b(o.key === 'vp' ? ICN.vp(-2) : ICN.c(-1));
+    if (ask.type === 'spendInf') { const ap = +((/(\d+)/.exec(ask.text) || [])[1] || 0); return b((o.n ? ICN.inf(-o.n) + '<span class="arr">→</span>' : '') + ICN.ap(ap + (o.n || 0)), o.n ? '' : 'minor'); }
+    if (small) return '<button data-k="' + esc(o.key) + '" class="' + (o.key === 'done' || o.key === 'end' ? 'minor' : 'deckq') + '"><span>' + esc(o.label) + '</span></button>';
+    return '';
+  }
   function renderDecision() {
     const S = G.S, ask = G.ask, el = $('#decision');
     el.classList.toggle('compact', !!ask && ask.type === 'combo');
@@ -460,8 +488,9 @@
     const p = S.players[ask.pid];
     if (G.online && !p.bot && !G.online.mine.includes(ask.pid)) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(t('En attente de')) + ' ' + esc(p.name) + '…</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     if (p.bot) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' ' + t('réfléchit…') + '</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
+    const pickKeys = new Set(Object.values(picks()).map(v => typeof v === 'string' ? v : v.key));
     el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' — ' + esc(ask.text) + '</div><div class="opts">' +
-      (ask.type === 'student' && Object.keys(picks()).length ? '<div class="pickhint">' + t('Clique un emplacement d\'étudiant en surbrillance dans une université.') + '</div>' + ask.options.filter(o => o.ci == null).map(o => '<button data-k="' + esc(o.key) + '" class="minor"><span>' + esc(o.label) + '</span></button>').join('') : (ask.type === 'pickDisco' || ask.type === 'pickFunding') && Object.keys(picks()).length ? '<div class="pickhint">' + t(ask.type === 'pickDisco' ? 'Clique un Brevet en surbrillance.' : 'Clique un Projet gouvernemental en surbrillance.') + '</div>' + ask.options.filter(o => !/^[df]\d/.test(o.key)).map(o => '<button data-k="' + esc(o.key) + '" class="' + (o.key === 'done' ? 'minor' : 'deckq') + '"><span>' + esc(o.label) + '</span></button>').join('') : ask.type === 'turn' ? turnPicker(S, ask) : ask.type === 'discoSlot' && Object.keys(picks()).length ? '<div class="pickhint">' + t('Clique sous ton plateau l\'emplacement en surbrillance où poser le Brevet.') + '</div>' : ask.options.map((o, i) => {
+      (ask.type === 'turn' ? turnPicker(S, ask) : pickKeys.size ? '<div class="pickhint">' + t(PICK_HINT[ask.type] || 'Clique un élément en surbrillance.') + '</div>' + ask.options.filter(o => !pickKeys.has(o.key)).map(o => iconBtn(ask, o, true)).join('') : ask.options.map((o, i) => {
         const minor = ['done', 'no', 'end'].includes(o.key);
         if (ask.type === 'combo') {
           const c = S.combos[o.i];
@@ -471,6 +500,7 @@
         const im = optImage(ask, o);
         const cap = optCap(ask, o);
         if (ask.type === 'radio' && o.tile) return '<button data-k="' + esc(o.key) + '" class="fsopt" title="' + esc(o.label) + '"><img src="' + im + '" alt=""><span>' + effText(({ influence: { inf: 1 }, media: { media: 1 }, notoriety: { not: 1 } })[o.tile]) + '</span></button>';
+        const ib = iconBtn(ask, o); if (ib) return ib;
         return '<button data-k="' + esc(o.key) + '" class="' + (minor ? 'minor' : '') + '">' + (im ? '<img src="' + im + '"' + (cap ? ' data-zoom="' + im + '" data-cap="' + esc(cap) + '"' : '') + ' alt="">' : '') + '<span>' + esc(o.label) + '</span></button>';
       }).join('')) + '</div>';
     el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k));
