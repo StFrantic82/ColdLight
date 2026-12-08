@@ -18,7 +18,9 @@
     seats.forEach((s, i) => { if (/^(Joueur|Player|Spieler) \d$/.test(s.name)) s.name = t('Joueur') + ' ' + (i + 1); });
     renderSeats();
   }
-  let seats = [{ name: 'Joueur 1', bot: '', color: 'blue' }, { name: 'Bot', bot: 'expert', color: 'green' }];
+  const BOT_NAMES = ['Camarade Calculette', 'Agent Double-Clic', 'Professeur Atomix', 'Spoutnik Junior', 'Docteur Microfilm', 'Babouchka Binaire', 'Capitaine Rideau-de-Fer', 'Lady Transistor', 'Igor Algorithme', 'Mister Bunker', 'Madame Fission', 'Baron von Brevet', 'Sergent Sputnik', 'Comtesse Cryptée', 'Oncle Uranium', 'Mademoiselle Morse', 'Général Gamma', 'Herr Doktor Bip-Bip'];
+  const botName = () => { const free = BOT_NAMES.filter(n => !seats.some(s => s.name === n)); return free[Math.floor(Math.random() * free.length)] || 'Bot'; };
+  let seats = [{ name: 'Joueur 1', bot: '', color: 'blue' }]; seats.push({ name: botName(), bot: 'expert', color: 'green' });
   let pickColor = -1;
   const PAWNC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   function renderSeats() {
@@ -29,7 +31,7 @@
     $('#seats').querySelectorAll('input').forEach(el => el.oninput = () => seats[el.dataset.i].name = el.value);
     $('#seats').querySelectorAll('.band').forEach(el => el.onclick = () => { pickColor = pickColor === +el.dataset.i ? -1 : +el.dataset.i; renderSeats(); });
     $('#seats').querySelectorAll('.palette button').forEach(el => el.onclick = () => { seats[el.dataset.i].color = el.dataset.c; pickColor = -1; renderSeats(); });
-    $('#seats').querySelectorAll('.who button').forEach(el => el.onclick = () => { const s = seats[el.dataset.i]; s.bot = el.dataset.v; if (s.bot && /^(Joueur|Player|Spieler) \d$/.test(s.name)) s.name = 'Bot'; renderSeats(); });
+    $('#seats').querySelectorAll('.who button').forEach(el => el.onclick = () => { const s = seats[el.dataset.i]; s.bot = el.dataset.v; if (s.bot && /^(Joueur|Player|Spieler) \d$/.test(s.name)) s.name = botName(); renderSeats(); });
     $('#seat-count').textContent = seats.length + ' / 4';
     $('#add-seat').disabled = seats.length >= 4; $('#rem-seat').disabled = seats.length <= 2;
     $('#add-seat').title = t('+ Ajouter un joueur'); $('#rem-seat').title = t('− Retirer');
@@ -38,7 +40,7 @@
   }
   document.querySelectorAll('#fifth-seg button').forEach(b => b.onclick = () => { $('#fifth').value = b.dataset.v; renderSeats(); });
   document.querySelectorAll('#univ-seg button').forEach(b => b.onclick = () => { $('#first-game').checked = !!b.dataset.v; renderSeats(); });
-  $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'expert', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
+  $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: botName(), bot: 'expert', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
   $('#rem-seat').onclick = () => { if (seats.length > 2) { seats.pop(); renderSeats(); } };
   $('#start').onclick = () => {
     const cfg = { seed: Math.floor(Math.random() * 2 ** 31), players: seats.map((s, i) => ({ name: s.name || COLOR_NAMES[s.color], color: s.color, bot: s.bot || null })) };
