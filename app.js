@@ -69,7 +69,7 @@
   };
   function showSetup() {
     document.body.classList.add('home'); document.body.classList.remove('sub'); window.scrollTo(0, 0); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
-    $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden'); $('#btn-undo-turn').classList.add('hidden');
+    $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden'); $('#btn-undo-turn').classList.add('hidden'); $('#hrecap').innerHTML = '';
     $('#hdr-info').innerHTML = '';
     $('#resume').classList.toggle('hidden', !store.get(SAVE));
     renderSeats();
@@ -130,6 +130,7 @@
     fitMap(S);
     $('#tracks').innerHTML = tracksHtml(S);
     // Joueurs
+    $('#hrecap').innerHTML = S.order.map(pid => { const p = S.players[pid]; return '<span class="hr' + (ask && ask.pid === pid ? ' on' : '') + '" style="--pc:' + PC[p.color] + '"><b>' + esc(p.name) + '</b>' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span>'; }).join('');
     $('#players').innerHTML = (S.over ? scoreHtml(S) : '') + S.order.map(pid => playerHtml(S, S.players[pid], ask && ask.pid === pid)).join('');
     // Journal
     $('#log').innerHTML = S.log.slice(-150).reverse().map(l => '<div>' + (l.pid != null ? dot(pc(l.pid)) + ' ' : '') + esc(l.msg) + '</div>').join('');

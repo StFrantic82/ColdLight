@@ -42,6 +42,11 @@
   header button:hover { background: rgba(226,169,43,.15); box-shadow: 3px 3px 0 var(--orange); }
   .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 3px; background: rgba(255,255,255,.1); font: 600 15px "Barlow Condensed", sans-serif; }
   body.home header { display: none; }
+  #hrecap { flex-basis: 100%; display: flex; gap: 10px; flex-wrap: wrap; } #hrecap:empty { display: none; } body.sub #hrecap { display: none; }
+  #hrecap .hr { display: flex; align-items: center; gap: 2px; background: #f1e8d4; border: 2px solid #0c2428; border-left: 10px solid var(--pc); border-radius: 6px; padding: 1px 8px 1px 6px; color: #0c2428; }
+  #hrecap .hr.on { box-shadow: 0 0 0 2px var(--orange); }
+  #hrecap .hr b { font: 800 15px "Barlow Condensed", sans-serif; margin-right: 4px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #hrecap svg.ic { width: 28px; height: 28px; } #hrecap svg.ic.star { width: 32px; height: 32px; }
 </style>
 <header>
   <span class="logo"><svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true"><g fill="none" stroke="#e2a92b" stroke-width="1.6"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(-60)"/></g><circle r="2.4" fill="#e0662a"/></svg>COLD LIGHT</span>
@@ -50,6 +55,7 @@
   <button id="btn-undo-turn" class="hidden" data-t="Annuler le dernier coup" title="">Annuler le dernier coup</button><button id="btn-undo" class="hidden" data-t="Annuler le choix">Annuler le choix</button>
   <button id="btn-log" data-t="Journal">Journal</button>
   <button id="btn-home" data-t="Accueil">Accueil</button>
+  <div id="hrecap"></div>
 </header>
 
 <style>
