@@ -55,5 +55,4 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - Tuile Field Station « token » : non utilisée
 - Points d'action : ligne OU colonne, la meilleure automatiquement ; Favor marker = marqueur Média
 
-## Questions ouvertes
-- Super Conductivity / Optical Fibers / Pulsed X-Ray : icône Recherche → bonus exact pendant la Recherche ?
+- Super Conductivity = Construction, Optical Fibers = Financement, Pulsed X-Ray = Espionnage : icône Recherche erronée, corrigée dans assets/patents (originaux dans assets/patents/original)

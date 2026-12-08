@@ -143,31 +143,31 @@
    "id": 21,
    "name": "Super Conductivity",
    "type": "upgradedAction",
-   "action": "research",
+   "action": "build",
    "immediate": "+1 Notoriété",
    "effect": "Action Construction : chaque bâtiment coûte 1 blueprint de moins",
    "rule": "Quand tu effectues l'action dont l'icône suit le « A », tu gagnes le bonus de la carte",
-   "TODO": "Icône = Recherche (confirmé). Bonus exact pendant l'action Recherche à préciser"
+   "note": "Icône d'action corrigée (erreur d'origine : icône Recherche)"
   },
   {
    "id": 22,
    "name": "Optical Fibers",
    "type": "upgradedAction",
-   "action": "research",
+   "action": "funding",
    "immediate": "Média +1",
    "effect": "Action Financement : gagner 1 bonus parmi les 6",
    "rule": "Quand tu effectues l'action dont l'icône suit le « A », tu gagnes le bonus de la carte",
-   "TODO": "Icône = Recherche (confirmé). Bonus exact pendant l'action Recherche à préciser"
+   "note": "Icône d'action corrigée (erreur d'origine : icône Recherche)"
   },
   {
    "id": 23,
    "name": "Pulsed X-Ray",
    "type": "upgradedAction",
-   "action": "research",
+   "action": "espionage",
    "immediate": "+2 Influence",
    "effect": "Tes Intelligence Units réduisent le niveau des espions de 2 au lieu de 1",
    "rule": "Quand tu effectues l'action dont l'icône suit le « A », tu gagnes le bonus de la carte",
-   "TODO": "Icône = Recherche (confirmé). Bonus exact pendant l'action Recherche à préciser"
+   "note": "Icône d'action corrigée (erreur d'origine : icône Recherche)"
   },
   {
    "id": 24,
