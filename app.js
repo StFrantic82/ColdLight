@@ -211,18 +211,19 @@
       '<div class="cgrid">' +
         '<div class="zone wz"><div class="zl">' + t('Ouvriers') + '</div><div class="wk">' + workers + '</div></div>' +
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
+        '<div class="zone iz" title="' + esc(tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV')) + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
         '<div class="zone uz" title="' + esc(univTip(u, ud)) + '"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? '<span class="dean">' + t('Doyen') + '</span>' : '') +
-          '<span class="uact" title="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '"><img class="uai" src="img/ico/activate.webp" alt="">' + effIcon(ud.activation, u) + '</span></div>' +
-          '<div class="ur">' + slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus')) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) + '<span class="sep"></span>' +
+          '</div>' +
+          '<div class="ur">' + slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus')) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) +
+          '<img class="uicon" src="img/uact/' + u.id + '.webp" data-zoom="' + img.univ(u.id) + '" title="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '" alt=""><span class="sep"></span>' +
           slot(u.prof, 'P×' + ud.professor.mult, 'pr', effIcon(ud.professor.cost ? Object.fromEntries(Object.entries(ud.professor.cost).map(([k, n]) => [k, -n])) : ud.professor.bonus, u), pTip(t('Professeur'), ud.professor)) +
           slot(u.cc, 'CC×' + ud.conference.mult, 'pr', effIcon(ud.conference.cost ? Object.fromEntries(Object.entries(ud.conference.cost).map(([k, n]) => [k, -n])) : ud.conference.bonus, u), pTip(t('Centre de conférence'), ud.conference)) +
-          '<span class="uimp" title="' + esc(tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV')) + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><span class="ivs">' + imp + '</span></span>' +
           '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" title="' + esc(CL.DIST[u.dist].text) + '" alt=""></div></div>' +
       '</div></div>';
   }
   // Voie ferrée : SVG 240 × 960 ; Ouest x=48, Est x=192 ; arrêts haut/bas de chaque ville
-  const RH = 234, TOT = 3 * RH, RX = [48, 192], ROWY = r => RH * r;
+  const RH = 260, TOT = 3 * RH, RX = [48, 192], ROWY = r => RH * r;
   function stopXY(i) { const ci = CL.TRAIN[i], C = CL.CITIES[ci]; const high = (C.col === 0) ? i % 2 === 1 : i % 2 === 0; return [RX[C.col], ROWY(C.row) + Math.round(high ? RH * .19 : RH * .81)]; }
   function railHtml(S) {
     const pts = Array.from({ length: 12 }, (_, i) => stopXY(i));
