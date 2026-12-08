@@ -9,15 +9,17 @@
   const COMP = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements'];
   const ACTS = ['logistics', 'patent', 'espionage', 'funding', 'build', 'research', 'board'];
   const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Financements non validés' };
+  const META = ['tr', 'st', 'sf', 'l1', 'fu', 'fv', 'dist', 'prof', 'cc', 'stud', 'spies', 'rows', 'bld', 'laps', 'not', 'inf', 'dec'];
+  let sec = 'ov';
   let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'expert', c: '30' }, view = { n: 'all', l: 'expert' };
   // Résultats du laboratoire gardés d'une session à l'autre (format compact, 3000 parties max)
   const LABK = 'coldlight-lab', LABMAX = 3000;
   function packOne(r, level) {
     const keys = []; const ki = k => { let i = keys.indexOf(k); if (i < 0) { keys.push(k); i = keys.length - 1; } return i; };
-    return { n: r.n, l: level, o: r.seat, w: r.winners, s: r.scores.map(x => COMP.map(c => x[c]).concat(x.total)), d: r.disco, k: keys, x: r.src.map(o => Object.entries(o).map(([k, v]) => [ki(k), v])), a: r.acts ? r.acts.map(o => ACTS.map(k => o[k] || 0)) : null, f: r.first ? r.first.map(l => l.map(k => ACTS.indexOf(k))) : null };
+    return { n: r.n, l: level, o: r.seat, w: r.winners, s: r.scores.map(x => COMP.map(c => x[c]).concat(x.total)), d: r.disco, k: keys, x: r.src.map(o => Object.entries(o).map(([k, v]) => [ki(k), v])), a: r.acts ? r.acts.map(o => ACTS.map(k => o[k] || 0)) : null, f: r.first ? r.first.map(l => l.map(k => ACTS.indexOf(k))) : null, m: r.meta ? r.meta.map(o => META.map(k => o[k])) : null, g: r.univ ? [r.fifth === 'income' ? 1 : 0, r.univ] : null };
   }
   function unpack(c) {
-    return { n: c.n, level: c.l, seat: c.o, winners: c.w, scores: c.s.map(a => { const o = { total: a[6] }; COMP.forEach((k, i) => o[k] = a[i]); return o; }), disco: c.d, src: c.x.map(arr => Object.fromEntries(arr.map(([i, v]) => [c.k[i], v]))), acts: c.a ? c.a.map(a => Object.fromEntries(ACTS.map((k, i) => [k, a[i]]))) : null, first: c.f ? c.f.map(l => l.map(i => ACTS[i])) : null };
+    return { n: c.n, level: c.l, seat: c.o, winners: c.w, scores: c.s.map(a => { const o = { total: a[6] }; COMP.forEach((k, i) => o[k] = a[i]); return o; }), disco: c.d, src: c.x.map(arr => Object.fromEntries(arr.map(([i, v]) => [c.k[i], v]))), acts: c.a ? c.a.map(a => Object.fromEntries(ACTS.map((k, i) => [k, a[i]]))) : null, first: c.f ? c.f.map(l => l.map(i => ACTS[i])) : null, meta: c.m ? c.m.map(a => Object.fromEntries(META.map((k, i) => [k, a[i]]))) : null, fifth: c.g ? (c.g[0] ? 'income' : 'instant') : null, univ: c.g ? c.g[1] : null };
   }
   function loadLab() { try { return (JSON.parse(localStorage.getItem(LABK)) || []).map(unpack); } catch (e) { return []; } }
   let saved = null;
@@ -111,10 +113,80 @@
     const srcs = Object.entries(A.src).map(([k, v]) => [k, v / np]).filter(x => Math.abs(x[1]) >= .2).sort((a, b) => b[1] - a[1]).slice(0, 12);
     const sMax = Math.max(...srcs.map(x => Math.abs(x[1])), 1);
     const srcH = '<h4>' + esc(t('PV gagnés en cours de partie (par joueur)')) + '</h4>' + srcs.map(([k, v]) => bar(Math.abs(v), sMax, t(k.replace(/^Impact$/, 'Impact ').trim()) || k, v.toFixed(1), v < 0 ? '#d2402a' : '')).join('');
-    const ds = Object.values(A.disco).filter(d => d.owned >= 2).map(d => ({ ...d, avg: d.score / d.owned, wr: d.wins / d.owned })).sort((a, b) => b.avg - a.avg);
-    const dH = '<h4>' + esc(t('Brevets : score moyen de leurs propriétaires')) + '</h4><div class="scroll"><table class="st-t" data-id="disco"><thead><tr><th>' + esc(t('Brevet')) + '</th><th>' + esc(t('Pris')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Victoires')) + '</th></tr></thead><tbody>' +
-      ds.map(d => '<tr><td data-sort="' + esc(root.CL.DISCO[d.id].name) + '"><img src="img/disco/' + d.id + '.webp" data-zoom="img/disco/' + d.id + '.webp" alt=""> ' + esc(root.CL.DISCO[d.id].name) + '</td><td>' + d.owned + '</td><td>' + d.avg.toFixed(1) + '</td><td>' + Math.round(d.wr * 100) + ' %</td></tr>').join('') + '</tbody></table></div>';
-    return kpi + byCount(results) + actionsBlock(results) + '<div class="labg"><div>' + posH + compH + '</div><div>' + srcH + '</div></div>' + dH;
+    const nav = '<div class="labf labv"><div class="seg sm" id="lab-sec">' + [['ov', 'Vue d\'ensemble'], ['start', 'Mise en place'], ['cards', 'Cartes'], ['play', 'Façon de jouer']].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (sec === v ? 'on' : '') + '">' + esc(t(l)) + '</button>').join('') + '</div></div>';
+    const M = results.filter(r => r.meta), note = M.length < results.length ? '<p class="muted small">' + esc(t('Données détaillées disponibles pour {m} parties sur {n} (les plus anciennes n\'en ont pas).').replace('{m}', M.length).replace('{n}', results.length)) + '</p>' : '';
+    let body;
+    if (sec === 'start') body = note + startBlock(M);
+    else if (sec === 'cards') body = note + cardsBlock(results, M);
+    else if (sec === 'play') body = actionsBlock(results) + note + profileBlock(M);
+    else body = byCount(results) + distBlock(results) + '<div class="labg"><div>' + posH + compH + '</div><div>' + srcH + '</div></div>';
+    return kpi + nav + body;
+  }
+  // ---------- Outils d'analyse ----------
+  const pct = x => Math.round(x * 100) + ' %';
+  const winOf = (r, pid) => r.winners.includes(pid) ? 1 / r.winners.length : 0;
+  // Tableau générique : taux de victoire des joueurs qui possèdent un élément
+  function winTable(id, title, L, keysOf, label, opts) {
+    opts = opts || {};
+    const acc = {};
+    L.forEach(r => r.scores.forEach((s, pid) => { const ks = keysOf(r, pid) || []; new Set(ks).forEach(k => { if (k === '' || k == null) return;
+      const a = acc[k] = acc[k] || { k, n: 0, w: 0, exp: 0, score: 0, x: 0 }; a.n++; a.w += winOf(r, pid); a.exp += 1 / r.n; a.score += s.total; if (opts.extra && opts.extra(r, pid, k)) a.x++; }); }));
+    const minN = opts.min || 2, rows = Object.values(acc).filter(a => a.n >= minN).sort((a, b) => b.w / b.n - a.w / a.n);
+    if (!rows.length) return '<h4>' + esc(title) + '</h4><p class="muted">' + esc(t('Pas encore assez de parties.')) + '</p>';
+    return '<h4>' + esc(title) + '</h4><div class="scroll"><table class="st-t wt" data-id="' + id + '"><thead><tr><th>' + esc(opts.col || t('Élément')) + '</th><th>' + esc(t('Joueurs')) + '</th>' + (opts.extra ? '<th>' + esc(opts.extraName) + '</th>' : '') + '<th>' + esc(t('Victoires')) + '</th><th>' + esc(t('Attendu')) + '</th><th>' + esc(t('Écart')) + '</th><th>' + esc(t('Score moyen')) + '</th></tr></thead><tbody>' +
+      rows.map(a => { const wr = a.w / a.n, ex = a.exp / a.n, d = wr - ex, lb = label(a.k);
+        return '<tr><td data-sort="' + esc(lb.sort || lb.text) + '">' + (lb.img ? '<img src="' + lb.img + '" data-zoom="' + lb.img + '" alt=""> ' : '') + esc(lb.text) + '</td><td>' + a.n + '</td>' + (opts.extra ? '<td data-sort="' + (a.x / a.n) + '">' + pct(a.x / a.n) + '</td>' : '') + '<td data-sort="' + wr + '" class="' + (d > .05 ? 'up' : d < -.05 ? 'down' : '') + '">' + pct(wr) + '</td><td data-sort="' + ex + '">' + pct(ex) + '</td><td data-sort="' + d + '">' + (d >= 0 ? '+' : '') + Math.round(d * 100) + '</td><td>' + (a.score / a.n).toFixed(1) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+  }
+  const trainLabel = (lvl1) => k => { const d = (lvl1 ? root.CL.TRAIN_L1 : root.CL.TRAIN_START)[k]; if (!d) return { text: k };
+    const im = d.immediate ? Object.entries(d.immediate).map(([r, v]) => '+' + v + ' ' + (r === 'vp' ? t('PV') : (root.CL.RES_NAMES[r] || r))).join(', ') : '';
+    return { text: k.toUpperCase() + ' · ' + t('Impact') + ' ×' + d.impact + (d.extraMove ? ' · +' + d.extraMove + ' ' + t('déplacement') : '') + (im ? ' · ' + im : ''), sort: k, img: 'img/train/' + (lvl1 ? 'l' : 's') + k + '.webp' }; };
+  const fundLabel = k => ({ text: (String(k)[0] === 'S' ? k + ' · ' : '#' + k + ' · ') + (root.CL.FUND[k] ? root.CL.FUND[k].name : k), sort: String(k)[0] === 'S' ? 'S' + k : String(k).padStart(3, '0'), img: 'img/fund/' + k + '.webp' });
+  const note2 = s => '<p class="muted small">' + esc(t(s)) + '</p>';
+  function startBlock(M) {
+    if (!M.length) return '<p class="muted">' + esc(t('Pas encore assez de parties.')) + '</p>';
+    const lv1 = winTable('l1', t('Tuiles Train niveau 1 (après un tour complet)'), M, (r, pid) => [r.meta[pid].l1 || '—'], k => k === '—' ? { text: t('Pas d\'amélioration'), sort: 'z' } : trainLabel(true)(k), { col: t('Tuile') });
+    const fifth = winTable('fifth', t('5ᵉ type d\'action de la partie'), M, r => [r.fifth], k => ({ text: k === 'income' ? t('Revenu') : t('Immédiat') }), { col: t('Type') });
+    return '<div class="labg labw"><div>' + winTable('train', t('Tuiles Train de départ'), M, (r, pid) => [r.meta[pid].tr], trainLabel(false), { col: t('Tuile') }) + lv1 + fifth + '</div><div>' +
+      winTable('startc', t('Cartes de départ (université)'), M, (r, pid) => [r.meta[pid].st], k => ({ text: root.CL.START[k] ? root.CL.START[k].university : k, img: 'img/start/' + k + '.webp' }), { col: t('Carte') }) +
+      winTable('startf', t('Projets gouvernementaux de départ'), M, (r, pid) => [r.meta[pid].sf], fundLabel, { col: t('Projet'), extra: (r, pid, k) => r.meta[pid].fv.includes(k), extraName: t('Validé') }) + '</div></div>' +
+      note2('« Victoires » = part des parties gagnées par les joueurs qui ont eu cet élément ; « Attendu » = chance moyenne pour ce nombre de joueurs ; « Écart » en points de pourcentage.');
+  }
+  function cardsBlock(all, M) {
+    const fund = M.length ? winTable('fund', t('Projets gouvernementaux (36 cartes) — pris en cours de partie'), M, (r, pid) => r.meta[pid].fu.filter(k => String(k)[0] !== 'S'), fundLabel, { col: t('Projet'), extra: (r, pid, k) => r.meta[pid].fv.includes(k), extraName: t('Validé') }) +
+      winTable('fundv', t('Projets gouvernementaux validés'), M, (r, pid) => r.meta[pid].fv.filter(k => String(k)[0] !== 'S'), fundLabel, { col: t('Projet') }) : '';
+    const disco = winTable('disco', t('Brevets'), all, (r, pid) => r.disco[pid], k => ({ text: root.CL.DISCO[k].name, img: 'img/disco/' + k + '.webp' }), { col: t('Brevet') });
+    const dist = M.length ? winTable('dist', t('Distinctions'), M, (r, pid) => r.meta[pid].dist, k => ({ text: root.CL.DIST[k] ? root.CL.DIST[k].text : k, img: 'img/dist/' + k + '.webp' }), { col: t('Distinction') }) : '';
+    return '<div class="labg labw"><div>' + disco + dist + '</div><div>' + fund + '</div></div>' + note2('« Validé » = part des joueurs qui ont pris la carte et l\'ont validée.');
+  }
+  // Profil des gagnants : moyennes gagnants / tous / derniers + corrélation avec le score
+  function profileBlock(M) {
+    if (!M.length) return '';
+    const F = [['prof', 'Professeurs'], ['cc', 'Centres de recherche'], ['stud', 'Étudiants sur le plateau'], ['spies', 'Espions capturés'], ['rows', 'Lignes de cellule complètes'], ['bld', 'Bâtiments construits'],
+      ['laps', 'Cases parcourues par le train'], ['not', 'Notoriété finale'], ['inf', 'Influence finale'], ['ndist', 'Distinctions'], ['nfu', 'Projets pris'], ['nfv', 'Projets validés'], ['ndisco', 'Brevets'], ['d0', 'PV en cours — années 50'], ['d1', 'PV en cours — années 60'], ['d2', 'PV en cours — années 70']];
+    const val = (r, pid, k) => { const m = r.meta[pid]; if (k === 'ndist') return m.dist.length; if (k === 'nfu') return m.fu.length; if (k === 'nfv') return m.fv.length; if (k === 'ndisco') return r.disco[pid].length; if (k[0] === 'd' && k.length === 2) return m.dec[+k[1]]; return m[k] || 0; };
+    const P = []; M.forEach(r => { const min = Math.min(...r.scores.map(s => s.total)); r.scores.forEach((s, pid) => P.push({ r, pid, s: s.total, w: r.winners.includes(pid), l: s.total === min && !r.winners.includes(pid) })); });
+    const avg = (arr, k) => arr.length ? arr.reduce((a, x) => a + val(x.r, x.pid, k), 0) / arr.length : 0;
+    const corr = k => { const xs = P.map(x => val(x.r, x.pid, k)), ys = P.map(x => x.s), n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+      let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; } return sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0; };
+    const W = P.filter(x => x.w), Lo = P.filter(x => x.l);
+    const rows = F.map(([k, l]) => { const w = avg(W, k), m = avg(P, k), lo = avg(Lo, k), c = corr(k);
+      return '<tr><td>' + esc(t(l)) + '</td><td class="' + (w > lo * 1.1 + .05 ? 'up' : w < lo * .9 - .05 ? 'down' : '') + '">' + w.toFixed(1) + '</td><td>' + m.toFixed(1) + '</td><td>' + lo.toFixed(1) + '</td><td data-sort="' + c + '"><span class="corr" style="--c:' + Math.abs(c).toFixed(2) + '">' + (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(2) + '</span></td></tr>'; }).join('');
+    return '<h4>' + esc(t('Profil des gagnants')) + '</h4><div class="scroll"><table class="st-t" data-id="profile"><thead><tr><th>' + esc(t('Indicateur')) + '</th><th>' + esc(t('Gagnants')) + '</th><th>' + esc(t('Moyenne')) + '</th><th>' + esc(t('Perdants')) + '</th><th>' + esc(t('Corrélation avec le score')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      note2('Corrélation de −1 à +1 : plus elle est proche de +1, plus cet indicateur va avec un gros score.');
+  }
+  // Répartition des scores et écarts en fin de partie
+  function distBlock(L) {
+    const all = L.flatMap(r => r.scores.map(s => s.total)).sort((a, b) => a - b); if (!all.length) return '';
+    const n = all.length, mean = all.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(all.reduce((a, x) => a + (x - mean) ** 2, 0) / n), med = all[Math.floor(n / 2)];
+    const margins = L.map(r => { const s = r.scores.map(x => x.total).sort((a, b) => b - a); return s[0] - s[1]; }), mg = margins.reduce((a, b) => a + b, 0) / margins.length;
+    const close = margins.filter(m => m <= 5).length / margins.length, ties = L.filter(r => r.winners.length > 1).length / L.length;
+    const gameAvg = L.map(r => r.scores.reduce((a, s) => a + s.total, 0) / r.n), gmin = Math.min(...gameAvg), gmax = Math.max(...gameAvg);
+    const wsc = L.map(r => Math.max(...r.scores.map(s => s.total))), wavg = wsc.reduce((a, b) => a + b, 0) / wsc.length;
+    const lo = Math.floor(all[0] / 10) * 10, bins = []; for (let b = lo; b <= all[n - 1]; b += 10) bins.push({ b, c: 0 }); all.forEach(x => bins[Math.floor((x - lo) / 10)].c++);
+    const bmax = Math.max(...bins.map(b => b.c));
+    const kp = [[sd.toFixed(1), t('Écart type')], [med, t('Médiane')], [wavg.toFixed(0), t('Score moyen du gagnant')], [mg.toFixed(1), t('Écart moyen 1ᵉʳ – 2ᵉ')], [pct(close), t('Parties serrées (≤ 5 PV)')], [pct(ties), t('Égalités')], [gmin.toFixed(0) + ' – ' + gmax.toFixed(0), t('Score moyen d\'une partie (min – max)')]];
+    return '<h4>' + esc(t('Répartition des scores')) + '</h4><div class="labg"><div>' + bins.map(b => bar(b.c, bmax, b.b + '–' + (b.b + 9), b.c)).join('') + '</div><div><div class="kpis sm">' + kp.map(([v, l]) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('') + '</div></div></div>';
   }
   function startLab() {
     if (running) { running.stop(); return; }
@@ -163,6 +235,7 @@
     const el = $('#stats');
     el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button></div></div>' +
       '<div class="st-body">' + (tab === 'mine' ? mine() : lab()) + '</div>';
+    el.onclick = e => { const b = e.target.closest('#lab-sec button'); if (b) { sec = b.dataset.v; $('#lab-r').innerHTML = labResults(); enhanceTables(); } };
     el.querySelectorAll('#st-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.v; render(); });
     enhanceTables();
     if (tab === 'lab') {
@@ -173,5 +246,5 @@
       if (running) $('#lab-p').textContent = results.length + ' …';
     }
   }
-  root.CLStats = { render, record };
+  root.CLStats = { render, record, importResults: list => persist(list, 'expert') };
 })(typeof self !== 'undefined' ? self : this);

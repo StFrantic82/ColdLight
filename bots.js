@@ -6,7 +6,7 @@
   // Valeur d'une position pour le joueur pid (PV assurés + potentiel)
   // Évaluation = somme pondérée de caractéristiques ; poids appris dans bots-weights.js (sinon valeurs par défaut)
   const W0 = { vp: 1, k: .45, b: .45, c: .8, inf: .5, not: 2.2, media: .6, spy: 1.2, disco: 1.8, fundV: 2.5, fundU: -.6, student: 1.6, prof: 2.5, build: 2.2, worker: 1.5, train: .25, dist: 2.5,
-    fundInc: .8, cellFull: .9, cellPart: .12, fundReady: 1.5, impNow: .6, profPot: .5, distPot: .5, endImp: .5, res4: .5, opp: .15 };
+    fundInc: .8, cellFull: .9, cellPart: .12, fundReady: 1.5, impNow: .6, cellConc: 0, profPot: .5, distPot: .5, endImp: .5, res4: .5, opp: .15 };
   const LEARNED = (typeof require !== 'undefined') ? (() => { try { return require('./bots-weights.js'); } catch (e) { return null; } })() : root.CL_BOT_WEIGHTS;
   const W = Object.assign({}, W0, LEARNED || {});
   function raw(S, pid, w) {
@@ -18,7 +18,7 @@
     v += Object.values(p.built).reduce((a, b) => a + b, 0) * w.build + p.workers * w.worker + (p.train.pos + 1) * w.train;
     const R = 3 - S.decade, types = new Set(p.fundings.filter(x => x.v).map(x => CL.FUND[x.id].type)).size;
     v += R * [0, 0, 2, 4, 7, 10, 15][types] * w.fundInc;
-    p.cell.forEach((row, i) => { const f = row.filter(x => x != null).length; v += R * CL.CELL_ROW_VP[i] * (f === 4 ? w.cellFull : f * w.cellPart); });
+    p.cell.forEach((row, i) => { const f = row.filter(x => x != null).length; v += R * CL.CELL_ROW_VP[i] * (f === 4 ? w.cellFull : f * w.cellPart + (f / 4) * (f / 4) * (w.cellConc || 0)); });
     p.fundings.forEach(x => { if (!x.v && CL.fundCondition(S, pid, CL.FUND[x.id])) v += w.fundReady; });
     S.cities.forEach((c, ci) => {
       const t = CL.IMPACT[c.impact], im = CL.impact(S, pid, ci);

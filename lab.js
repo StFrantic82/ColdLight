@@ -8,7 +8,22 @@
     while (g.ask) g.choose(B.pick(g, level));
     const S = g.S, src = S.players.map(() => ({}));
     S.log.forEach(l => { if (l.pid == null) return; const m = l.msg.match(/^([+-]?\d+) (?:PV|VP|SP) \((.*)\)$/); if (m) { const k = m[2].replace(/ (Nord|Sud|Centre)-(Ouest|Est)$/, ''); src[l.pid][k] = (src[l.pid][k] || 0) + +m[1]; } });
-    return { n, seat: S.order.slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), acts: S.players.map(p => Object.assign({}, p.acts)), first: S.players.map(p => p.first.slice()), fifth: S.fifthType };
+    // Profil détaillé de chaque joueur (départ, cartes, jeu)
+    const dec = S.players.map(() => [0, 0, 0]);
+    S.log.forEach(l => { if (l.pid == null || l.d == null) return; const m = l.msg.match(/^([+-]?\d+) (?:PV|VP|SP) \(/); if (m) dec[l.pid][Math.min(2, l.d)] += +m[1]; });
+    const meta = S.players.map((p, pid) => {
+      const st = p.start || {};
+      const stud = S.univ.reduce((n, u) => n + [4, 5, 6].filter(s => u.slots[s] === pid).length, 0);
+      return {
+        tr: st.train || '', st: st.start || 0, sf: st.fund || '', l1: p.train.level1 ? p.train.tile : '',
+        fu: p.fundings.map(f => f.id), fv: p.fundings.filter(f => f.v).map(f => f.id), dist: (p.distinctions || []).slice(),
+        prof: S.univ.filter(u => u.prof === pid).length, cc: S.univ.filter(u => u.cc === pid).length, stud,
+        spies: p.spies.length, rows: p.cell.filter(r => r.every(x => x != null)).length,
+        bld: Object.values(p.built).reduce((a, b) => a + b, 0), laps: p.train.laps * 12 + Math.max(0, p.train.pos),
+        not: p.notIdx, inf: p.inf, dec: dec[pid]
+      };
+    });
+    return { n, seat: S.order.slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), acts: S.players.map(p => Object.assign({}, p.acts)), first: S.players.map(p => p.first.slice()), fifth: S.fifthType, univ: S.univ.map(u => u.id), meta };
   }
   // Agrège une liste de résumés
   function aggregate(list) {
