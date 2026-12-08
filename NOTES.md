@@ -6,6 +6,12 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - URL : https://claude.ai/artifact/YS7Vv1rhMtpiaJVdjqnec8 (slug fe8ce5c6-bc4e-4ee9-969f-ff7c8b786471)
 - Publication : index.html, data.js, engine.js, bots.js, app.js, img/ (images allégées par tools/build_images.py)
 
+## Bots, tutoriel, stats, en ligne
+- Bots : facile (un coup d'avance, 25 % au hasard), moyen (simule toute son action), expert (simule jusqu'à la fin de son tour) ; arène : moyen bat facile 6/6 (55 vs 35), expert bat moyen 6/10 (92 vs 67)
+- Tutoriel : tutorial.js (10 étapes, fr/en/de) ; Statistiques : stats.js + lab.js (+ lab-worker.js) ; historique local coldlight-history
+- En ligne : online.js, db de l'artefact (capabilities db + user), doc games/<CODE> {cfg, uids, moves, status, host} ; les bots tournent chez l'hôte ; les amis doivent avoir l'accès Contributeur pour écrire
+- Logo éditeur Frost Bite Games : assets/brand, img/frostbite.webp
+
 ## GitHub Pages
 - https://stfrantic82.github.io/ColdLight/ (branche main, racine) : modes sur cet écran et solo
 

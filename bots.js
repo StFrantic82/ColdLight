@@ -47,30 +47,35 @@
     return best;
   }
   // Pour chaque option : on joue la suite de ses propres décisions (jusqu'à son prochain tour ou la main adverse), puis on évalue
-  function rollout(g, key, pid, w, limit) {
+  function rollout(g, key, pid, w, limit, throughTurn) {
     const h = new CL.Game(g.cfg, g.moves.concat([key]));
     let n = 0;
-    while (h.ask && h.ask.pid === pid && h.ask.type !== 'turn' && n++ < limit) h.choose(oneStep(h, pid, w));
-    // après la pose : si le tour continue (actions gratuites), on évalue l'état
+    while (h.ask && h.ask.pid === pid && (throughTurn || h.ask.type !== 'turn') && n++ < limit) h.choose(oneStep(h, pid, w));
     return value(h.S, pid, w);
   }
-  function pickGreedy(g, w) {
+  function pickGreedy(g, w, deep) {
     const pid = g.ask.pid, os = g.ask.options;
     if (os.length === 1) return os[0].key;
     let best = null, bv = -Infinity;
     for (const o of os) {
       let v;
-      try { v = rollout(g, o.key, pid, w, 12); } catch (e) { v = -Infinity; }
+      try { v = rollout(g, o.key, pid, w, deep ? 30 : 12, deep); } catch (e) { v = -Infinity; }
       if (o.key === 'end' || o.key === 'done') v += 0.01;
       if (v > bv) { bv = v; best = o.key; }
     }
     return best;
   }
+  // Facile : un coup d'avance, et 1 fois sur 4 un choix au hasard
+  function pickEasy(g) {
+    if (Math.random() < .25) return pickRandom(g);
+    return oneStep(g, g.ask.pid, W);
+  }
   function pick(g, level) {
-    if (level === 'hasard') return pickRandom(g);
+    if (level === 'facile' || level === 'hasard') return pickEasy(g);
+    if (level === 'expert') return pickGreedy(g, W, true);
     return pickGreedy(g);
   }
-  const LEVELS = { hasard: 'Hasard', stratege: 'Stratège' };
+  const LEVELS = { facile: 'Facile', moyen: 'Moyen', expert: 'Expert' };
   const B = { pick, value, W, LEVELS };
   if (typeof module !== 'undefined') module.exports = B; else root.CLBots = B;
 })(typeof self !== 'undefined' ? self : this);

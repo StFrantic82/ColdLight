@@ -1,0 +1,98 @@
+/* Cold Light — écran Statistiques : vos parties (historique local) et laboratoire (simulations de bots). */
+(function (root) {
+  const $ = s => document.querySelector(s);
+  const t = s => root.CL.t(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const HIST = 'coldlight-history';
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+  const PC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
+  const COMP = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements'];
+  const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Financements non validés' };
+  let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'moyen', c: '30' };
+
+  // ---------- Historique ----------
+  function record(S, cfg) {
+    const h = store.get(HIST) || [];
+    h.unshift({ at: Date.now(), n: S.n, players: S.players.map((p, i) => ({ name: p.name, color: p.color, bot: p.bot || null, s: S.scores[i] })), winners: S.winners });
+    store.set(HIST, h.slice(0, 200));
+  }
+  function mine() {
+    const h = store.get(HIST) || [];
+    if (!h.length) return '<p class="st-empty">' + esc(t('Aucune partie terminée sur cet appareil pour l\'instant.')) + '</p>';
+    const humans = h.flatMap(g => g.players.filter(p => !p.bot).map(p => ({ g, p, win: g.winners.some(w => g.players[w] === p || g.players[w].name === p.name && !g.players[w].bot) })));
+    const best = Math.max(...h.flatMap(g => g.players.filter(p => !p.bot).map(p => p.s.total)), 0);
+    const avg = humans.length ? humans.reduce((a, x) => a + x.p.s.total, 0) / humans.length : 0;
+    const wins = humans.filter(x => x.win).length;
+    const kpi = '<div class="kpis">' + [[h.length, t('Parties')], [humans.length ? Math.round(wins / humans.length * 100) + ' %' : '—', t('Victoires')], [avg ? avg.toFixed(0) : '—', t('Score moyen')], [best || '—', t('Meilleur score')]]
+      .map(([v, l]) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('') + '</div>';
+    const rows = h.slice(0, 40).map(g => {
+      const d = new Date(g.at), ds = d.toLocaleDateString(root.CL_I18N.lang) + ' ' + d.toLocaleTimeString(root.CL_I18N.lang, { hour: '2-digit', minute: '2-digit' });
+      const ps = g.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.s.total - a.p.s.total).map(({ p, i }) => '<span class="sp2' + (g.winners.includes(i) ? ' win' : '') + '"><i style="background:' + PC[p.color] + '"></i>' + esc(p.name) + ' <b>' + p.s.total + '</b></span>').join('');
+      return '<tr><td>' + esc(ds) + '</td><td>' + g.n + '</td><td>' + ps + '</td></tr>';
+    }).join('');
+    return kpi + '<div class="scroll"><table class="st-t"><thead><tr><th>' + esc(t('Date')) + '</th><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Résultats')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  // ---------- Laboratoire ----------
+  function lab() {
+    const lv = root.CLBots.LEVELS;
+    const form = '<div class="labf">' +
+      '<label>' + esc(t('Joueurs')) + ' <select id="lab-n">' + ['2', '3', '4', 'mix'].map(v => '<option value="' + v + '"' + (prm.n === v ? ' selected' : '') + '>' + (v === 'mix' ? '2-4' : v) + '</option>').join('') + '</select></label>' +
+      '<label>' + esc(t('Niveau des bots')) + ' <select id="lab-l">' + Object.entries(lv).map(([k, v]) => '<option value="' + k + '"' + (k === prm.l ? ' selected' : '') + '>' + esc(t('Bot ' + v)) + '</option>').join('') + '</select></label>' +
+      '<label>' + esc(t('Parties')) + ' <select id="lab-c">' + ['10', '30', '100', '300'].map(v => '<option' + (prm.c === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+      '<button class="primary" id="lab-go">' + esc(running ? t('Arrêter') : t('Lancer la simulation')) + '</button><span id="lab-p" class="muted"></span></div>';
+    return form + '<div id="lab-r">' + labResults() + '</div>';
+  }
+  function bar(v, max, label, val, color) {
+    return '<div class="br"><span class="bl2">' + esc(label) + '</span><span class="bt"><i style="width:' + Math.max(0, v / max * 100).toFixed(1) + '%;' + (color ? 'background:' + color : '') + '"></i></span><b>' + esc(val) + '</b></div>';
+  }
+  function labResults() {
+    if (!results.length) return '<p class="st-empty">' + esc(t('Lancez une simulation pour voir les résultats : victoires par place, composition des scores, valeur des Brevets.')) + '</p>';
+    const A = root.CLLab.aggregate(results), np = A.players;
+    const kpi = '<div class="kpis">' + [[A.games, t('Parties')], [(A.total / np).toFixed(1), t('Score moyen')], [A.best, t('Meilleur score')]].map(([v, l]) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('') + '</div>';
+    const pos = Object.values(A.byPos).sort((a, b) => a.n - b.n || a.pos - b.pos);
+    const posH = '<h4>' + esc(t('Victoires par place')) + '</h4>' + pos.map(p => bar(p.wins / p.games, 1, p.n + ' ' + t('joueurs') + ' · ' + t('place') + ' ' + p.pos, Math.round(p.wins / p.games * 100) + ' % · ' + (p.score / p.games).toFixed(0) + ' ' + t('PV'))).join('');
+    const compMax = Math.max(...COMP.map(c => Math.abs(A.comp[c] || 0) / np));
+    const compH = '<h4>' + esc(t('Composition du score moyen')) + '</h4>' + COMP.map(c => bar(Math.abs((A.comp[c] || 0) / np), compMax, t(COMPN[c]), ((A.comp[c] || 0) / np).toFixed(1), c === 'financements' ? '#d2402a' : '')).join('');
+    const srcs = Object.entries(A.src).map(([k, v]) => [k, v / np]).filter(x => Math.abs(x[1]) >= .2).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const sMax = Math.max(...srcs.map(x => Math.abs(x[1])), 1);
+    const srcH = '<h4>' + esc(t('PV gagnés en cours de partie (par joueur)')) + '</h4>' + srcs.map(([k, v]) => bar(Math.abs(v), sMax, t(k.replace(/^Impact$/, 'Impact ').trim()) || k, v.toFixed(1), v < 0 ? '#d2402a' : '')).join('');
+    const ds = Object.values(A.disco).filter(d => d.owned >= 2).map(d => ({ ...d, avg: d.score / d.owned, wr: d.wins / d.owned })).sort((a, b) => b.avg - a.avg);
+    const dH = '<h4>' + esc(t('Brevets : score moyen de leurs propriétaires')) + '</h4><div class="scroll"><table class="st-t"><thead><tr><th>' + esc(t('Brevet')) + '</th><th>' + esc(t('Pris')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Victoires')) + '</th></tr></thead><tbody>' +
+      ds.map(d => '<tr><td><img src="img/disco/' + d.id + '.webp" data-zoom="img/disco/' + d.id + '.webp" alt=""> ' + esc(root.CL.DISCO[d.id].name) + '</td><td>' + d.owned + '</td><td>' + d.avg.toFixed(1) + '</td><td>' + Math.round(d.wr * 100) + ' %</td></tr>').join('') + '</tbody></table></div>';
+    return kpi + '<div class="labg"><div>' + posH + compH + '</div><div>' + srcH + '</div></div>' + dH;
+  }
+  function startLab() {
+    if (running) { running.stop(); return; }
+    prm = { n: $('#lab-n').value, l: $('#lab-l').value, c: $('#lab-c').value };
+    const n = $('#lab-n').value === 'mix' ? 'mix' : +$('#lab-n').value, level = $('#lab-l').value, count = +$('#lab-c').value, seed = Math.floor(Math.random() * 1e9);
+    results = []; let done = 0, stopped = false;
+    const progress = () => { $('#lab-p').textContent = done + ' / ' + count; $('#lab-r').innerHTML = labResults(); };
+    const finish = () => { running = null; render(); };
+    let w = null;
+    try { w = new Worker('lab-worker.js'); } catch (e) { w = null; }
+    if (w) {
+      w.onmessage = e => { if (e.data.type === 'game') { results.push(e.data.r); done++; if (done % 2 === 0 || done === count) progress(); } else { w.terminate(); finish(); } };
+      w.onerror = () => { w.terminate(); w = null; local(); };
+      w.postMessage({ n, level, count, seed });
+      running = { stop: () => { if (w) w.terminate(); finish(); } };
+    } else local();
+    function local() {
+      running = { stop: () => { stopped = true; finish(); } };
+      const step = () => { if (stopped || done >= count) return finish(); const nn = n === 'mix' ? 2 + (done % 3) : n; results.push(root.CLLab.playOne(nn, level, seed + done)); done++; progress(); setTimeout(step, 0); };
+      setTimeout(step, 0);
+    }
+    render();
+  }
+  function render() {
+    const el = $('#stats');
+    el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button></div></div>' +
+      '<div class="st-body">' + (tab === 'mine' ? mine() : lab()) + '</div>';
+    el.querySelectorAll('#st-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.v; render(); });
+    if (tab === 'lab') {
+      $('#lab-go').onclick = startLab;
+      if (running) $('#lab-p').textContent = results.length + ' …';
+    }
+  }
+  root.CLStats = { render, record };
+})(typeof self !== 'undefined' ? self : this);

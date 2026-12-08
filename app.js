@@ -18,7 +18,7 @@
     seats.forEach((s, i) => { if (/^(Joueur|Player|Spieler) \d$/.test(s.name)) s.name = t('Joueur') + ' ' + (i + 1); });
     renderSeats();
   }
-  let seats = [{ name: 'Joueur 1', bot: '', color: 'blue' }, { name: 'Bot', bot: 'stratege', color: 'green' }];
+  let seats = [{ name: 'Joueur 1', bot: '', color: 'blue' }, { name: 'Bot', bot: 'moyen', color: 'green' }];
   let pickColor = -1;
   const PAWNC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   function renderSeats() {
@@ -36,7 +36,7 @@
     document.querySelectorAll('#fifth-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === $('#fifth').value));
   }
   document.querySelectorAll('#fifth-seg button').forEach(b => b.onclick = () => { $('#fifth').value = b.dataset.v; renderSeats(); });
-  $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'stratege', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
+  $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'moyen', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
   $('#rem-seat').onclick = () => { if (seats.length > 2) { seats.pop(); renderSeats(); } };
   $('#start').onclick = () => {
     const cfg = { seed: Math.floor(Math.random() * 2 ** 31), players: seats.map((s, i) => ({ name: s.name || COLOR_NAMES[s.color], color: s.color, bot: s.bot || null })) };
@@ -45,7 +45,7 @@
     startGame(cfg, []);
   };
   $('#resume').onclick = () => { const s = store.get(SAVE); if (s) startGame(s.cfg, s.moves); };
-  $('#btn-home').onclick = () => { clearTimeout(botTimer); G = null; showSetup(); };
+  $('#btn-home').onclick = () => { clearTimeout(botTimer); if (G && G.online) CLOnline.leave(); G = null; showSetup(); };
   $('#btn-log').onclick = () => $('#log-panel').classList.toggle('hidden');
   $('#btn-undo').onclick = () => {
     if (!G) return;
@@ -58,7 +58,7 @@
     startGame(G.cfg, m.slice(0, lastHuman));
   };
   function showSetup() {
-    document.body.classList.add('home'); window.scrollTo(0, 0);
+    document.body.classList.add('home'); document.body.classList.remove('sub'); window.scrollTo(0, 0); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
     $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden');
     $('#hdr-info').innerHTML = '';
     $('#resume').classList.toggle('hidden', !store.get(SAVE));
@@ -66,16 +66,18 @@
   }
 
   // ---------- Partie ----------
-  function startGame(cfg, moves) {
+  function startGame(cfg, moves, online) {
     clearTimeout(botTimer);
-    try { G = new CL.Game(cfg, moves); } catch (e) { alert(t('Sauvegarde illisible : ') + e.message); store.del(SAVE); return showSetup(); }
-    document.body.classList.remove('home');
-    $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); $('#btn-undo').classList.remove('hidden');
+    try { G = new CL.Game(cfg, moves); G.online = online || null; } catch (e) { alert(t('Sauvegarde illisible : ') + e.message); store.del(SAVE); return showSetup(); }
+    document.body.classList.remove('home'); document.body.classList.remove('sub'); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
+    $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); $('#btn-undo').classList.toggle('hidden', !!(online));
     render();
   }
   function choose(key) {
     G.choose(key);
+    if (G.online) { CLOnline.push(G.moves); return render(); }
     store.set(SAVE, { cfg: G.cfg, moves: G.moves });
+    if (!G.ask && !G.online) { CLStats.record(G.S, G.cfg); store.del(SAVE); }
     render();
   }
   function scheduleBot() {
@@ -83,6 +85,7 @@
     if (!G || !G.ask) return;
     const p = G.cfg.players[G.ask.pid];
     if (!p.bot) return;
+    if (G.online && !G.online.host) return;
     botTimer = setTimeout(() => { if (G && G.ask && G.cfg.players[G.ask.pid].bot) choose(CLBots.pick(G, p.bot)); }, G.ask.type === 'turn' ? 500 : 250);
   }
 
@@ -308,6 +311,7 @@
     const S = G.S, ask = G.ask, el = $('#decision');
     if (!ask) { el.innerHTML = '<div class="q">' + t('Partie terminée.') + '</div><div class="opts"><button class="primary" id="again">' + t('Nouvelle partie') + '</button></div>'; $('#again').onclick = () => { store.del(SAVE); showSetup(); }; return; }
     const p = S.players[ask.pid];
+    if (G.online && !p.bot && !G.online.mine.includes(ask.pid)) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(t('En attente de')) + ' ' + esc(p.name) + '…</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     if (p.bot) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' ' + t('réfléchit…') + '</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' — ' + esc(ask.text) + '</div><div class="opts">' +
       (ask.type === 'turn' ? turnPicker(S, ask) : ask.options.map((o, i) => {
@@ -324,6 +328,28 @@
 
   document.querySelectorAll('.flag').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
   applyLang(store.get(LANG) || ((navigator.language || 'fr').slice(0, 2) === 'de' ? 'de' : (navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr'));
+  $('#btn-tuto').onclick = () => CLTutorial.open();
+  function showSub(id) {
+    clearTimeout(botTimer); G = null;
+    document.body.classList.remove('home'); document.body.classList.add('sub'); window.scrollTo(0, 0);
+    ['#setup', '#game', '#decision', '#stats', '#online'].forEach(s => $(s).classList.add('hidden')); $(id).classList.remove('hidden');
+    $('#hdr-info').innerHTML = '';
+  }
+  $('#btn-stats').onclick = () => { showSub('#stats'); CLStats.render(); };
+  function onlineSync(d, mine, host) {
+    const online = { code: d.code, mine, host };
+    if (!G || !G.online || G.online.code !== d.code) return startGame(d.cfg, d.moves, online);
+    G.online = online;
+    const lm = G.moves, rm = d.moves;
+    if (rm.length === lm.length && rm.every((m, i) => m === lm[i])) return render();
+    if (rm.length > lm.length && lm.every((m, i) => m === rm[i])) { for (let i = lm.length; i < rm.length; i++) G.choose(rm[i]); return render(); }
+    if (rm.length < lm.length && rm.every((m, i) => m === lm[i])) return; // notre coup n'est pas encore arrivé
+    startGame(d.cfg, d.moves, online);
+  }
+  $('#btn-online').onclick = () => { showSub('#online'); CLOnline.open({
+    seats: () => seats.map(s => ({ name: s.name, color: s.color, bot: s.bot || null })),
+    options: () => Object.assign({}, $('#fifth').value ? { fifthType: $('#fifth').value } : {}, $('#first-game').checked ? { firstGame: true } : {}),
+    sync: onlineSync, error: msg => { const q = $('#decision .q'); if (q) q.textContent = msg; } }); };
   window.CLDebug = { game: () => G, render: () => render() }; // outil de test
   showSetup();
 })();
