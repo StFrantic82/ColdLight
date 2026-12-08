@@ -234,6 +234,12 @@
     ['Corrélation de −1 à +1 : plus elle est proche de +1, plus cet indicateur va avec un gros score.', 'Correlation from −1 to +1: the closer to +1, the more this indicator goes with a high score.', 'Korrelation von −1 bis +1: je näher an +1, desto stärker hängt die Kennzahl mit hoher Punktzahl zusammen.'],
     ['Écart type', 'Std. deviation', 'Standardabweichung'], ['Médiane', 'Median', 'Median'], ['Score moyen du gagnant', 'Average winning score', 'Ø Siegerpunktzahl'], ['Écart moyen 1ᵉʳ – 2ᵉ', 'Avg. gap 1st – 2nd', 'Ø Abstand 1. – 2.'],
     ['Parties serrées (≤ 5 PV)', 'Close games (≤ 5 VP)', 'Knappe Spiele (≤ 5 SP)'], ['Égalités', 'Ties', 'Gleichstände'], ['Score moyen d\'une partie (min – max)', 'Game average score (min – max)', 'Ø Punktzahl je Spiel (min – max)'], ['Répartition des scores', 'Score distribution', 'Punkteverteilung'],
+    ['aucun bonus', 'no bonus', 'kein Bonus'], ['déplacement du train', 'train move', 'Zugbewegung'], ['1 bonus au choix parmi les 6', '1 bonus of your choice among the 6', '1 Bonus nach Wahl aus den 6'],
+    ['2 bonus différents au choix', '2 different bonuses of your choice', '2 verschiedene Boni nach Wahl'], ['le bonus d\'activation de l\'université du Doyen', 'the activation bonus of the Dean\'s university', 'den Aktivierungsbonus der Universität des Dekans'],
+    ['choisir 1 bonus : tu le gagnes 2 fois, les adversaires 1 fois', 'choose 1 bonus: you gain it twice, opponents once', 'wähle 1 Bonus: du erhältst ihn 2×, Gegner 1×'], ['une action au choix avec 1 point d\'action', 'any action with 1 action point', 'beliebige Aktion mit 1 Aktionspunkt'],
+    ['dépenser X savoir pour capturer un espion de niveau X', 'spend X knowledge to capture a level-X spy', 'X Wissen ausgeben, um einen Spion der Stufe X zu fangen'], ['révéler le 1er jeton du Caire et gagner son bonus', 'reveal the top Cairo token and gain its bonus', 'oberstes Kairo-Plättchen aufdecken und Bonus erhalten'],
+    ['perdre 2 PV ou payer 1 crédit', 'lose 2 VP or pay 1 credit', '2 SP verlieren oder 1 Kredit zahlen'], ['reprendre un ouvrier', 'take back a worker', 'einen Arbeiter zurücknehmen'],
+    ['Activation', 'Activation', 'Aktivierung'], ['Emplacement', 'Slot', 'Feld'], ['Professeur', 'Professor', 'Professor'], ['coût', 'cost', 'Kosten'],
   ];
   I.dict.en = {}; I.dict.de = {};
   T.forEach(([fr, en, de]) => { I.dict.en[fr] = en; I.dict.de[fr] = de; });

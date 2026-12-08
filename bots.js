@@ -6,33 +6,66 @@
   // Valeur d'une position pour le joueur pid (PV assurés + potentiel)
   // Évaluation = somme pondérée de caractéristiques ; poids appris dans bots-weights.js (sinon valeurs par défaut)
   const W0 = { vp: 1, k: .45, b: .45, c: .8, inf: .5, not: 2.2, media: .6, spy: 1.2, disco: 1.8, fundV: 2.5, fundU: -.6, student: 1.6, prof: 2.5, build: 2.2, worker: 1.5, train: .25, dist: 2.5,
-    fundInc: .8, cellFull: .9, cellPart: .12, fundReady: 1.5, impNow: .6, cellConc: 0, profPot: .5, distPot: .5, endImp: .5, res4: .5, opp: .15 };
+    fundInc: .8, cellFull: .9, cellPart: .12, fundReady: 1.5, impNow: .6, cellConc: 0, discoInc: .4, fundPot: .3, cellPot: .5, profPot: .5, distPot: .5, endImp: .5, res4: .5, opp: .15 };
   const LEARNED = (typeof require !== 'undefined') ? (() => { try { return require('./bots-weights.js'); } catch (e) { return null; } })() : root.CL_BOT_WEIGHTS;
   const W = Object.assign({}, W0, LEARNED || {});
-  function raw(S, pid, w) {
-    const p = S.players[pid];
-    let v = p.vp * w.vp + p.k * w.k + p.b * w.b + p.c * w.c + p.inf * w.inf + CL.notLevel(p) * w.not + p.media * w.media;
-    v += p.spies.length * w.spy + p.disco.filter(x => x != null).length * w.disco + p.distinctions.length * w.dist;
-    v += p.fundings.filter(x => x.v).length * w.fundV + p.fundings.filter(x => !x.v).length * w.fundU;
-    S.univ.forEach(u => { v += [4, 5, 6].filter(s => u.slots[s] === pid).length * w.student + ((u.prof === pid) + (u.cc === pid)) * w.prof; });
-    v += Object.values(p.built).reduce((a, b) => a + b, 0) * w.build + p.workers * w.worker + (p.train.pos + 1) * w.train;
-    const R = 3 - S.decade, types = new Set(p.fundings.filter(x => x.v).map(x => CL.FUND[x.id].type)).size;
-    v += R * [0, 0, 2, 4, 7, 10, 15][types] * w.fundInc;
-    p.cell.forEach((row, i) => { const f = row.filter(x => x != null).length; v += R * CL.CELL_ROW_VP[i] * (f === 4 ? w.cellFull : f * w.cellPart + (f / 4) * (f / 4) * (w.cellConc || 0)); });
-    p.fundings.forEach(x => { if (!x.v && CL.fundCondition(S, pid, CL.FUND[x.id])) v += w.fundReady; });
-    S.cities.forEach((c, ci) => {
-      const t = CL.IMPACT[c.impact], im = CL.impact(S, pid, ci);
-      if (t.decade === CL.DECADES[S.decade] && !c.impactFlipped) v += Math.min(im, t.threshold) / t.threshold * CL.notLevel(p) * t.multiplier * w.impNow;
-      if (t.decade !== 1970) v += Math.min(im, t.endgame.threshold) / t.endgame.threshold * t.endgame.vp * w.endImp;
+  const FUND_VP = [0, 0, 2, 4, 7, 10, 15], FUND_VP_COMPOSITE = [0, 1, 3, 6, 10, 15, 21];
+  // Espions encore à venir (décennies suivantes), par niveau, selon le nombre de joueurs
+  const futureCache = {};
+  function futureSpies(n, d) {
+    const key = n + '-' + d; if (futureCache[key]) return futureCache[key];
+    const lv = {}; CL.D.spies.spies.filter(s => s.minPlayers <= n && CL.DECADES.indexOf(s.decade) > d).forEach(s => lv[s.level] = (lv[s.level] || 0) + 1);
+    return futureCache[key] = lv;
+  }
+  // Valeur attendue des lignes de cellule incomplètes : PV × décomptes restants × chance de trouver les espions manquants
+  function cellPotential(S, pid) {
+    const p = S.players[pid], red = p.disco.includes(1) ? 1 : 0, R = 3 - S.decade;
+    const onBoard = {}; S.cities.forEach(c => Object.values(c.spies).forEach(id => { if (id != null && id !== 'X') { const l = CL.SPY[id].level; onBoard[l] = (onBoard[l] || 0) + 1; } }));
+    const fut = futureSpies(S.n, S.decade), avail = req => { let a = 0; for (const l in onBoard) if (+l >= req - red) a += onBoard[l]; for (const l in fut) if (+l >= req - red) a += fut[l] * .6; return a; };
+    let v = 0;
+    p.cell.forEach((row, i) => {
+      const miss = row.map((x, j) => x == null ? CL.CELL[i][j].req : null).filter(x => x != null); if (!miss.length) return;
+      let pr = 1; miss.forEach(req => pr *= Math.min(1, avail(req) / (S.n + 1)));
+      const when = Math.max(0, R - (miss.length > 2 ? 1 : .5));
+      v += CL.CELL_ROW_VP[i] * when * pr * (4 - miss.length) / 4;
     });
-    // Fin de partie : valeur actuelle des professeurs et Distinctions, ressources converties
-    S.univ.forEach(u => { const d = CL.UNIV[u.id];
-      if (u.prof === pid) v += Math.min(6 * d.professor.mult, CL.distValue(S, pid, u.dist) * d.professor.mult) * w.profPot;
-      if (u.cc === pid) v += Math.min(6 * d.conference.mult, CL.distValue(S, pid, u.dist) * d.conference.mult) * w.profPot; });
-    p.distinctions.forEach(t => v += Math.min(6, CL.distValue(S, pid, t)) * w.distPot);
-    v += (p.k + p.b + 2 * p.c) / 4 * w.res4;
     return v;
   }
+  // Caractéristiques d'une position pour un joueur (même clés que les poids) : la valeur est leur somme pondérée
+  function feats(S, pid) {
+    const p = S.players[pid], f = {}, add = (k, x) => { f[k] = (f[k] || 0) + x; };
+    f.vp = p.vp; f.k = p.k; f.b = p.b; f.c = p.c; f.inf = p.inf; f.not = CL.notLevel(p); f.media = p.media;
+    f.spy = p.spies.length; f.disco = p.disco.filter(x => x != null).length; f.dist = p.distinctions.length;
+    f.fundV = p.fundings.filter(x => x.v).length; f.fundU = p.fundings.filter(x => !x.v).length;
+    S.univ.forEach(u => { add('student', [4, 5, 6].filter(s => u.slots[s] === pid).length); add('prof', (u.prof === pid) + (u.cc === pid)); });
+    f.build = Object.values(p.built).reduce((a, b) => a + b, 0); f.worker = p.workers; f.train = p.train.pos + 1;
+    const R = 3 - S.decade, vt = new Set(p.fundings.filter(x => x.v).map(x => CL.FUND[x.id].type)), types = vt.size;
+    const FT = p.disco.includes(3) ? FUND_VP_COMPOSITE : FUND_VP;
+    f.fundInc = R * FT[types];
+    // Long terme : projets en main d'un type nouveau (valeur de la diversité à venir)
+    const nt = new Set(p.fundings.filter(x => !x.v).map(x => CL.FUND[x.id].type).filter(t => !vt.has(t))).size;
+    f.fundPot = R * (FT[Math.min(6, types + nt)] - FT[types]);
+    // Long terme : Brevets de revenu, évalués selon l'état actuel (le bot adapte son jeu à ce qu'il possède)
+    f.discoInc = 0; for (const id of p.disco) if (id != null && CL.DISCO[id].type === 'income') f.discoInc += R * CL.incomeVp(S, pid, id);
+    f.cellFull = 0; f.cellPart = 0; f.cellConc = 0;
+    p.cell.forEach((row, i) => { const n = row.filter(x => x != null).length, m = R * CL.CELL_ROW_VP[i]; if (n === 4) f.cellFull += m; else { f.cellPart += m * n; f.cellConc += m * (n / 4) * (n / 4); } });
+    f.cellPot = R > 0 ? cellPotential(S, pid) : 0;
+    f.fundReady = p.fundings.filter(x => !x.v && CL.fundCondition(S, pid, CL.FUND[x.id])).length;
+    f.impNow = 0; f.endImp = 0;
+    S.cities.forEach((c, ci) => {
+      const t = CL.IMPACT[c.impact], im = CL.impact(S, pid, ci);
+      if (t.decade === CL.DECADES[S.decade] && !c.impactFlipped) f.impNow += Math.min(im, t.threshold) / t.threshold * CL.notLevel(p) * t.multiplier;
+      if (t.decade !== 1970) f.endImp += Math.min(im, t.endgame.threshold) / t.endgame.threshold * t.endgame.vp;
+    });
+    // Fin de partie : valeur actuelle des professeurs et Distinctions, ressources converties
+    f.profPot = 0; S.univ.forEach(u => { const d = CL.UNIV[u.id];
+      if (u.prof === pid) f.profPot += Math.min(6 * d.professor.mult, CL.distValue(S, pid, u.dist) * d.professor.mult);
+      if (u.cc === pid) f.profPot += Math.min(6 * d.conference.mult, CL.distValue(S, pid, u.dist) * d.conference.mult); });
+    f.distPot = p.distinctions.reduce((a, t) => a + Math.min(6, CL.distValue(S, pid, t)), 0);
+    f.res4 = (p.k + p.b + 2 * p.c) / 4;
+    return f;
+  }
+  function raw(S, pid, w) { if (w.byDecade) w = w.byDecade[Math.min(2, S.decade)]; const f = feats(S, pid); let v = 0; for (const k in f) if (w[k]) v += f[k] * w[k]; return v; }
   function value(S, pid, w = W) {
     if (S.over) return S.scores[pid].total * 10 - Math.max(...S.scores.filter((_, i) => i !== pid).map(s => s.total)) * 3;
     let v = raw(S, pid, w);
@@ -100,6 +133,6 @@
     return pickGreedy(g, w || W);
   }
   const LEVELS = { expert: 'Expert' }; // un seul niveau proposé ; facile/moyen restent pour les tests
-  const B = { pick, value, W, W0, LEVELS };
+  const B = { pick, value, feats, W, W0, LEVELS };
   if (typeof module !== 'undefined') module.exports = B; else root.CLBots = B;
 })(typeof self !== 'undefined' ? self : this);

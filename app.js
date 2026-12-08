@@ -126,15 +126,15 @@
   // Icônes du jeu (SVG) avec nombre
   const ICN = {
     ap: n => '<svg class="ic ap" viewBox="0 0 30 40" aria-label="' + n + ' point' + (n > 1 ? 's' : '') + ' d\'action"><path d="M4 8v24c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V8" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><ellipse cx="15" cy="8" rx="11" ry="4.5" fill="#3a4441" stroke="#f6eedd" stroke-width="1.5"/><text x="15" y="29" text-anchor="middle" class="r">' + n + '</text></svg>',
-    k: (n, cost) => '<svg class="ic" viewBox="0 0 40 40"><path d="M7 6h22a4 4 0 0 1 4 4v24H11a4 4 0 0 1-4-4z" fill="#2e9a78" stroke="#0c2428" stroke-width="2"/><path d="M11 30h22v4H11a2 2 0 0 1 0-4z" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><path d="M13 30v8l3-2 3 2v-8" fill="#2e9a78" stroke="#0c2428" stroke-width="1.5"/><text x="20" y="23" text-anchor="middle"' + (cost ? ' class="r"' : '') + '>' + n + '</text></svg>',
-    b: n => '<svg class="ic" viewBox="0 0 40 40"><path d="M4 9l10-4 12 4 10-4v26l-10 4-12-4-10 4z" fill="#2f9be0" stroke="#0c2428" stroke-width="2"/><path d="M14 5v26M26 9v26" stroke="#bfe6ff" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle">' + n + '</text></svg>',
+    k: (n, cost) => '<svg class="ic" viewBox="0 0 40 40"><image href="img/ico/knowledge.webp" x="3" y="2" width="34" height="34" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle" ' + (cost ? ' class="r"' : '') + '>' + n + '</text></svg>',
+    b: n => '<svg class="ic" viewBox="0 0 40 40"><image href="img/ico/blueprint.webp" x="3" y="2" width="34" height="34" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
     c: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#e0a04a" stroke="#0c2428" stroke-width="2"/><circle cx="20" cy="20" r="12" fill="none" stroke="#f6d39b" stroke-width="2"/><text x="20" y="26" text-anchor="middle">' + n + '</text></svg>',
-    inf: n => '<svg class="ic" viewBox="0 0 40 40"><path d="M15 36V8a3 3 0 0 1 6 0v12l2-1a3 3 0 0 1 4 1l1 1a3 3 0 0 1 5 2v7c0 4-3 6-6 6z" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><text x="23" y="32" text-anchor="middle" class="w">' + n + '</text></svg>',
+    inf: n => '<svg class="ic" viewBox="0 0 40 40"><image href="img/ico/influence.webp" x="3" y="2" width="34" height="34" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
     vp: n => '<svg class="ic star" viewBox="-20 -20 40 40"><polygon points="' + Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 13 : 19, a = i * Math.PI / 8; return (r * Math.sin(a)).toFixed(1) + ',' + (-r * Math.cos(a)).toFixed(1); }).join(' ') + '" fill="#e2a92b" stroke="#0c2428" stroke-width="1.6"/><text x="0" y="6" text-anchor="middle">' + n + '</text></svg>',
     w: n => '<svg class="ic" viewBox="0 0 40 40"><rect x="11" y="6" width="18" height="28" rx="9" ry="4" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle" class="w">' + n + '</text></svg>',
     s: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="11" r="6" fill="#1d2422"/><path d="M8 36c0-9 5-14 12-14s12 5 12 14z" fill="#1d2422"/><text x="20" y="34" text-anchor="middle" class="w">' + n + '</text></svg>',
-    not: n => '<svg class="ic" viewBox="0 0 40 40"><path d="M13 22l-4 15 6-3 4 5 3-14M27 22l4 15-6-3-4 5-3-14" fill="#1d2422"/><circle cx="20" cy="15" r="12" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><circle cx="20" cy="15" r="7" fill="none" stroke="#f6eedd" stroke-width="1.5"/><text x="20" y="20" text-anchor="middle" class="w">' + n + '</text></svg>',
-    media: n => '<svg class="ic" viewBox="0 0 40 40"><rect x="13" y="3" width="14" height="22" rx="7" fill="#1d2422"/><path d="M9 19a11 11 0 0 0 22 0M20 30v6M13 36h14" fill="none" stroke="#1d2422" stroke-width="3"/><text x="20" y="18" text-anchor="middle" class="w">' + n + '</text></svg>',
+    not: n => '<svg class="ic" viewBox="0 0 40 40"><image href="img/ico/notoriety.webp" x="3" y="2" width="34" height="34" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
+    media: n => '<svg class="ic" viewBox="0 0 40 40"><image href="img/ico/media.webp" x="3" y="2" width="34" height="34" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
   };
   // Positions sur le plateau perso (repère 1600 × 898)
   const PB = { W: 1600, H: 848,
@@ -153,12 +153,54 @@
     worker: c => '<svg class="pw" viewBox="0 0 20 24" aria-hidden="true"><ellipse cx="10" cy="19" rx="8" ry="4" fill="#0006"/><path d="M2 6v12c0 2.2 3.6 4 8 4s8-1.8 8-4V6" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><ellipse cx="10" cy="6" rx="8" ry="4" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><ellipse cx="9" cy="5" rx="4" ry="1.6" fill="#fff6"/></svg>',
     student: c => '<svg class="pw st" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><path d="M2 23l2-9c1-3 3-4 6-4s5 1 6 4l2 9z" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/></svg>',
     disc: c => '<svg class="pw dc" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="8" fill="#0006"/><circle cx="10" cy="9" r="8" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><circle cx="8" cy="7" r="3" fill="#fff5"/></svg>',
-    build: (c, b) => '<svg class="pw bd" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ({ fs: 'M4 22V10q8-8 16 0v12z', iu: 'M3 22V11l9-8 9 8v11z', obs: 'M7 22V8q5-6 10 0v14z', cc: 'M2 22V12h6V6h8v6h6v10z', found: 'M3 22V9h18v13zM3 9l9-6 9 6' })[b] + '" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    // Silhouettes des pions bâtiment du jeu
+    build: (c, b) => '<svg class="pw bd" viewBox="0 0 24 24" aria-hidden="true">' + ({
+      fs: '<path d="M6.5 13v7.2c0 1.2 2.5 2 5.5 2s5.5-.8 5.5-2V13z"/><path d="M3.5 13.5L12 2l8.5 11.5c-1.6 1.4-5 2-8.5 2s-6.9-.6-8.5-2z"/>',
+      iu: '<path d="M2.5 21.5V12.5L7 7.5l4.5 5v9z"/><path d="M7 7.5l8.5-4 5 5-9 4z"/><path d="M11.5 12.5l9-4v8.5l-9 4.5z"/>',
+      obs: '<path d="M7 22.5h10l-1-2-1.5-11h-5L8 20.5z"/><path d="M7.5 9.5h9v-2.6h-9z"/><path d="M7 6.9c0-2.3 2.2-4.4 5-4.4s5 2.1 5 4.4z"/>',
+      cc: '<path d="M1.5 19.5v-7h21v7z"/><path d="M8.5 12.5V7.5L12 4l3.5 3.5v5z"/>',
+      found: '<path d="M3.5 11v6a2.5 2.5 0 0 0 4 2q4.5-1.5 9 0a2.5 2.5 0 0 0 4-2v-6z"/><path d="M3.5 5a2.5 2.5 0 0 1 4-2q4.5 1.5 9 0a2.5 2.5 0 0 1 4 2q-1.5 3 0 6a2.5 2.5 0 0 1-4 2q-4.5-1.5-9 0a2.5 2.5 0 0 1-4-2q1.5-3 0-6z"/>'
+    })[b].replace(/<path /g, '<path fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.4" stroke-linejoin="round" ') + '</svg>',
     train: c => '<svg class="pw tr" viewBox="0 0 34 22" aria-hidden="true"><path d="M3 15V7h4V3h6v4h9l6 4v4z" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="17" r="3.2" fill="#0c2428"/><circle cx="18" cy="17" r="3.2" fill="#0c2428"/><circle cx="26" cy="17" r="2.6" fill="#0c2428"/></svg>',
   };
   const resIcon = (k, n) => ICN[k] ? ICN[k](n) : '';
   const BLD_SHORT = { get iu() { return CL.BUILD.iu.name; }, get obs() { return CL.BUILD.obs.name; }, get cc() { return CL.BUILD.cc.name; }, get found() { return CL.BUILD.found.name; } };
 
+
+  // ---------- Effets des universités (icône + texte au survol) ----------
+  const GLYPH = (txt, cls) => '<span class="ug' + (cls ? ' ' + cls : '') + '">' + txt + '</span>';
+  function effIcon(e, u) {
+    if (e == null) return '';
+    if (typeof e === 'object') return Object.entries(e).map(([k, n]) => k === 'train' ? '<span class="ug tr">' + pawn.train('yellow') + '<i>' + n + '</i></span>' : resIcon(k, n) || GLYPH(n + ' ' + k)).join('');
+    if (e === 'anyBonus') return GLYPH('?', 'q');
+    if (e === 'twoDifferentBonuses') return GLYPH('?≠?', 'q');
+    if (e === 'deanUniversityBonus') return GLYPH(t('Doyen'), 'dn');
+    if (e === 'sameBonusTwiceOpponentsOnce') return GLYPH('?×2', 'q');
+    if (/^anyAction/.test(e)) return ICN.ap(1);
+    if (e === 'foundationTokenAtSetup') return u && u.token ? '<img class="ugi" src="' + img.found(u.token) + '" alt="">' : GLYPH('Fnd');
+    if (e === 'captureSpyWithKnowledge') return '<span class="ug sp">' + ICN.k('X') + ICN.s('') + '</span>';
+    if (e === 'cairoToken') return '<img class="ugi" src="img/cairo/1.webp" alt="">';
+    if (e === 'loseVp2OrPayCredit1') return '<span class="ug sp">' + ICN.vp(-2) + '/' + ICN.c(-1) + '</span>';
+    if (e === 'takeBackWorker') return ICN.w('↺');
+    return GLYPH('★');
+  }
+  function effText(e, u) {
+    if (e == null) return t('aucun bonus');
+    if (typeof e === 'object') return Object.entries(e).map(([k, n]) => (n > 0 ? '+' : '') + n + ' ' + (k === 'train' ? t('déplacement du train') : k === 'vp' ? t('PV') : (CL.RES_NAMES[k] || k))).join(', ');
+    return ({ anyBonus: t('1 bonus au choix parmi les 6'), twoDifferentBonuses: t('2 bonus différents au choix'), deanUniversityBonus: t('le bonus d\'activation de l\'université du Doyen'),
+      sameBonusTwiceOpponentsOnce: t('choisir 1 bonus : tu le gagnes 2 fois, les adversaires 1 fois'), 'anyAction:1': t('une action au choix avec 1 point d\'action'),
+      foundationTokenAtSetup: (u && u.token && CL.FOUND[u.token] ? t('jeton Foundation') + ' : ' + CL.FOUND[u.token].text : t('jeton Foundation')), captureSpyWithKnowledge: t('dépenser X savoir pour capturer un espion de niveau X'),
+      cairoToken: t('révéler le 1er jeton du Caire et gagner son bonus'), loseVp2OrPayCredit1: t('perdre 2 PV ou payer 1 crédit'), takeBackWorker: t('reprendre un ouvrier') })[e] || String(e);
+  }
+  function univTip(u, ud) {
+    const cost = c => c ? ' (' + t('coût') + ' ' + effText(c).replace(/\+/g, '') + ')' : '';
+    return [ud.name,
+      t('Activation') + ' : ' + effText(ud.activation, u),
+      t('Emplacement') + ' 5 : ' + effText(ud.slots[5], u),
+      t('Emplacement') + ' 6 : ' + effText(ud.slots[6], u),
+      t('Professeur') + ' ×' + ud.professor.mult + cost(ud.professor.cost) + (ud.professor.bonus ? ' : ' + effText(ud.professor.bonus, u) : ''),
+      t('Centre de conférence') + ' ×' + ud.conference.mult + cost(ud.conference.cost) + (ud.conference.bonus ? ' : ' + effText(ud.conference.bonus, u) : '')].join('\n');
+  }
   function cityHtml(S, ci) {
     const c = S.cities[ci], C = CL.CITIES[ci], u = S.univ[ci], ud = CL.UNIV[u.id], tile = CL.IMPACT[c.impact], pc = pid => S.players[pid].color;
     const cap = S.n + 1;
@@ -166,7 +208,9 @@
     const spies = C.spySlots.map(n => { const s = c.spies[n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
     const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs" title="' + BLD_SHORT[b] + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<em>' + ({ iu: 'IU', obs: 'Obs', cc: 'CC', found: 'Fnd' })[b] + '</em>')) + '</span>').join('');
     const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : '<span class="hole r"></span>').join('');
-    const slot = (who, lab, cls) => '<span class="us ' + (cls || '') + '" title="' + lab + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>') + '</span>';
+    const slot = (who, lab, cls, eff, tip) => '<span class="us ' + (cls || '') + (eff ? ' fx' : '') + '" title="' + esc(tip || lab) + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span>';
+    const sTip = n => t('Emplacement') + ' ' + n + ' : ' + effText(ud.slots[n], u);
+    const pTip = (lab, o) => lab + ' ×' + o.mult + (o.cost ? ' (' + t('coût') + ' ' + effText(o.cost).replace(/\+/g, '') + ')' : '') + (o.bonus ? ' : ' + effText(o.bonus, u) : '');
     const imp = S.players.map(p => '<span class="iv" style="--pc:' + PC[p.color] + '">' + CL.impact(S, p.id, ci) + '</span>').join('');
     return '<div class="city ' + C.color + '">' +
       '<div class="ch"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + '</span><span class="mk2">' + markers + '</span></div>' +
@@ -175,8 +219,11 @@
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
         '<div class="zone iz" title="' + tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV') + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
-        '<div class="zone uz"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? '<span class="dean">' + t('Doyen') + '</span>' : '') + '</div>' +
-          '<div class="ur">' + slot(u.slots[4], '4') + slot(u.slots[5], '5') + slot(u.slots[6], '6') + '<span class="sep"></span>' + slot(u.prof, 'P×' + ud.professor.mult, 'pr') + slot(u.cc, 'CC×' + ud.conference.mult, 'pr') +
+        '<div class="zone uz" title="' + esc(univTip(u, ud)) + '"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? '<span class="dean">' + t('Doyen') + '</span>' : '') +
+          '<span class="uact" title="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '"><img class="uai" src="img/ico/activate.webp" alt="">' + effIcon(ud.activation, u) + '</span></div>' +
+          '<div class="ur">' + slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus')) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) + '<span class="sep"></span>' +
+          slot(u.prof, 'P×' + ud.professor.mult, 'pr', effIcon(ud.professor.cost ? Object.fromEntries(Object.entries(ud.professor.cost).map(([k, n]) => [k, -n])) : ud.professor.bonus, u), pTip(t('Professeur'), ud.professor)) +
+          slot(u.cc, 'CC×' + ud.conference.mult, 'pr', effIcon(ud.conference.cost ? Object.fromEntries(Object.entries(ud.conference.cost).map(([k, n]) => [k, -n])) : ud.conference.bonus, u), pTip(t('Centre de conférence'), ud.conference)) +
           '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" title="' + esc(CL.DIST[u.dist].text) + '" alt=""></div></div>' +
       '</div></div>';
   }

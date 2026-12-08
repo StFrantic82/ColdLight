@@ -1004,6 +1004,6 @@
     D.fundings.cards.concat(D.fundings.startingCards).forEach((x, i) => x.text = X ? X.fund[x.id] : ORIG.fundt[i]);
     D.patents.cards.forEach((x, i) => x.effect = X ? X.disco[x.id] : ORIG.disco[i]);
   }
-  const CL = { Game, setLang, t: tr, D, CITIES, ROWS, COLS, UNIV_ORDER, TRAIN, DECADES, ACTIONS, ACTION_NAMES, RES_NAMES, BONUS6_NAMES, FUND_TYPES, FUND_NAMES, NOT_LEVEL, NOT_GATE, BUILD, BUILD_KEYS, CELL, CELL_ROW_VP, DISCO_SLOT_COST, DISCO_ROW_COST, FUND_ROW_COST, DISCO, FUND, SPY, DIST, FOUND, UNIV, START, IMPACT, CAIRO, TRAIN_START, TRAIN_L1, impact, trainImpact, notLevel, distValue, fundCondition };
+  const CL = { Game, setLang, t: tr, D, CITIES, ROWS, COLS, UNIV_ORDER, TRAIN, DECADES, ACTIONS, ACTION_NAMES, RES_NAMES, BONUS6_NAMES, FUND_TYPES, FUND_NAMES, NOT_LEVEL, NOT_GATE, BUILD, BUILD_KEYS, CELL, CELL_ROW_VP, DISCO_SLOT_COST, DISCO_ROW_COST, FUND_ROW_COST, DISCO, FUND, SPY, DIST, FOUND, UNIV, START, IMPACT, CAIRO, TRAIN_START, TRAIN_L1, impact, trainImpact, notLevel, distValue, fundCondition, incomeVp };
   if (typeof module !== 'undefined') module.exports = CL; else root.CL = CL;
 })(typeof self !== 'undefined' ? self : this);
