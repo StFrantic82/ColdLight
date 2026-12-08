@@ -19,13 +19,20 @@
     renderSeats();
   }
   let seats = [{ name: 'Joueur 1', bot: '' }, { name: 'Bot', bot: 'stratege' }];
+  const PAWNC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   function renderSeats() {
-    $('#seats').innerHTML = seats.map((s, i) => '<div class="seat">' + dot(COLORS[i]) +
-      '<input type="text" aria-label="Nom du joueur ' + (i + 1) + '" data-i="' + i + '" value="' + esc(s.name) + '"><select aria-label="Type du joueur ' + (i + 1) + '" data-i="' + i + '"><option value="">' + t('Humain') + '</option>' +
-      Object.entries(CLBots.LEVELS).map(([k, v]) => '<option value="' + k + '"' + (s.bot === k ? ' selected' : '') + '>' + t('Bot ' + v) + '</option>').join('') + '</select></div>').join('');
+    const kinds = [['', t('Humain')]].concat(Object.entries(CLBots.LEVELS).map(([k, v]) => [k, t('Bot ' + v)]));
+    $('#seats').innerHTML = seats.map((s, i) => '<div class="seat" style="--sc:' + PAWNC[COLORS[i]] + '"><div class="band"><svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="#fff" stroke="#0c2428" stroke-width="1.5"/><path d="M2 23l2-9c1-3 3-4 6-4s5 1 6 4l2 9z" fill="#fff" stroke="#0c2428" stroke-width="1.5"/></svg></div>' +
+      '<div class="fields"><input type="text" aria-label="' + esc(t('Joueur') + ' ' + (i + 1)) + '" data-i="' + i + '" value="' + esc(s.name) + '">' +
+      '<div class="who" role="group">' + kinds.map(([k, lab]) => '<button type="button" data-i="' + i + '" data-v="' + k + '" class="' + ((s.bot || '') === k ? 'on' : '') + '" aria-pressed="' + ((s.bot || '') === k) + '">' + esc(lab) + '</button>').join('') + '</div></div></div>').join('');
     $('#seats').querySelectorAll('input').forEach(el => el.oninput = () => seats[el.dataset.i].name = el.value);
-    $('#seats').querySelectorAll('select').forEach(el => el.onchange = () => seats[el.dataset.i].bot = el.value);
+    $('#seats').querySelectorAll('.who button').forEach(el => el.onclick = () => { seats[el.dataset.i].bot = el.dataset.v; renderSeats(); });
+    $('#seat-count').textContent = seats.length + ' / 4';
+    $('#add-seat').disabled = seats.length >= 4; $('#rem-seat').disabled = seats.length <= 2;
+    $('#add-seat').title = t('+ Ajouter un joueur'); $('#rem-seat').title = t('− Retirer');
+    document.querySelectorAll('#fifth-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === $('#fifth').value));
   }
+  document.querySelectorAll('#fifth-seg button').forEach(b => b.onclick = () => { $('#fifth').value = b.dataset.v; renderSeats(); });
   $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'stratege' }); renderSeats(); } };
   $('#rem-seat').onclick = () => { if (seats.length > 2) { seats.pop(); renderSeats(); } };
   $('#start').onclick = () => {

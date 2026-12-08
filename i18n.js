@@ -163,7 +163,7 @@
     ['Aucune option pour ', 'No option for ', 'Keine Option für '], ['Choix invalide ', 'Invalid choice ', 'Ungültige Wahl '], ['Effet inconnu ', 'Unknown effect ', 'Unbekannter Effekt '],
     ['Paiement impossible', 'Cannot pay', 'Zahlung unmöglich'], ['Partie terminée', 'Game over', 'Spiel beendet'],
     // interface
-    ['Nouvelle partie', 'New game', 'Neues Spiel'], ['Préparer la partie', 'Set up the game', 'Spiel vorbereiten'],
+    ['Nouvelle partie', 'New game', 'Neues Spiel'], ['La course scientifique commence', 'The science race begins', 'Das Wettrennen der Wissenschaft beginnt'],
     ['Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des brevets, capturez des espions et formez vos professeurs.', 'Three decades of Cold War to push science forward: place your workers, file patents, capture spies and train your professors.', 'Drei Jahrzehnte Kalter Krieg, um die Wissenschaft voranzubringen: setzt Arbeiter ein, meldet Patente an, fangt Spione und bildet Professoren aus.'],
     ['Un jeu de Guillaume Montiage & Matthieu Verdier', 'A game by Guillaume Montiage & Matthieu Verdier', 'Ein Spiel von Guillaume Montiage & Matthieu Verdier'],
     ['2 à 4 joueurs', '2 to 4 players', '2 bis 4 Spieler'], ['30 min par joueur', '30 min per player', '30 Min. pro Spieler'], ['3 décennies', '3 decades', '3 Jahrzehnte'],
@@ -172,7 +172,7 @@
     ['Première partie (universités recommandées)', 'First game (recommended universities)', 'Erstes Spiel (empfohlene Universitäten)'],
     ['Lancer la partie', 'Start the game', 'Spiel starten'], ['Reprendre la partie en cours', 'Resume current game', 'Laufendes Spiel fortsetzen'],
     ['Bots : Hasard joue au hasard, Stratège évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.', 'Bots: Random plays at random, Strategist weighs every choice. The game is saved on this device. Online play between players: coming soon.', 'Bots: Zufall spielt zufällig, Stratege bewertet jede Wahl. Das Spiel wird auf diesem Gerät gespeichert. Online-Spiel: demnächst.'],
-    ['Langue', 'Language', 'Sprache'],
+    ['Langue', 'Language', 'Sprache'], ['Joueurs', 'Players', 'Spieler'],
     ['Humain', 'Human', 'Mensch'], ['Bot Hasard', 'Random bot', 'Bot Zufall'], ['Bot Stratège', 'Strategist bot', 'Bot Stratege'], ['Joueur', 'Player', 'Spieler'],
     ['Annuler', 'Undo', 'Rückgängig'], ['Journal', 'Log', 'Protokoll'], ['Accueil', 'Home', 'Start'],
     ['Années', 'The', 'Die'], ['décennie', '{d}s', '{d}er'], ['Ordre :', 'Order:', 'Reihenfolge:'],
