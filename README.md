@@ -5,8 +5,8 @@ Adaptation jouable dans le navigateur du jeu **Cold Light** (Guillaume Montiage 
 ## État
 - [x] Données de tous les composants (`data/*.json`, regroupées dans `data.js` par `node tools/build-data.js`)
 - [x] Moteur de règles (`engine.js`), pur, sans DOM, utilisable sous Node et dans le navigateur
-- [ ] Bots (solo contre IA)
-- [ ] Interface (`index.html`, `app.js`)
+- [x] Bots v1 : Hasard, Stratège (glouton, `node tests/arena.js`)
+- [x] Interface v1 (`index.html`, `app.js`) : sur cet écran et solo contre bots
 - [ ] Jeu en ligne (base de données de l'artefact Claude) et GitHub Pages
 
 ## Moteur

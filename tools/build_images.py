@@ -1,0 +1,26 @@
+# python3 tools/build_images.py : images allégées pour l'app (img/), depuis assets/
+import os, sys
+from PIL import Image
+root = os.path.join(os.path.dirname(__file__), '..')
+A, O = os.path.join(root, 'assets'), os.path.join(root, 'img')
+def out(src, dst, w):
+    im = Image.open(os.path.join(A, src)).convert('RGBA')
+    if im.width > w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    p = os.path.join(O, dst); os.makedirs(os.path.dirname(p), exist_ok=True)
+    im.save(p, 'WEBP', quality=82)
+for i in range(1, 37): out(f'patents/{i:02d}.png', f'disco/{i}.webp', 300)
+out('patents/back.png', 'disco/back.webp', 300)
+for i in range(1, 37): out(f'fundings/{i:02d}.png', f'fund/{i}.webp', 260)
+for i in range(1, 7): out(f'fundings/start_{i}.png', f'fund/S{i}.webp', 260)
+for i in range(1, 19): out(f'distinctions/{i:02d}.png', f'dist/{i}.webp', 220)
+for i in range(1, 37): out(f'spies/front_{i:02d}.png', f'spy/{i}.webp', 120)
+for i in range(1, 14): out(f'universities/{i:02d}.png', f'univ/{i}.webp', 300)
+for i in range(1, 14): out(f'starting/{i:02d}.png', f'start/{i}.webp', 260)
+for i in range(1, 7): out(f'impact/front_{i}.png', f'impact/{i}.webp', 200); out(f'impact/back_{i}.png', f'impact/{i}b.webp', 200)
+for i in range(1, 13): out(f'foundations/{i:02d}.png', f'found/{i}.webp', 110)
+for a in ['logistics', 'patent', 'espionage', 'funding', 'build', 'research']: out(f'actions/{a}.png', f'action/{a}.webp', 110)
+for t in 'abcde': out(f'train/start_{t}.png', f'train/s{t}.webp', 160); out(f'train/level1_{t}.png', f'train/l{t}.webp', 160)
+for t in ['influence', 'media', 'notoriety']: out(f'fieldstations/{t}.png', f'fs/{t}.webp', 260)
+for i in range(1, 7): out(f'cairo/token_{i}.png', f'cairo/{i}.webp', 90)
+out('boards/main.png', 'board.webp', 1600)
+print(sum(len(f) for _, _, f in os.walk(O)), 'images')
