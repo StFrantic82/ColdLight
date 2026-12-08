@@ -156,6 +156,13 @@
     not: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/notoriety.webp" x="8" y="6" width="24" height="28" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
     media: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/media.webp" x="8" y="6" width="24" height="28" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
   };
+  // Coûts : valeur négative → nombre positif écrit en rouge dans l'icône de la ressource
+  for (const key of Object.keys(ICN)) { const f = ICN[key]; ICN[key] = (n, ...r) => {
+    const neg = (typeof n === 'number' && n < 0) || (typeof n === 'string' && /^[-−]\d/.test(n));
+    if (!neg) return f(n, ...r);
+    const out = f(String(n).replace(/^[-−]/, ''), ...r), i = out.lastIndexOf('<text ');
+    return out.slice(0, i) + out.slice(i).replace(/ class="[^"]*"/, '').replace('<text ', '<text class="r" ');
+  }; }
   // Positions sur le plateau perso (repère 1600 × 898)
   const PB = { W: 1600, H: 848,
     not: [[873, 766], [930, 766], [1035, 766], [1091, 766], [1196, 766], [1246, 766], [1347, 766], [1438, 766], [1530, 766]],
@@ -247,7 +254,7 @@
     const pw = PK['w' + ci], me = pw && G.ask.pid, C0 = CL.CITIES[ci];
     const power = pw ? Math.max(...[x => x.row === C0.row, x => x.col === C0.col].map(f => S.cities.reduce((n, cc, i) => n + (f(CL.CITIES[i]) ? cc.workers.filter(w => w === me).length : 0), 1))) + (c.build.cc != null ? 1 : 0) : 0;
     const workers = Array.from({ length: cap }, (_, i) => { if (c.workers[i] != null) return pawn.worker(pc(c.workers[i])); const pay = i === cap - 1, nxt = pw && i === c.workers.length;
-      return '<span class="ws' + (pay ? ' pay' : '') + (nxt ? ' pick" data-k="' + pw.key : '') + '" title="' + esc(nxt ? pw.label + ' · ' + t('Puissance') + ' ' + power + (c.build.cc != null ? ' (' + t('dont +1 Centre de conférence') + ')' : '') + ' ' + t('avant Influence') : pay ? '1 ' + t('crédit') : t('Emplacement d\'ouvrier')) + '">' + (nxt ? '<b>' + power + '</b>' : '') + (pay ? '<i class="wcost">−1</i>' : '') + '</span>'; }).join('');
+      return '<span class="ws' + (pay ? ' pay' : '') + (nxt ? ' pick" data-k="' + pw.key : '') + '" title="' + esc(nxt ? pw.label + ' · ' + t('Puissance') + ' ' + power + (c.build.cc != null ? ' (' + t('dont +1 Centre de conférence') + ')' : '') + ' ' + t('avant Influence') : pay ? '1 ' + t('crédit') : t('Emplacement d\'ouvrier')) + '">' + (nxt ? '<b>' + power + '</b>' : '') + (pay ? '<i class="wcost">' + ICN.c(-1) + '</i>' : '') + '</span>'; }).join('');
     const spies = C.spySlots.map(n => { const s = c.spies[n], k = PK['s' + n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : k ? '<span class="spyw pick" data-k="' + k.key + '" title="' + esc(k.label) + '"><img class="spy" src="' + img.spy(s) + '" alt=""><small class="paytag">' + k.cost + '</small></span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
     const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs' + (PK['c' + ci + '_' + b] ? ' pick" data-k="' + PK['c' + ci + '_' + b] : '') + '" title="' + BLD_SHORT[b] + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<img class="bghost" src="img/bld/' + b + '_black.webp" alt="">')) + '</span>').join('');
     const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : '<span class="hole r"></span>').join('');
@@ -267,7 +274,7 @@
           '<span class="sep"></span>' +
           slot(u.prof, 'P×' + ud.professor.mult, 'pr', effIcon(ud.professor.cost ? Object.fromEntries(Object.entries(ud.professor.cost).map(([k, n]) => [k, -n])) : ud.professor.bonus, u), pTip(t('Professeur'), ud.professor)) +
           slot(u.cc, 'CC×' + ud.conference.mult, 'pr', effIcon(ud.conference.cost ? Object.fromEntries(Object.entries(ud.conference.cost).map(([k, n]) => [k, -n])) : ud.conference.bonus, u), pTip(t('Centre de conférence'), ud.conference)) +
-          '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" title="' + esc(CL.DIST[u.dist].text) + '" alt="">' +
+          '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" data-cap="' + esc(CL.DIST[u.dist].text) + '" alt="">' +
           '<img class="uicon" src="img/uact/' + u.id + '.webp" data-zoom="' + img.univ(u.id) + '" title="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '" alt="">' +
           '</div></div>' +
       '</div></div>';
@@ -346,7 +353,7 @@
     for (const b of CL.BUILD_KEYS) PB.build[b].forEach((xy, i) => { if (i >= p.built[b]) ov += '<img class="bpiece" src="img/bld/' + b + '_' + p.color + '.webp" style="' + at(xy[0], xy[1], 78, 78) + '" title="' + CL.BUILD[b].name + ' (' + t('pas encore construit') + ')" alt="">'; });
     PB.students.forEach((xy, i) => { if (i < 6 - p.students) ov += '<span class="gone" style="' + at(xy[0], xy[1], 96, 110) + '"></span>'; });
     if (tile) ov += '<img class="ov" src="' + img.train(p.train.tile, p.train.level1) + '" data-zoom="' + img.train(p.train.tile, p.train.level1) + '" style="' + at(PB.train[0], PB.train[1], 175, 125) + '" alt="">';
-    p.distinctions.forEach((d, i) => ov += '<img class="ov" src="' + img.dist(d) + '" data-zoom="' + img.dist(d) + '" style="' + at(PB.dist[0] + i * 26, PB.dist[1] + i * 22, 200, 104) + '" alt="">');
+    p.distinctions.forEach((d, i) => ov += '<img class="ov" src="' + img.dist(d) + '" data-zoom="' + img.dist(d) + '" data-cap="' + esc(CL.DIST[d].text) + '" style="' + at(PB.dist[0] + i * 26, PB.dist[1] + i * 22, 200, 104) + '" alt="">');
     if (!p.fundMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.fundMarker) + '" title="' + t('Marqueur Financement') + '"></span>';
     if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="' + t('Marqueur Brevet') + '"></span>';
     const byType = {}; p.fundings.forEach(f => (byType[CL.FUND[f.id].type] = byType[CL.FUND[f.id].type] || []).push(f));
