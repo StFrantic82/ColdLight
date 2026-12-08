@@ -114,6 +114,7 @@
   document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z && z.isConnected && !z.closest('#decision')) { $('#zoom').innerHTML = '<img src="' + z.dataset.zoom + '">'; $('#zoom').classList.remove('hidden'); } });
   $('#zoom').onclick = () => $('#zoom').classList.add('hidden');
   document.addEventListener('click', e => { const b = e.target.closest('#players [data-k]'); if (b && G && G.ask) { e.stopPropagation(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('#fund-row .pick[data-k], #disco-row .pick[data-k]'); if (b && G && G.ask) { e.stopPropagation(); e.preventDefault(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   document.addEventListener('click', e => { const b = e.target.closest('#map .pick[data-k]'); if (b && G && G.ask) { e.stopPropagation(); e.preventDefault(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   const hov = document.createElement('div'); hov.id = 'hover'; hov.className = 'hidden'; document.body.appendChild(hov);
   document.addEventListener('mouseover', e => { if (matchMedia('(hover: none)').matches) return; const z = e.target.closest('[data-zoom],[data-tip]'); if (!z) return; if (!z.dataset.zoom) { hov.classList.remove('half'); hov.innerHTML = '<div class="cap sm">' + esc(z.dataset.tip) + '</div><div class="zclone ' + esc(z.dataset.tipc || '') + '">' + z.outerHTML + '</div>'; hov.classList.remove('hidden'); return; } hov.innerHTML = (z.dataset.cap ? '<div class="cap">' + esc(z.dataset.cap) + '</div>' : '') + '<img src="' + z.dataset.zoom + '" alt="">'; hov.classList.toggle('half', /img\/(fund|disco)\//.test(z.dataset.zoom)); hov.classList.remove('hidden'); });
@@ -128,8 +129,9 @@
     const pc = pid => S.players[pid].color;
     $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> <span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
     // Rangées
-    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].name + ' — ' + CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
-    $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
+    const RP = picks(), rp = (kind, id) => G.ask && G.ask.type === kind && RP['card' + id] ? ' pick" data-k="' + RP['card' + id].key : '';
+    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot' + rp('pickFunding', id) + '"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].name + ' — ' + CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
+    $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot' + rp('pickDisco', id) + '"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
     $('#dist-row').innerHTML = S.distRow.map(id => '<div class="slot">' + I(img.dist(id), 'dist', CL.DIST[id].text) + '</div>').join('');
     // Plateau redessiné
     $('#map').innerHTML = mapHtml(S);
@@ -255,8 +257,9 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && oppView != null) { oppView = null; $('#oppmodal').classList.add('hidden'); } });
   function picks() {
     const a = G && G.ask, P = {};
-    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK', 'discoSlot'].includes(a.type)) return P;
+    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK', 'discoSlot', 'pickDisco', 'pickFunding'].includes(a.type)) return P;
     const p = G.cfg.players[a.pid]; if (p.bot || (G.online && !G.online.mine.includes(a.pid))) return P;
+    if (a.type === 'pickDisco' || a.type === 'pickFunding') { a.options.forEach(o => { if (o.id != null && /^[df]/.test(o.key)) P['card' + o.id] = o; }); return P; }
     if (a.type === 'discoSlot') { a.options.forEach(o => { P['d' + o.i] = o; }); return P; }
     if (a.type === 'cell') { a.options.forEach(o => { P['cell' + o.i + o.j] = o; }); return P; }
     if (a.type === 'pickSpy' || a.type === 'spyK') { a.options.forEach(o => { if (o.sp) P['s' + o.sp.n] = o; }); return P; }
@@ -456,7 +459,7 @@
     if (G.online && !p.bot && !G.online.mine.includes(ask.pid)) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(t('En attente de')) + ' ' + esc(p.name) + '…</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     if (p.bot) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' ' + t('réfléchit…') + '</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' — ' + esc(ask.text) + '</div><div class="opts">' +
-      (ask.type === 'turn' ? turnPicker(S, ask) : ask.type === 'discoSlot' && Object.keys(picks()).length ? '<div class="pickhint">' + t('Clique sous ton plateau l\'emplacement en surbrillance où poser le Brevet.') + '</div>' : ask.options.map((o, i) => {
+      ((ask.type === 'pickDisco' || ask.type === 'pickFunding') && Object.keys(picks()).length ? '<div class="pickhint">' + t(ask.type === 'pickDisco' ? 'Clique un Brevet en surbrillance.' : 'Clique un Projet gouvernemental en surbrillance.') + '</div>' + ask.options.filter(o => !/^[df]\d/.test(o.key)).map(o => '<button data-k="' + esc(o.key) + '" class="' + (o.key === 'done' ? 'minor' : 'deckq') + '"><span>' + esc(o.label) + '</span></button>').join('') : ask.type === 'turn' ? turnPicker(S, ask) : ask.type === 'discoSlot' && Object.keys(picks()).length ? '<div class="pickhint">' + t('Clique sous ton plateau l\'emplacement en surbrillance où poser le Brevet.') + '</div>' : ask.options.map((o, i) => {
         const minor = ['done', 'no', 'end'].includes(o.key);
         if (ask.type === 'combo') {
           const c = S.combos[o.i];
