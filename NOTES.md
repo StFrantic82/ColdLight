@@ -9,6 +9,9 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 ## GitHub Pages
 - https://stfrantic82.github.io/ColdLight/ (branche main, racine) : modes sur cet écran et solo
 
+## Langues
+- fr (source), en, de : i18n.js (textes moteur + interface + textes des données) ; noms des cartes et universités en anglais comme imprimés
+
 ## Direction graphique
 - Rétrofuturiste sobre, affiche scientifique des années 50 (réf. donnée : Manhattan Project) : pétrole #163c41, crème papier, orange signal #e0662a, moutarde #e2a92b ; titres Big Shoulders Display, texte Barlow / Barlow Condensed ; fiches à ombre décalée
 - Repère de niveau : de bonnes parties tournent autour de 100 PV (dit par l'auteur) ; les bots v1 font ~45
@@ -58,6 +61,7 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - Action améliorée (A) : quand tu fais l'action dont l'icône suit le A, tu gagnes le bonus de la carte
 - Composite Materials : 10 (coquille) ; Color Television tel quel ; Controlled Fission : 1 étudiant / 2 Découvertes
 - Laser case 0 : +1 Influence à la fin de chaque décennie
+- Cartes Instantané (éclair, 31-36) : effet immédiat au dépôt, pas lié à l'action Développement
 - Piste d'Influence normale : la main « ? » = activer la piste (gagner tout ce qui est au-dessus de la main jusqu'à la case atteinte). Ex. marqueur à 6 : 3 PV + 1 bonus au choix + 1 crédit. Pas de bonus propre à la case 0
 - Distinctions « = » : type/couleur la plus possédée ; plafond 6/12/18 selon x1/x2/x3
 - Départ Bologne : Field Station la plus à gauche gratuite ; Toronto : 1 Découverte parmi 3, posée gratuitement en bas à gauche ;
