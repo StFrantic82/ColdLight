@@ -47,8 +47,16 @@
     return o.key;
   }
   // Glouton à un coup (sert de politique interne aux simulations)
+  // Décisions évidentes : pas besoin de simuler chaque option
+  function obvious(a) {
+    const os = a.options, has = k => os.some(o => o.key === k);
+    if (a.type === 'fsActivate' || a.type === 'notGate' || a.type === 'camera' || a.type === 'observatory') return has('yes') ? 'yes' : null;
+    if (a.type === 'train') return os[0].key; // le plus loin
+    return null;
+  }
   function oneStep(h, pid, w) {
     const os = h.ask.options; if (os.length === 1) return os[0].key;
+    const ob = obvious(h.ask); if (ob) return ob;
     let best = os[0].key, bv = -Infinity;
     for (const o of os) {
       let v; try { v = value(new CL.Game(h.cfg, h.moves.concat([o.key])).S, pid, w); } catch (e) { v = -Infinity; }
@@ -66,6 +74,7 @@
   function pickGreedy(g, w, deep) {
     const pid = g.ask.pid, os = g.ask.options;
     if (os.length === 1) return os[0].key;
+    const ob = obvious(g.ask); if (ob) return ob;
     let best = null, bv = -Infinity;
     for (const o of os) {
       let v;
