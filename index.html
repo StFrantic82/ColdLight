@@ -176,7 +176,7 @@
       <div id="seats"></div>
       <div class="sechead"><span data-t="5ᵉ type de Brevets">5ᵉ type de Brevets</span></div>
       <div class="segrow"><div class="seg" id="fifth-seg">
-        <button data-v="" data-t="Au hasard">Au hasard</button><button data-v="income" data-t="Revenu">Revenu</button><button data-v="instant" data-t="Instantané">Instantané</button>
+        <button data-v="" data-t="Au hasard">Au hasard</button><button data-v="income"><img class="segico" src="img/ico/income.webp" alt=""><span data-t="Revenu">Revenu</span></button><button data-v="instant"><img class="segico" src="img/ico/immediate.webp" alt=""><span data-t="Instantané">Instantané</span></button>
       </div><div class="stamp" aria-hidden="true">TOP<br>SECRET</div></div>
       <select id="fifth" class="hidden"><option value=""></option><option value="income"></option><option value="instant"></option></select>
       <label class="switch"><input type="checkbox" id="first-game"><span class="knob" aria-hidden="true"></span><span data-t="Première partie (universités recommandées)">Première partie (universités recommandées)</span></label>
@@ -235,6 +235,8 @@
   .pbhead .nm small { font: 600 13px "Barlow Condensed", sans-serif; background: #0c242866; padding: 2px 6px; border-radius: 3px; vertical-align: middle; }
   .pbhead .nm small.turn { background: var(--orange); }
   .icons { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+  #fifth-seg button { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .segico { width: 18px; height: 18px; border-radius: 3px; vertical-align: -4px; margin-right: 5px; }
   .pbhead .icons { background: #f1e8d4; border: 2px solid #0c2428; border-radius: 6px; padding: 2px 8px; box-shadow: 2px 2px 0 #0c242866; }
   svg.ic { width: 38px; height: 38px; } svg.ic text { font: 900 17px "Big Shoulders Display", sans-serif; fill: #0c2428; paint-order: stroke; stroke: #fff; stroke-width: 3px; } svg.ic text.w { fill: #fff; stroke: #0c2428; }
   svg.ic.star { width: 46px; height: 46px; } svg.ic.star text { font-size: 15px; }
