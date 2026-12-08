@@ -157,3 +157,13 @@ Score moyen Expert vs Expert (2 j., Revenu, Première partie) : 93,1 (écart-typ
 Bot espion vs standard (40 parties) : règle actuelle 88,7 / 98,1 (27,5 % de victoires) ; lignes 6/8/10 + bonus 89,2 / 95,0 (55 %) ; lignes 8/10/12 + bonus 97,9 / 94,2 (57,5 %).
 Valeur des actions (80 parties) — coef. / gagnant−perdant : Logistique 18,0 / +0,69 ; Projet gouv. 18,3 / +0,14 ; Construction 18,3 / +0,44 ; Brevets 17,2 / +0,27 ; Colloque 12,7 / −0,14 ; Plateau 11,6 / −0,81 ; Contre-espionnage 11,4 / −0,61.
 Variante trainc : score 93,1 → 86,6 ; Logistique 2,97 → 2,64 actions, écart gagnants-perdants inchangé (+0,73).
+
+### Tuile Train de départ E (Expert, 2 j., 120 parties, `tests/train-e.js`)
+| Tuile | joueurs | victoires | score | actions Logistique | cases parcourues |
+|---|---|---|---|---|---|
+| A | 55 | 45 % | 95,6 | 2,75 | 13,5 |
+| B | 43 | 42 % | 88,4 | 2,47 | 10,7 |
+| C | 41 | 59 % | 94,4 | 3,07 | 15,0 |
+| D | 59 | 47 % | 93,5 | 3,37 | 17,3 |
+| E | 42 | 60 % | 104,0 | 3,93 | 22,5 |
+Duels E contre une autre tuile : 60 % de victoires, +10,1 PV. E + Logistique ≥ 4 : 72 % / 109 PV (autres tuiles + Logistique ≥ 4 : 60 % / 98,5).
