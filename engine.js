@@ -737,7 +737,7 @@
     if (id === 16) { p.c -= 1; return addVp(S, pid, 5, tr('Particle Accelerator')); }
     if (id === 17) {
       const os = [];
-      for (let row = 0; row < 3; row++) for (const side of ['W', 'E']) if (S.fs[row].slots[side].includes(pid)) os.push(opt('f' + row, tr('Field Station ligne ') + ROWS[row], { row }));
+      for (let row = 0; row < 3; row++) if (['W', 'E'].some(side => S.fs[row].slots[side].includes(pid))) os.push(opt('f' + row, tr('Field Station ligne ') + ROWS[row], { row, tile: S.fs[row].tile }));
       const o = yield* ask(S, pid, 'radio', tr('Activer une de tes Field Stations'), os, { force: true });
       return yield* gain(S, pid, D.fieldstations.tiles.find(t => t.id === S.fs[o.row].tile).bonus, tr('Field Station'));
     }

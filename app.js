@@ -257,9 +257,10 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && oppView != null) { oppView = null; $('#oppmodal').classList.add('hidden'); } });
   function picks() {
     const a = G && G.ask, P = {};
-    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK', 'discoSlot', 'pickDisco', 'pickFunding'].includes(a.type)) return P;
+    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK', 'discoSlot', 'pickDisco', 'pickFunding', 'student'].includes(a.type)) return P;
     const p = G.cfg.players[a.pid]; if (p.bot || (G.online && !G.online.mine.includes(a.pid))) return P;
     if (a.type === 'pickDisco' || a.type === 'pickFunding') { a.options.forEach(o => { if (o.id != null && /^[df]/.test(o.key)) P['card' + o.id] = o; }); return P; }
+    if (a.type === 'student') { a.options.forEach(o => { if (o.ci != null) P['u' + o.ci + '_' + o.s] = o; }); return P; }
     if (a.type === 'discoSlot') { a.options.forEach(o => { P['d' + o.i] = o; }); return P; }
     if (a.type === 'cell') { a.options.forEach(o => { P['cell' + o.i + o.j] = o; }); return P; }
     if (a.type === 'pickSpy' || a.type === 'spyK') { a.options.forEach(o => { if (o.sp) P['s' + o.sp.n] = o; }); return P; }
@@ -278,7 +279,7 @@
     const spies = C.spySlots.map(n => { const s = c.spies[n], k = PK['s' + n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : k ? '<span class="spyw pick" data-k="' + k.key + '" title="' + esc(k.label) + '"><img class="spy" src="' + img.spy(s) + '" alt=""><small class="paytag">' + k.cost + '</small></span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
     const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs' + (PK['c' + ci + '_' + b] ? ' pick" data-k="' + PK['c' + ci + '_' + b] : '') + '" data-tip="' + esc(BLD_SHORT[b] + ' — ' + (c.build[b] != null ? t('construit par') + ' ' + S.players[c.build[b]].name : b === 'found' && c.foundToken ? CL.FOUND[c.foundToken].text : t('libre'))) + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<img class="bghost" src="img/bld/' + b + '_black.webp" alt="">')) + '</span>').join('');
     const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : '<span class="hole r"></span>').join('');
-    const slot = (who, lab, cls, eff, tip) => '<span class="us ' + (cls || '') + (eff ? ' fx' : '') + '" data-tip="' + esc(tip || lab) + '" data-tipc="city ' + C.color + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span>';
+    const slot = (who, lab, cls, eff, tip) => { const k = PK['u' + ci + '_' + lab]; return '<span class="us ' + (cls || '') + (eff ? ' fx' : '') + (k ? ' pick' : '') + '"' + (k ? ' data-k="' + k.key + '"' : '') + ' data-tip="' + esc((k ? t('Placer un étudiant ici') + ' · ' : '') + (tip || lab)) + '" data-tipc="city ' + C.color + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span>'; };
     const pslot = (who, mult, icon, eff, tip) => '<span class="usw"><small class="mlt">×' + mult + '</small><span class="us pr' + (eff ? ' fx' : '') + '" data-tip="' + esc(tip) + '" data-tipc="city ' + C.color + '">' + (who != null ? pawn.student(pc(who)) : '<span class="pic">' + icon + '</span>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span></span>';
     const sTip = n => t('Emplacement') + ' ' + n + ' : ' + effText(ud.slots[n], u);
     const pTip = (lab, o) => lab + ' ×' + o.mult + (o.cost ? ' (' + t('coût') + ' ' + effText(o.cost).replace(/\+/g, '') + ')' : '') + (o.bonus ? ' : ' + effText(o.bonus, u) : '');
@@ -413,6 +414,7 @@
     const S = G.S;
     switch (ask.type) {
       case 'pickDisco': case 'startDisco': return o.id ? img.disco(o.id) : null;
+      case 'radio': return o.tile ? img.fs(o.tile) : null;
       case 'pickFunding': return o.id ? img.fund(o.id) : null;
       case 'distinction': return img.dist(o.dist);
       case 'pickSpy': case 'spyK': return o.sp ? img.spy(o.sp.id) : null;
@@ -459,7 +461,7 @@
     if (G.online && !p.bot && !G.online.mine.includes(ask.pid)) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(t('En attente de')) + ' ' + esc(p.name) + '…</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     if (p.bot) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' ' + t('réfléchit…') + '</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' — ' + esc(ask.text) + '</div><div class="opts">' +
-      ((ask.type === 'pickDisco' || ask.type === 'pickFunding') && Object.keys(picks()).length ? '<div class="pickhint">' + t(ask.type === 'pickDisco' ? 'Clique un Brevet en surbrillance.' : 'Clique un Projet gouvernemental en surbrillance.') + '</div>' + ask.options.filter(o => !/^[df]\d/.test(o.key)).map(o => '<button data-k="' + esc(o.key) + '" class="' + (o.key === 'done' ? 'minor' : 'deckq') + '"><span>' + esc(o.label) + '</span></button>').join('') : ask.type === 'turn' ? turnPicker(S, ask) : ask.type === 'discoSlot' && Object.keys(picks()).length ? '<div class="pickhint">' + t('Clique sous ton plateau l\'emplacement en surbrillance où poser le Brevet.') + '</div>' : ask.options.map((o, i) => {
+      (ask.type === 'student' && Object.keys(picks()).length ? '<div class="pickhint">' + t('Clique un emplacement d\'étudiant en surbrillance dans une université.') + '</div>' + ask.options.filter(o => o.ci == null).map(o => '<button data-k="' + esc(o.key) + '" class="minor"><span>' + esc(o.label) + '</span></button>').join('') : (ask.type === 'pickDisco' || ask.type === 'pickFunding') && Object.keys(picks()).length ? '<div class="pickhint">' + t(ask.type === 'pickDisco' ? 'Clique un Brevet en surbrillance.' : 'Clique un Projet gouvernemental en surbrillance.') + '</div>' + ask.options.filter(o => !/^[df]\d/.test(o.key)).map(o => '<button data-k="' + esc(o.key) + '" class="' + (o.key === 'done' ? 'minor' : 'deckq') + '"><span>' + esc(o.label) + '</span></button>').join('') : ask.type === 'turn' ? turnPicker(S, ask) : ask.type === 'discoSlot' && Object.keys(picks()).length ? '<div class="pickhint">' + t('Clique sous ton plateau l\'emplacement en surbrillance où poser le Brevet.') + '</div>' : ask.options.map((o, i) => {
         const minor = ['done', 'no', 'end'].includes(o.key);
         if (ask.type === 'combo') {
           const c = S.combos[o.i];
@@ -468,6 +470,7 @@
         }
         const im = optImage(ask, o);
         const cap = optCap(ask, o);
+        if (ask.type === 'radio' && o.tile) return '<button data-k="' + esc(o.key) + '" class="fsopt" title="' + esc(o.label) + '"><img src="' + im + '" alt=""><span>' + effText(({ influence: { inf: 1 }, media: { media: 1 }, notoriety: { not: 1 } })[o.tile]) + '</span></button>';
         return '<button data-k="' + esc(o.key) + '" class="' + (minor ? 'minor' : '') + '">' + (im ? '<img src="' + im + '"' + (cap ? ' data-zoom="' + im + '" data-cap="' + esc(cap) + '"' : '') + ' alt="">' : '') + '<span>' + esc(o.label) + '</span></button>';
       }).join('')) + '</div>';
     el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k));
