@@ -63,6 +63,7 @@
       if (u.cc === pid) f.profPot += Math.min(6 * d.conference.mult, CL.distValue(S, pid, u.dist) * d.conference.mult); });
     f.distPot = p.distinctions.reduce((a, t) => a + Math.min(6, CL.distValue(S, pid, t)), 0);
     f.res4 = (p.k + p.b + 2 * p.c) / 4;
+    f.espAct = (p.acts && p.acts.espionage) || 0; // poids 0 par défaut (variante « espion »)
     return f;
   }
   function raw(S, pid, w) { if (w.byDecade) w = w.byDecade[Math.min(2, S.decade)]; const f = feats(S, pid); let v = 0; for (const k in f) if (w[k]) v += f[k] * w[k]; return v; }
