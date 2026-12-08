@@ -127,3 +127,27 @@ Conclusion : un léger penchant espion (≈ +2 actions) est neutre ; le tout-esp
 | +1 PV par espion capturé | 35 % | 83,4 / 89,8 | −6,4 | 8,8 / 4,9 |
 | Espions 1 niveau moins chers | 45 % | 99,5 / 102,4 | −2,9 | 10,5 / 7,1 |
 | Lignes 6/8/10 + 1 PV/espion | 37,5 % | 82,0 / 91,9 | −9,9 | 7,8 / 5,9 |
+
+### Bonus de cellule (même protocole, 40 parties)
+`bonusUp` = chaque bonus de case +1 (sauf Distinction), case sans bonus ni coût → +1 PV.
+| Variante | victoires espion | score espion / standard | écart |
+|---|---|---|---|
+| Sans coûts de pose | 37,5 % | 80,9 / 89,9 | −9,0 |
+| Bonus de cases + | 45 % | 76,4 / 85,4 | −9,0 |
+| Sans coûts + bonus + | 45 % | 85,4 / 93,6 | −8,2 |
+| Coûts → gains + bonus + | 52,5 % | 100,1 / 102,6 | −2,5 |
+| Lignes 6/8/10 + bonus + (coûts gardés) | 45 % | 82,4 / 85,0 | −2,5 |
+| Lignes 8/10/12 + bonus + (coûts gardés) | 45 % | 90,4 / 88,4 | +2,0 |
+
+### Valeur des actions (bot standard vs standard, 80 parties = 160 joueurs, `tests/action-value.js`)
+Régression score ~ nombre d'actions de chaque type (coefficients relatifs) et écart gagnants − perdants :
+| Action | moy./joueur | coef. | gagnant − perdant |
+|---|---|---|---|
+| Construction | 1,9 | 26,2 | +0,51 |
+| Dépôt de brevets | 2,1 | 24,7 | +0,19 |
+| Logistique | 2,9 | 21,8 | +1,04 |
+| Projet gouv. | 2,2 | 21,1 | +0,09 |
+| Contre-espionnage | 3,3 | 17,2 | −0,45 |
+| Colloque | 3,1 | 17,0 | −0,25 |
+| Plateau perso | 2,6 | 16,7 | −1,10 |
+Variante « trainc » (les 2 tronçons crédit ne donnent que 1 crédit) : score moyen 84,5 → 78,1 ; Logistique 2,9 → 2,6 actions ; écart gagnants-perdants en Logistique +1,04 → +0,77 (Logistique reste en tête avec les Brevets).
