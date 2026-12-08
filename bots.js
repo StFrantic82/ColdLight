@@ -99,7 +99,7 @@
     if (level === 'expert') return pickGreedy(g, w || W, true);
     return pickGreedy(g, w || W);
   }
-  const LEVELS = { facile: 'Facile', moyen: 'Moyen', expert: 'Expert' };
+  const LEVELS = { expert: 'Expert' }; // un seul niveau proposé ; facile/moyen restent pour les tests
   const B = { pick, value, W, W0, LEVELS };
   if (typeof module !== 'undefined') module.exports = B; else root.CLBots = B;
 })(typeof self !== 'undefined' ? self : this);

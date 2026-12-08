@@ -39,7 +39,7 @@
     const el = $('#online'), seats = hooks.seats();
     el.innerHTML = '<div class="st-head"><h2>' + esc(t('Jouer en ligne')) + '</h2></div>' + (msg ? '<p class="onmsg">' + esc(msg) + '</p>' : '') +
       '<div class="ongrid"><div class="oncard"><h4>' + esc(t('Créer une table')) + '</h4><p class="muted">' + esc(t('La table reprend les joueurs de l\'accueil : vous prenez la place 1, les autres places humaines sont libres pour vos amis, les bots sont joués par votre appareil.')) + '</p>' +
-      '<div class="onseats">' + seats.map((s, i) => '<span class="sp2"><i style="background:' + PC[s.color] + '"></i>' + esc(i === 0 ? s.name : s.bot ? t('Bot ' + root.CLBots.LEVELS[s.bot]) : t('Place libre')) + '</span>').join('') + '</div>' +
+      '<div class="onseats">' + seats.map((s, i) => '<span class="sp2"><i style="background:' + PC[s.color] + '"></i>' + esc(i === 0 ? s.name : s.bot ? t('Bot') : t('Place libre')) + '</span>').join('') + '</div>' +
       '<button class="primary" id="on-create">' + esc(t('Créer la table')) + '</button></div>' +
       '<div class="oncard"><h4>' + esc(t('Rejoindre une table')) + '</h4><label class="onl">' + esc(t('Code de la table')) + '<input id="on-code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ABCDE"></label>' +
       '<label class="onl">' + esc(t('Votre nom')) + '<input id="on-name" maxlength="20" value="' + esc(joinName || seats[0].name) + '"></label><button class="primary" id="on-join">' + esc(t('Rejoindre')) + '</button></div></div>';
@@ -88,7 +88,7 @@
     el.innerHTML = '<div class="st-head"><h2>' + esc(t('Table')) + ' <span class="code">' + esc(d.code) + '</span></h2><button id="on-leave">' + esc(t('Quitter')) + '</button></div>' +
       '<p>' + esc(t('Donnez ce code à vos amis : ils l\'entrent dans « Rejoindre une table ».')) + '</p>' +
       '<div class="onseats big">' + d.cfg.players.map((p, i) => '<div class="ons"><i style="background:' + PC[p.color] + '"></i><b>' + esc(p.name) + '</b><span class="muted">' +
-        esc(p.bot ? t('Bot ' + root.CLBots.LEVELS[p.bot]) : d.uids[i] == null ? t('en attente…') : d.uids[i] === me ? t('vous') : t('prêt')) + '</span></div>').join('') + '</div>' +
+        esc(p.bot ? t('Bot') : d.uids[i] == null ? t('en attente…') : d.uids[i] === me ? t('vous') : t('prêt')) + '</span></div>').join('') + '</div>' +
       (host ? '<button class="primary" id="on-start"' + (missing ? ' disabled' : '') + '>' + esc(missing ? t('En attente des joueurs…') : t('Démarrer la partie')) + '</button>' : '<p class="muted">' + esc(t('L\'hôte lancera la partie quand tout le monde sera là.')) + '</p>');
     $('#on-leave').onclick = leave;
     if (host && !missing) $('#on-start').onclick = () => docRef(d.code).update({ status: 'play' });

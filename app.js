@@ -18,14 +18,14 @@
     seats.forEach((s, i) => { if (/^(Joueur|Player|Spieler) \d$/.test(s.name)) s.name = t('Joueur') + ' ' + (i + 1); });
     renderSeats();
   }
-  let seats = [{ name: 'Joueur 1', bot: '', color: 'blue' }, { name: 'Bot', bot: 'moyen', color: 'green' }];
+  let seats = [{ name: 'Joueur 1', bot: '', color: 'blue' }, { name: 'Bot', bot: 'expert', color: 'green' }];
   let pickColor = -1;
   const PAWNC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   function renderSeats() {
     $('#seats').innerHTML = seats.map((s, i) => '<div class="seat" style="--sc:' + PAWNC[s.color] + '"><button type="button" class="band" data-i="' + i + '" title="' + esc(t('Changer de couleur')) + '" aria-label="' + esc(t('Changer de couleur')) + '"><svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="#fff" stroke="#0c2428" stroke-width="1.5"/><path d="M2 23l2-9c1-3 3-4 6-4s5 1 6 4l2 9z" fill="#fff" stroke="#0c2428" stroke-width="1.5"/></svg></button>' +
       '<div class="fields"><input type="text" aria-label="' + esc(t('Joueur') + ' ' + (i + 1)) + '" data-i="' + i + '" value="' + esc(s.name) + '">' +
-      (pickColor === i ? '<div class="palette">' + COLORS.map(c => { const taken = seats.some((o, j) => j !== i && o.color === c); return '<button type="button" data-i="' + i + '" data-c="' + c + '" class="' + (taken ? 'taken' : '') + (s.color === c ? ' cur' : '') + '" style="background:' + PAWNC[c] + '" aria-label="' + c + '"' + (taken ? ' disabled' : '') + '></button>'; }).join('') + '</div>' : '') + '<div class="who" role="group"><button type="button" data-i="' + i + '" data-v="" class="' + (!s.bot ? 'on' : '') + '">' + esc(t('Humain')) + '</button><button type="button" data-i="' + i + '" data-v="' + (s.bot || 'moyen') + '" class="' + (s.bot ? 'on' : '') + '">' + esc(t('Bot')) + '</button>' +
-      (s.bot ? '<span class="lvl">' + Object.entries(CLBots.LEVELS).map(([k, v]) => '<button type="button" data-i="' + i + '" data-v="' + k + '" class="' + (s.bot === k ? 'on' : '') + '" title="' + esc(t('Bot ' + v)) + '">' + esc(t(v)) + '</button>').join('') + '</span>' : '') + '</div></div></div>').join('');
+      (pickColor === i ? '<div class="palette">' + COLORS.map(c => { const taken = seats.some((o, j) => j !== i && o.color === c); return '<button type="button" data-i="' + i + '" data-c="' + c + '" class="' + (taken ? 'taken' : '') + (s.color === c ? ' cur' : '') + '" style="background:' + PAWNC[c] + '" aria-label="' + c + '"' + (taken ? ' disabled' : '') + '></button>'; }).join('') + '</div>' : '') + '<div class="who" role="group"><button type="button" data-i="' + i + '" data-v="" class="' + (!s.bot ? 'on' : '') + '">' + esc(t('Humain')) + '</button><button type="button" data-i="' + i + '" data-v="expert" class="' + (s.bot ? 'on' : '') + '">' + esc(t('Bot')) + '</button>' +
+      '</div></div></div>').join('');
     $('#seats').querySelectorAll('input').forEach(el => el.oninput = () => seats[el.dataset.i].name = el.value);
     $('#seats').querySelectorAll('.band').forEach(el => el.onclick = () => { pickColor = pickColor === +el.dataset.i ? -1 : +el.dataset.i; renderSeats(); });
     $('#seats').querySelectorAll('.palette button').forEach(el => el.onclick = () => { seats[el.dataset.i].color = el.dataset.c; pickColor = -1; renderSeats(); });
@@ -36,7 +36,7 @@
     document.querySelectorAll('#fifth-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === $('#fifth').value));
   }
   document.querySelectorAll('#fifth-seg button').forEach(b => b.onclick = () => { $('#fifth').value = b.dataset.v; renderSeats(); });
-  $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'moyen', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
+  $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'expert', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
   $('#rem-seat').onclick = () => { if (seats.length > 2) { seats.pop(); renderSeats(); } };
   $('#start').onclick = () => {
     const cfg = { seed: Math.floor(Math.random() * 2 ** 31), players: seats.map((s, i) => ({ name: s.name || COLOR_NAMES[s.color], color: s.color, bot: s.bot || null })) };

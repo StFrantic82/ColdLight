@@ -7,7 +7,7 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - Publication : index.html, data.js, engine.js, bots.js, app.js, img/ (images allégées par tools/build_images.py)
 
 ## Bots, tutoriel, stats, en ligne
-- Bots : facile (simule son action, évaluation bruitée, plateau perso ~2,6 fois/partie), moyen (simule toute son action), expert (simule jusqu'à la fin de son tour) ; arène : moyen bat facile 6/6 (55 vs 35), expert bat moyen 6/10 (92 vs 67)
+- Bot unique proposé : Expert (le bot est toujours difficile, choix de l'auteur) ; facile/moyen restent dans bots.js pour les tests. Labo Expert 2 j. : ~92 PV de moyenne, record 159
 - Bot v2 : évaluation enrichie (professeurs/Distinctions/tuiles Impact de fin, ressources, adversaire) + poids appris (tests/train.js → bots-weights.js, 14 générations) : appris bat poids de départ 85 % (+15,7 PV) ; Expert appris bat Moyen 7/8 (95 vs 65 PV)
 - Laboratoire : résultats gardés dans le navigateur (coldlight-lab, 3000 parties max), filtres joueurs/niveau, comparaison par nombre de joueurs
 - Tutoriel : tutorial.js (10 étapes, fr/en/de) ; Statistiques : stats.js + lab.js (+ lab-worker.js) ; historique local coldlight-history

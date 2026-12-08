@@ -9,7 +9,7 @@
   const COMP = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements'];
   const ACTS = ['logistics', 'patent', 'espionage', 'funding', 'build', 'research', 'board'];
   const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Financements non validés' };
-  let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'moyen', c: '30' }, view = { n: 'all', l: 'all' };
+  let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'expert', c: '30' }, view = { n: 'all', l: 'expert' };
   // Résultats du laboratoire gardés d'une session à l'autre (format compact, 3000 parties max)
   const LABK = 'coldlight-lab', LABMAX = 3000;
   function packOne(r, level) {
@@ -57,19 +57,17 @@
     const lv = root.CLBots.LEVELS;
     const form = '<div class="labf">' +
       '<span class="lablab">' + esc(t('Joueurs')) + '</span><div class="seg sm" id="lab-n">' + ['2', '3', '4', 'mix'].map(v => '<button type="button" data-v="' + v + '" class="' + (prm.n === v ? 'on' : '') + '">' + (v === 'mix' ? '2-4' : v) + '</button>').join('') + '</div>' +
-      '<span class="lablab">' + esc(t('Niveau des bots')) + '</span><div class="seg sm" id="lab-l">' + Object.entries(lv).map(([k, v]) => '<button type="button" data-v="' + k + '" class="' + (k === prm.l ? 'on' : '') + '">' + esc(t(v)) + '</button>').join('') + '</div>' +
-      '<span class="lablab">' + esc(t('Parties')) + '</span><div class="seg sm" id="lab-c">' + ['10', '30', '100', '300', '1000'].map(v => '<button type="button" data-v="' + v + '" class="' + (prm.c === v ? 'on' : '') + '">' + v + '</button>').join('') + '</div>' +
+      '<span class="lablab">' + esc(t('Parties')) + '</span><div class="seg sm" id="lab-c">' + ['10', '30', '100', '300'].map(v => '<button type="button" data-v="' + v + '" class="' + (prm.c === v ? 'on' : '') + '">' + v + '</button>').join('') + '</div>' +
       '<button class="primary" id="lab-go">' + esc(running ? t('Arrêter') : t('Lancer la simulation')) + '</button><span id="lab-p" class="muted"></span></div>';
     const all = savedAll();
     const filt = '<div class="labf labv"><span class="lablab">' + esc(t('Afficher')) + '</span><div class="seg sm" id="lv-n">' + ['all', '2', '3', '4'].map(v => '<button type="button" data-v="' + v + '" class="' + (view.n === v ? 'on' : '') + '">' + (v === 'all' ? esc(t('Tous')) : v + ' j.') + '</button>').join('') + '</div>' +
-      '<div class="seg sm" id="lv-l">' + ['all'].concat(Object.keys(lv)).map(v => '<button type="button" data-v="' + v + '" class="' + (view.l === v ? 'on' : '') + '">' + esc(v === 'all' ? t('Tous') : t(lv[v])) + '</button>').join('') + '</div>' +
-      '<span class="muted">' + all.length + ' / ' + LABMAX + ' ' + esc(t('parties enregistrées')) + '</span>' + (all.length ? '<button id="lab-clear" class="minor2">' + esc(t('Effacer')) + '</button>' : '') + '</div>';
+      '<span class="muted">' + all.filter(r => r.level === 'expert').length + ' / ' + LABMAX + ' ' + esc(t('parties enregistrées')) + '</span>' + (all.length ? '<button id="lab-clear" class="minor2">' + esc(t('Effacer')) + '</button>' : '') + '</div>';
     return form + filt + '<div id="lab-r">' + labResults() + '</div>';
   }
   function bar(v, max, label, val, color) {
     return '<div class="br"><span class="bl2">' + esc(label) + '</span><span class="bt"><i style="width:' + Math.max(0, v / max * 100).toFixed(1) + '%;' + (color ? 'background:' + color : '') + '"></i></span><b>' + esc(val) + '</b></div>';
   }
-  function filtered() { return savedAll().concat(running ? results : []).filter(r => (view.n === 'all' || r.n === +view.n) && (view.l === 'all' || r.level === view.l)); }
+  function filtered() { return savedAll().concat(running ? results : []).filter(r => r.level === 'expert').filter(r => (view.n === 'all' || r.n === +view.n) && (view.l === 'all' || r.level === view.l)); }
   function byCount(list) {
     const rows = [2, 3, 4].map(n => { const L = list.filter(r => r.n === n); if (!L.length) return ''; const A = root.CLLab.aggregate(L);
       return '<tr><td data-sort="' + n + '">' + n + ' ' + esc(t('joueurs')) + '</td><td>' + L.length + '</td><td>' + (A.total / A.players).toFixed(1) + '</td><td>' + A.best + '</td>' + COMP.map(c => '<td>' + ((A.comp[c] || 0) / A.players).toFixed(1) + '</td>').join('') + '</tr>'; }).join('');
