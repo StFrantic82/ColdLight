@@ -93,6 +93,7 @@
   .who { display: flex; gap: 4px; flex-wrap: wrap; }
   .who button { min-height: 0; padding: 3px 9px; font: 600 13px "Barlow Condensed", sans-serif; border-width: 1.5px; box-shadow: none; background: #f6eedd; border-radius: 99px; }
   .who button.on { background: #0c2428; color: var(--paper); }
+  .who .lvl { display: inline-flex; margin-left: 4px; border: 1.5px solid #0c2428; border-radius: 99px; overflow: hidden; } .who .lvl button { border: 0; border-radius: 0; padding: 3px 8px; font-size: 12px; background: #fffaf0; } .who .lvl button + button { border-left: 1.5px solid #0c2428; } .who .lvl button.on { background: var(--orange); color: #fff; }
   .seg { display: flex; border: 2px solid #0c2428; border-radius: 6px; overflow: hidden; width: max-content; box-shadow: 2px 2px 0 #0c2428; }
   .seg button { border: 0; border-radius: 0; box-shadow: none; min-height: 0; padding: 7px 12px; font-size: 15px; background: #fffaf0; } .seg button + button { border-left: 2px solid #0c2428; }
   .seg button.on { background: var(--petrol2); color: var(--paper); } .seg button:hover { transform: none; box-shadow: none; }
@@ -399,6 +400,7 @@
   .st-t td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
   .sp2 { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; white-space: nowrap; } .sp2 i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #0c2428; } .sp2.win b { color: var(--orange); }
   .labf { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; } .labf label { display: flex; gap: 6px; align-items: center; font: 600 15px "Barlow Condensed", sans-serif; }
+  .lablab { font: 700 15px "Barlow Condensed", sans-serif; color: var(--petrol2); } .seg.sm button { padding: 5px 10px; font-size: 14px; }
   .labf select { font: 500 15px Barlow, sans-serif; padding: 6px 8px; border: 2px solid #0c2428; border-radius: 4px; background: #fffaf0; }
   .labg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 8px 28px; } .labg h4, #stats h4 { font: 800 19px "Big Shoulders Display", sans-serif; color: var(--petrol); margin: 12px 0 6px; }
   .br { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 96px; gap: 8px; align-items: center; margin: 3px 0; font-size: 14px; }

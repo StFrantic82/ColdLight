@@ -37,9 +37,9 @@
   function lab() {
     const lv = root.CLBots.LEVELS;
     const form = '<div class="labf">' +
-      '<label>' + esc(t('Joueurs')) + ' <select id="lab-n">' + ['2', '3', '4', 'mix'].map(v => '<option value="' + v + '"' + (prm.n === v ? ' selected' : '') + '>' + (v === 'mix' ? '2-4' : v) + '</option>').join('') + '</select></label>' +
-      '<label>' + esc(t('Niveau des bots')) + ' <select id="lab-l">' + Object.entries(lv).map(([k, v]) => '<option value="' + k + '"' + (k === prm.l ? ' selected' : '') + '>' + esc(t('Bot ' + v)) + '</option>').join('') + '</select></label>' +
-      '<label>' + esc(t('Parties')) + ' <select id="lab-c">' + ['10', '30', '100', '300'].map(v => '<option' + (prm.c === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+      '<span class="lablab">' + esc(t('Joueurs')) + '</span><div class="seg sm" id="lab-n">' + ['2', '3', '4', 'mix'].map(v => '<button type="button" data-v="' + v + '" class="' + (prm.n === v ? 'on' : '') + '">' + (v === 'mix' ? '2-4' : v) + '</button>').join('') + '</div>' +
+      '<span class="lablab">' + esc(t('Niveau des bots')) + '</span><div class="seg sm" id="lab-l">' + Object.entries(lv).map(([k, v]) => '<button type="button" data-v="' + k + '" class="' + (k === prm.l ? 'on' : '') + '">' + esc(t(v)) + '</button>').join('') + '</div>' +
+      '<span class="lablab">' + esc(t('Parties')) + '</span><div class="seg sm" id="lab-c">' + ['10', '30', '100', '300'].map(v => '<button type="button" data-v="' + v + '" class="' + (prm.c === v ? 'on' : '') + '">' + v + '</button>').join('') + '</div>' +
       '<button class="primary" id="lab-go">' + esc(running ? t('Arrêter') : t('Lancer la simulation')) + '</button><span id="lab-p" class="muted"></span></div>';
     return form + '<div id="lab-r">' + labResults() + '</div>';
   }
@@ -64,8 +64,7 @@
   }
   function startLab() {
     if (running) { running.stop(); return; }
-    prm = { n: $('#lab-n').value, l: $('#lab-l').value, c: $('#lab-c').value };
-    const n = $('#lab-n').value === 'mix' ? 'mix' : +$('#lab-n').value, level = $('#lab-l').value, count = +$('#lab-c').value, seed = Math.floor(Math.random() * 1e9);
+    const n = prm.n === 'mix' ? 'mix' : +prm.n, level = prm.l, count = +prm.c, seed = Math.floor(Math.random() * 1e9);
     results = []; let done = 0, stopped = false;
     const progress = () => { $('#lab-p').textContent = done + ' / ' + count; $('#lab-r').innerHTML = labResults(); };
     const finish = () => { running = null; render(); };
@@ -91,6 +90,7 @@
     el.querySelectorAll('#st-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.v; render(); });
     if (tab === 'lab') {
       $('#lab-go').onclick = startLab;
+      ['n', 'l', 'c'].forEach(k => document.querySelectorAll('#lab-' + k + ' button').forEach(b => b.onclick = () => { if (running) return; prm[k] = b.dataset.v; render(); }));
       if (running) $('#lab-p').textContent = results.length + ' …';
     }
   }
