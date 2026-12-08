@@ -43,6 +43,8 @@
   $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: botName(), bot: 'expert', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
   $('#rem-seat').onclick = () => { if (seats.length > 2) { seats.pop(); renderSeats(); } };
   $('#start').onclick = () => {
+    // Nom des bots retiré au sort à chaque lancement (sauf nom personnalisé)
+    seats.filter(x => x.bot && (BOT_NAMES.includes(x.name) || /^Bot( \d)?$/.test(x.name))).forEach(x => { const old = x.name; x.name = ''; const free = BOT_NAMES.filter(n => n !== old && !seats.some(o => o.name === n)); x.name = free[Math.floor(Math.random() * free.length)] || old; });
     const cfg = { seed: Math.floor(Math.random() * 2 ** 31), players: seats.map((s, i) => ({ name: s.name || COLOR_NAMES[s.color], color: s.color, bot: s.bot || null })) };
     if ($('#fifth').value) cfg.fifthType = $('#fifth').value;
     if ($('#first-game').checked) cfg.firstGame = true;
