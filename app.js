@@ -96,7 +96,7 @@
     found: id => 'img/found/' + id + '.webp', action: a => 'img/action/' + a + '.webp', fs: t => 'img/fs/' + t + '.webp', train: (t, l1) => 'img/train/' + (l1 ? 'l' : 's') + t + '.webp',
   };
   const I = (src, cls, title) => '<img src="' + src + '" class="' + (cls || '') + '" data-zoom="' + src + '"' + (title ? ' title="' + esc(title) + '"' : '') + ' alt="">';
-  document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z && !e.target.closest('#decision')) { $('#zoom').innerHTML = '<img src="' + z.dataset.zoom + '">'; $('#zoom').classList.remove('hidden'); } });
+  document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z && z.isConnected && !z.closest('#decision')) { $('#zoom').innerHTML = '<img src="' + z.dataset.zoom + '">'; $('#zoom').classList.remove('hidden'); } });
   $('#zoom').onclick = () => $('#zoom').classList.add('hidden');
   document.addEventListener('click', e => { const b = e.target.closest('#players [data-k]'); if (b && G && G.ask) { e.stopPropagation(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   const hov = document.createElement('div'); hov.id = 'hover'; hov.className = 'hidden'; document.body.appendChild(hov);
@@ -212,18 +212,18 @@
         '<div class="zone wz"><div class="zl">' + t('Ouvriers') + '</div><div class="wk">' + workers + '</div></div>' +
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
-        '<div class="zone iz" title="' + tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV') + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
         '<div class="zone uz" title="' + esc(univTip(u, ud)) + '"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? '<span class="dean">' + t('Doyen') + '</span>' : '') +
           '<span class="uact" title="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '"><img class="uai" src="img/ico/activate.webp" alt="">' + effIcon(ud.activation, u) + '</span></div>' +
           '<div class="ur">' + slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus')) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) + '<span class="sep"></span>' +
           slot(u.prof, 'P×' + ud.professor.mult, 'pr', effIcon(ud.professor.cost ? Object.fromEntries(Object.entries(ud.professor.cost).map(([k, n]) => [k, -n])) : ud.professor.bonus, u), pTip(t('Professeur'), ud.professor)) +
           slot(u.cc, 'CC×' + ud.conference.mult, 'pr', effIcon(ud.conference.cost ? Object.fromEntries(Object.entries(ud.conference.cost).map(([k, n]) => [k, -n])) : ud.conference.bonus, u), pTip(t('Centre de conférence'), ud.conference)) +
+          '<span class="uimp" title="' + esc(tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV')) + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><span class="ivs">' + imp + '</span></span>' +
           '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" title="' + esc(CL.DIST[u.dist].text) + '" alt=""></div></div>' +
       '</div></div>';
   }
   // Voie ferrée : SVG 240 × 960 ; Ouest x=48, Est x=192 ; arrêts haut/bas de chaque ville
-  const RX = [48, 192], ROWY = r => 320 * r;
-  function stopXY(i) { const ci = CL.TRAIN[i], C = CL.CITIES[ci]; const high = (C.col === 0) ? i % 2 === 1 : i % 2 === 0; return [RX[C.col], ROWY(C.row) + (high ? 62 : 258)]; }
+  const RH = 234, TOT = 3 * RH, RX = [48, 192], ROWY = r => RH * r;
+  function stopXY(i) { const ci = CL.TRAIN[i], C = CL.CITIES[ci]; const high = (C.col === 0) ? i % 2 === 1 : i % 2 === 0; return [RX[C.col], ROWY(C.row) + Math.round(high ? RH * .19 : RH * .81)]; }
   function railHtml(S) {
     const pts = Array.from({ length: 12 }, (_, i) => stopXY(i));
     let d = 'M' + pts[0].join(' ');
@@ -235,7 +235,7 @@
       if (CL.TRAIN[i] !== CL.TRAIN[(i + 1) % 12]) g += '<path d="M-6 -6L4 0L-6 6" transform="translate(' + mx + ' ' + my + ') rotate(' + a + ')" fill="none" stroke="#e0662a" stroke-width="3"/>'; }
     // Field Stations et ressources au milieu de chaque tronçon de ville
     for (let r = 0; r < 3; r++) {
-      const f = S.fs[r], tile = CL.D.fieldstations.tiles.find(t => t.id === f.tile), y = ROWY(r) + 160;
+      const f = S.fs[r], tile = CL.D.fieldstations.tiles.find(t => t.id === f.tile), y = ROWY(r) + RH / 2;
       g += '<rect x="78" y="' + (y - 34) + '" width="84" height="68" rx="6" fill="#dfe7e3" stroke="#0c2428" stroke-width="2"/>';
       g += '<text x="120" y="' + (y - 18) + '" text-anchor="middle" class="fst">Field Station</text>';
       g += '<foreignObject x="102" y="' + (y - 14) + '" width="36" height="36"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">' + resIcon(Object.keys(tile.bonus)[0], 1) + '</div></foreignObject>';
@@ -249,30 +249,26 @@
     // arrêts
     pts.forEach(([x, y], i) => { g += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#f6eedd" stroke="#0c2428" stroke-width="2.5"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" class="stn">' + (i + 1) + '</text>'; });
     // départ
-    g += '<path d="M120 930 L' + pts[0][0] + ' ' + (pts[0][1] + 14) + '" stroke="#0c2428" stroke-width="3" stroke-dasharray="5 5" fill="none"/><rect x="92" y="924" width="56" height="24" rx="4" fill="#0c2428"/><text x="120" y="941" text-anchor="middle" class="stw">' + t('Départ') + '</text>';
+    g += '<path d="M92 ' + (TOT - 17) + ' L' + pts[0][0] + ' ' + (pts[0][1] + 14) + '" stroke="#0c2428" stroke-width="3" stroke-dasharray="5 5" fill="none"/><rect x="92" y="' + (TOT - 28) + '" width="56" height="23" rx="4" fill="#0c2428"/><text x="120" y="' + (TOT - 11) + '" text-anchor="middle" class="stw">' + t('Départ') + '</text>';
     // trains
     const at = {}; S.players.forEach(p => { const k = p.train.pos; (at[k] = at[k] || []).push(p); });
     for (const k in at) at[k].forEach((p, j) => {
       const n = at[k].length; let x, y;
-      if (+k < 0) { x = 120 + (j - (n - 1) / 2) * 30; y = 905; }
+      if (+k < 0) { x = 120 + (j - (n - 1) / 2) * 30; y = TOT - 66; }
       else { const [sx, sy] = stopXY(+k), west = CL.CITIES[CL.TRAIN[+k]].col === 0; x = sx + (west ? 34 : -34); y = sy + (j - (n - 1) / 2) * 22; }
       g += '<foreignObject x="' + (x - 17) + '" y="' + (y - 11) + '" width="34" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="fo" title="' + t('Train de ') + esc(p.name) + ' (Impact ' + CL.trainImpact(p) + ')">' + pawn.train(p.color) + '</div></foreignObject>'; });
-    return '<svg class="railsvg" viewBox="0 0 240 960" aria-label="Voie ferrée">' + g + '</svg>';
+    return '<svg class="railsvg" viewBox="0 0 240 ' + TOT + '" style="height:' + TOT + 'px" aria-label="Voie ferrée">' + g + '</svg>';
   }
   function mapHtml(S) {
     const at = (r, c) => cityHtml(S, CL.CITIES.findIndex(x => x.row === r && x.col === c));
-    return '<div class="mapgrid">' + [0, 1, 2].map(r => '<div class="cw">' + at(r, 0) + '</div>' + (r === 0 ? '<div class="rail2">' + railHtml(S) + '</div>' : '') + '<div class="ce">' + at(r, 1) + '</div>').join('') + '</div>';
+    return '<div class="mapgrid" style="grid-template-rows:repeat(3,' + RH + 'px)">' + [0, 1, 2].map(r => '<div class="cw">' + at(r, 0) + '</div>' + (r === 0 ? '<div class="rail2">' + railHtml(S) + '</div>' : '') + '<div class="ce">' + at(r, 1) + '</div>').join('') + '</div>';
   }
   function tracksHtml(S) {
     const pc = pid => S.players[pid].color;
     const media = [0, 1, 2, 3, 4, 5].map(i => '<div class="ms' + ([2, 3, 4].includes(i) ? ' dec' : '') + (i - 2 === S.decade ? ' now' : '') + '"><span>' + [t('Départ'), '1', '1950', '1960', '1970', '5'][i] + '</span><div>' + S.players.filter(p => p.media === i).sort((a, b) => a.mediaStamp - b.mediaStamp).map(p => pawn.disc(p.color)).join('') + '</div></div>').join('');
-    const max = Math.max(100, ...S.players.map(p => p.vp + 5));
-    const score = '<div class="score"><div class="bar">' + [0, 25, 50, 75, 100].filter(v => v <= max).map(v => '<span class="tick" style="left:' + (v / max * 100) + '%">' + v + '</span>').join('') +
-      S.players.map((p, i) => '<span class="sm" style="left:' + (Math.max(0, p.vp) / max * 100) + '%;top:' + (i * 7) + 'px" title="' + esc(p.name) + ' : ' + p.vp + ' ' + t('PV') + '">' + pawn.disc(p.color) + '</span>').join('') + '</div></div>';
     const order = S.order.map((pid, i) => '<span class="ord">' + (i + 1) + ' ' + pawn.disc(pc(pid)) + '</span>').join('');
     return '<div class="trk"><div class="tl2">' + t('Ordre du tour') + '</div><div class="ords">' + order + '</div></div>' +
-      '<div class="trk"><div class="tl2">' + t('Piste Média') + '</div><div class="media">' + media + '</div></div>' +
-      '<div class="trk wide"><div class="tl2">' + t('Points de victoire') + '</div>' + score + '</div>';
+      '<div class="trk"><div class="tl2">' + t('Piste Média') + '</div><div class="media">' + media + '</div></div>';
   }
 
   function playerHtml(S, p, active) {
