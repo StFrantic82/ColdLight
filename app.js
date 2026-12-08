@@ -340,7 +340,7 @@
     const media = [0, 1, 2, 3, 4, 5].map(i => '<div class="ms' + ([2, 3, 4].includes(i) ? ' dec' : '') + (i - 2 === S.decade ? ' now' : '') + '"><span>' + [t('Départ'), '1', '1950', '1960', '1970', '5'][i] + '</span><div>' + S.players.filter(p => p.media === i).sort((a, b) => a.mediaStamp - b.mediaStamp).map(p => pawn.disc(p.color)).join('') + '</div></div>').join('');
     const order = S.order.map((pid, i) => '<span class="ord">' + (i + 1) + ' ' + pawn.disc(pc(pid)) + '</span>').join('');
     return '<div class="trk"><div class="tl2">' + t('Ordre du tour') + '</div><div class="ords">' + order + '</div></div>' +
-      '<div class="trk"><div class="tl2">' + ICN.media('') + ' ' + t('Piste Média') + '</div><div class="media">' + media + '</div></div>';
+      '<div class="trk"><div class="tl2">' + ICN.media('') + ' ' + t('Piste Média') + '</div><div class="media"><div class="ms mo" data-tip="' + esc(t('Reculer sous la case Départ : −2 PV')) + '"><span>◀</span><div>' + ICN.vp(-2) + '</div></div>' + media + '<div class="ms mo" data-tip="' + esc(t('Avancer au-delà de la dernière case : +2 PV')) + '"><span>▶</span><div>' + ICN.vp(2) + '</div></div></div></div>';
   }
 
   function playerHtml(S, p, active) {
