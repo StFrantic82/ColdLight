@@ -1,0 +1,18 @@
+# Cold Light — version numérique
+
+Adaptation jouable dans le navigateur du jeu **Cold Light** (Guillaume Montiage & Matthieu Verdier), 2 à 4 joueurs.
+
+## État
+- [x] Données de tous les composants (`data/*.json`, regroupées dans `data.js` par `node tools/build-data.js`)
+- [x] Moteur de règles (`engine.js`), pur, sans DOM, utilisable sous Node et dans le navigateur
+- [ ] Bots (solo contre IA)
+- [ ] Interface (`index.html`, `app.js`)
+- [ ] Jeu en ligne (base de données de l'artefact Claude) et GitHub Pages
+
+## Moteur
+Une partie = configuration (graine, joueurs) + liste de réponses. `new CL.Game(config, moves)` rejoue la partie ;
+`game.ask` donne la question en cours (`pid`, `type`, `text`, `options`) et `game.choose(key)` y répond.
+
+## Tests
+- `node tests/rules.js` : vérifications ciblées des règles
+- `node tests/sim.js 3000` : parties aléatoires 2 à 4 joueurs (aucune erreur, invariants)
