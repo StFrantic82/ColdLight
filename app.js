@@ -34,8 +34,10 @@
     $('#add-seat').disabled = seats.length >= 4; $('#rem-seat').disabled = seats.length <= 2;
     $('#add-seat').title = t('+ Ajouter un joueur'); $('#rem-seat').title = t('− Retirer');
     document.querySelectorAll('#fifth-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === $('#fifth').value));
+    document.querySelectorAll('#univ-seg button').forEach(b => b.classList.toggle('on', !!b.dataset.v === $('#first-game').checked));
   }
   document.querySelectorAll('#fifth-seg button').forEach(b => b.onclick = () => { $('#fifth').value = b.dataset.v; renderSeats(); });
+  document.querySelectorAll('#univ-seg button').forEach(b => b.onclick = () => { $('#first-game').checked = !!b.dataset.v; renderSeats(); });
   $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'expert', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
   $('#rem-seat').onclick = () => { if (seats.length > 2) { seats.pop(); renderSeats(); } };
   $('#start').onclick = () => {

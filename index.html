@@ -185,7 +185,11 @@
         <button data-v="" data-t="Au hasard">Au hasard</button><button data-v="income"><img class="segico" src="img/ico/income.webp" alt=""><span data-t="Revenu">Revenu</span></button><button data-v="instant"><img class="segico" src="img/ico/immediate.webp" alt=""><span data-t="Instantané">Instantané</span></button>
       </div><div class="stamp" aria-hidden="true">TOP<br>SECRET</div></div>
       <select id="fifth" class="hidden"><option value=""></option><option value="income"></option><option value="instant"></option></select>
-      <label class="switch"><input type="checkbox" id="first-game"><span class="knob" aria-hidden="true"></span><span data-t="Première partie (universités recommandées)">Première partie (universités recommandées)</span></label>
+      <div class="sechead"><span data-t="Universités">Universités</span></div>
+      <div class="segrow"><div class="seg" id="univ-seg">
+        <button data-v="1" data-t="Première partie" title="Universités recommandées">Première partie</button><button data-v="" data-t="Au hasard">Au hasard</button>
+      </div></div>
+      <input type="checkbox" id="first-game" class="hidden">
       <div class="go-row"><button class="primary launch" id="start"><svg viewBox="-13 -13 26 26" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.8"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(-60)"/></g><circle r="2.6" fill="#f3d79b"/></svg><span data-t="Lancer la partie">Lancer la partie</span></button>
         <button id="resume" class="hidden" data-t="Reprendre la partie">Reprendre la partie</button></div>
     </div>
@@ -241,7 +245,7 @@
   .pbhead .nm small { font: 600 13px "Barlow Condensed", sans-serif; background: #0c242866; padding: 2px 6px; border-radius: 3px; vertical-align: middle; }
   .pbhead .nm small.turn { background: var(--orange); }
   .icons { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
-  #fifth-seg button { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+  #fifth-seg button, #univ-seg button { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
   #map .pick { cursor: pointer; outline: 3px solid var(--orange); outline-offset: 1px; background: #ffe2c9 !important; animation: pickpulse 1.1s ease-in-out infinite; }
   #map .ch.pick { outline: 3px solid var(--orange); outline-offset: -3px; background: #ffd9b8 !important; animation: pickpulse 1.1s ease-in-out infinite; }
   #map .ch.pick:hover { background: #ffc08f !important; }
