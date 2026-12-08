@@ -243,8 +243,8 @@
         const yy = y - 2 + j * 22 - (arr.length - 1) * 11;
         g += '<foreignObject x="' + (k ? 140 : 80) + '" y="' + (yy - 9) + '" width="20" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">' + (o != null ? pawn.build(S.players[o].color, 'fs') : '<span class="hole sq"></span>') + '</div></foreignObject>';
       }));
-      [0, 1].forEach(col => { const ci = CL.CITIES.findIndex(c => c.row === r && c.col === col), seg = CL.CITIES[ci].seg; const x = col ? 214 : 4;
-        g += '<foreignObject x="' + x + '" y="' + (y - 36) + '" width="24" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="fo col">' + Object.entries(seg).map(([k, n]) => resIcon(k, n)).join('') + '</div></foreignObject>'; });
+      [0, 1].forEach(col => { const ci = CL.CITIES.findIndex(c => c.row === r && c.col === col), seg = CL.CITIES[ci].seg; const x = col ? 212.5 : 2.5;
+        g += '<foreignObject x="' + x + '" y="' + (y - 36) + '" width="27" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="fo col">' + Object.entries(seg).map(([k, n]) => resIcon(k, n)).join('') + '</div></foreignObject>'; });
     }
     // arrêts
     pts.forEach(([x, y], i) => { g += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#f6eedd" stroke="#0c2428" stroke-width="2.5"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" class="stn">' + (i + 1) + '</text>'; });
