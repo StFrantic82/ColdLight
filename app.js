@@ -127,7 +127,7 @@
     const S = G.S, ask = G.ask;
     $('#btn-undo').classList.toggle('hidden', !!G.online || !(G.lastHuman >= G.lock));
     const pc = pid => S.players[pid].color;
-    $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> <span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
+    $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> ' + (S.round ? '<span class="pill" title="' + esc(t('Tour de la décennie')) + '">' + t('Tour') + ' ' + S.round + '/6</span> ' : '') + '<span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
     // Rangées
     const RP = picks(), rp = (kind, id) => G.ask && G.ask.type === kind && RP['card' + id] ? ' pick" data-k="' + RP['card' + id].key : '';
     $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot' + rp('pickFunding', id) + '"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].name + ' — ' + CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';

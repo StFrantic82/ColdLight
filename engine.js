@@ -976,7 +976,9 @@
     for (const pid of S.order.slice().reverse()) yield* startChoice(S, pid);
     for (S.decade = 0; S.decade < 3; S.decade++) {
       log(S, null, tr('— Années ') + DECADES[S.decade] + ' —');
+      S.round = 0;
       while (S.players.some(p => p.workers > 0)) {
+        S.round++;
         for (const pid of S.order) if (P(S, pid).workers > 0) yield* turn(S, pid);
       }
       yield* decadeEnd(S);
