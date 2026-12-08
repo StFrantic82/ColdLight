@@ -232,7 +232,7 @@
     if (tile) ov += '<img class="ov" src="' + img.train(p.train.tile, p.train.level1) + '" data-zoom="' + img.train(p.train.tile, p.train.level1) + '" style="' + at(PB.train[0], PB.train[1], 175, 125) + '" alt="">';
     p.distinctions.forEach((d, i) => ov += '<img class="ov" src="' + img.dist(d) + '" data-zoom="' + img.dist(d) + '" style="' + at(PB.dist[0] + i * 26, PB.dist[1] + i * 22, 200, 104) + '" alt="">');
     if (!p.fundMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.fundMarker) + '" title="' + t('Marqueur Financement') + '"></span>';
-    if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="' + t('Marqueur Découverte') + '"></span>';
+    if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="' + t('Marqueur Brevet') + '"></span>';
     const byType = {}; p.fundings.forEach(f => (byType[CL.FUND[f.id].type] = byType[CL.FUND[f.id].type] || []).push(f));
     const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => '<div class="fc">' + I(img.fund(f.id), '', CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>').join('') + '</div>').join('');
     const LINK = [null, ICN.inf(1), pawn.train(p.color).replace('class="pw tr"', 'class="ic lk"'), ICN.media(''), ICN.vp(3)];

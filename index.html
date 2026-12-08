@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cold Light</title>
-<meta name="claude:search" content="Version jouable dans le navigateur de Cold Light, un jeu de société de type eurogame sur la recherche scientifique pendant la guerre froide. On pose des ouvriers dans six villes, on capture des espions, dépose des découvertes, construit des bâtiments et forme des professeurs. Accueil en affiche rétrofuturiste des années 1950, plateau et cartes illustrés, partie à plusieurs sur un écran ou en solo contre des bots.">
+<meta name="claude:search" content="Version jouable dans le navigateur de Cold Light, un jeu de société de type eurogame sur la recherche scientifique pendant la guerre froide. On pose des ouvriers dans six villes, on capture des espions, dépose des brevets, construit des bâtiments et forme des professeurs. Accueil en affiche rétrofuturiste des années 1950, plateau et cartes illustrés, partie à plusieurs sur un écran ou en solo contre des bots.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -125,20 +125,20 @@
       <select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option></select></label></div>
     <div>
       <h2 data-t="Ouvrir le dossier">Ouvrir le dossier</h2>
-      <p class="lead" data-t="Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des découvertes, capturez des espions et formez vos professeurs.">Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des découvertes, capturez des espions et formez vos professeurs.</p>
+      <p class="lead" data-t="Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des brevets, capturez des espions et formez vos professeurs.">Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des brevets, capturez des espions et formez vos professeurs.</p>
     </div>
     <div class="file">
       <div class="tab" data-t="Nouvelle partie">Nouvelle partie</div>
       <div id="seats"></div>
       <div class="row"><button id="add-seat" data-t="+ Ajouter un joueur">+ Ajouter un joueur</button><button id="rem-seat" data-t="− Retirer">− Retirer</button></div>
       <div class="opts-row">
-        <label><span data-t="5ᵉ type de Découvertes">5ᵉ type de Découvertes</span> <select id="fifth" style="width:auto"><option value="" data-t="Au hasard">Au hasard</option><option value="income" data-t="Revenu">Revenu</option><option value="instant" data-t="Instantané">Instantané</option></select></label>
+        <label><span data-t="5ᵉ type de Brevets">5ᵉ type de Brevets</span> <select id="fifth" style="width:auto"><option value="" data-t="Au hasard">Au hasard</option><option value="income" data-t="Revenu">Revenu</option><option value="instant" data-t="Instantané">Instantané</option></select></label>
         <label><input type="checkbox" id="first-game" style="width:18px;height:18px"> <span data-t="Première partie (universités recommandées)">Première partie (universités recommandées)</span></label>
       </div>
       <div class="row" style="margin-top:16px"><button class="primary" id="start" data-t="Lancer la partie">Lancer la partie</button><button id="resume" class="hidden" data-t="Reprendre la partie en cours">Reprendre la partie en cours</button></div>
     </div>
     <p class="muted" style="margin:0" data-t="Bots : Hasard joue au hasard, Stratège évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.">Bots : Hasard joue au hasard, Stratège évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.</p>
-    <div class="reel" aria-label="Quelques Découvertes du jeu">
+    <div class="reel" aria-label="Quelques Brevets du jeu">
       <img src="img/disco/16.webp" alt="Particle Accelerator"><img src="img/disco/33.webp" alt="Microscope"><img src="img/disco/36.webp" alt="Reentry Capsule"><img src="img/disco/2.webp" alt="Laser"><img src="img/disco/7.webp" alt="Liquid Fuel Rocket"><img src="img/disco/17.webp" alt="Transatlantic Radio Transmission">
     </div>
   </div>
@@ -295,7 +295,7 @@
     <div class="panel">
       <div class="rows3">
         <div><div class="label" data-t="Projets gouvernementaux">Projets gouvernementaux</div><div class="rowcards" id="fund-row"></div></div>
-        <div><div class="label" data-t="Découvertes">Découvertes</div><div class="rowcards" id="disco-row"></div></div>
+        <div><div class="label" data-t="Brevets">Brevets</div><div class="rowcards" id="disco-row"></div></div>
         <div><div class="label" data-t="Distinctions">Distinctions</div><div class="rowcards" id="dist-row"></div></div>
       </div>
       <div id="map"></div>

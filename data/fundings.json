@@ -281,7 +281,7 @@
      "oncePerGame"
     ]
    },
-   "text": "Avoir un Découverte permanente et une Découverte 1x"
+   "text": "Avoir un Brevet permanent et un Brevet 1x"
   },
   {
    "id": 26,
@@ -293,7 +293,7 @@
      "oncePerDecade"
     ]
    },
-   "text": "Avoir un Découverte permanente et une Découverte par décennie"
+   "text": "Avoir un Brevet permanent et un Brevet par décennie"
   },
   {
    "id": 27,
@@ -305,7 +305,7 @@
      "upgradedAction"
     ]
    },
-   "text": "Avoir un Découverte permanente et une Découverte A"
+   "text": "Avoir un Brevet permanent et un Brevet A"
   },
   {
    "id": 28,
@@ -317,7 +317,7 @@
      "oncePerDecade"
     ]
    },
-   "text": "Avoir une Découverte 1x et une Découverte par décennie"
+   "text": "Avoir un Brevet 1x et un Brevet par décennie"
   },
   {
    "id": 29,
@@ -329,7 +329,7 @@
      "upgradedAction"
     ]
    },
-   "text": "Avoir une Découverte 1x et une Découverte A"
+   "text": "Avoir un Brevet 1x et un Brevet A"
   },
   {
    "id": 30,
@@ -341,7 +341,7 @@
      "oncePerDecade"
     ]
    },
-   "text": "Avoir une Découverte A et une Découverte par décennie"
+   "text": "Avoir un Brevet A et un Brevet par décennie"
   },
   {
    "id": 31,
@@ -465,7 +465,7 @@
     "patents": 3
    },
    "reward": "distinction",
-   "text": "Avoir 3 Découvertes"
+   "text": "Avoir 3 Brevets"
   },
   {
    "id": "S6",

@@ -475,7 +475,7 @@
   }
   function refillFundRow(S) { while (S.fundRow.length < 5 && S.fundDeck.length) S.fundRow.unshift(S.fundDeck.shift()); }
 
-  // ---------- Découvertes ----------
+  // ---------- Brevets ----------
   function discoSlotsFree(p) { return [0, 1, 2, 3, 4, 5].filter(i => p.disco[i] == null); }
   function* fileDisco(S, pid, id, o2 = {}) {
     const p = P(S, pid);
@@ -487,15 +487,15 @@
     }
     if (!o2.free) pay(S, pid, { k: DISCO_SLOT_COST[slot] });
     p.disco[slot] = id;
-    log(S, pid, tr('dépose la Découverte « ') + DISCO[id].name + ' »');
+    log(S, pid, tr('dépose le Brevet « ') + DISCO[id].name + ' »');
     const mult = hasDisco(p, 20) && o2.action ? 2 : 1;
     for (const nb of [slot - 1, slot + 1]) {
       if (nb < 0 || nb > 5 || p.disco[nb] == null) continue;
       const link = DISCO_LINK[Math.min(slot, nb)];
-      if (link) for (let m = 0; m < mult; m++) yield* gain(S, pid, link, tr('connexion de Découvertes'));
+      if (link) for (let m = 0; m < mult; m++) yield* gain(S, pid, link, tr('connexion de Brevets'));
     }
     yield* discoImmediate(S, pid, id);
-    if (discoCards(p).length === 4 && !p.patentMarker) { p.patentMarker = true; yield* placeMarker(S, pid, tr('Découverte')); }
+    if (discoCards(p).length === 4 && !p.patentMarker) { p.patentMarker = true; yield* placeMarker(S, pid, tr('Brevet')); }
     if (DISCO[id].type === 'instant' && id !== 33) yield* doAction(S, pid, INSTANT_ACTION[id], discoCards(p).length, { fixed: true });
   }
   function* discoImmediate(S, pid, id) {
@@ -614,7 +614,7 @@
           .map(x => opt('d' + x.id, DISCO[x.id].name + ' (' + x.cost + tr(' pt)'), x));
         if (!os.length) break;
         os.push(opt('done', tr('Terminer')));
-        const o = yield* ask(S, pid, 'pickDisco', tr('Choisir une Découverte (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
+        const o = yield* ask(S, pid, 'pickDisco', tr('Choisir un Brevet (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
         if (o.key === 'done') break;
         left -= o.cost; S.discoRow.splice(o.i, 1); refillDiscoRow(S);
         yield* fileDisco(S, pid, o.id, { action: true });
@@ -826,7 +826,7 @@
     // Espions
     S.cities.forEach(c => { for (const n in c.spies) if (c.spies[n] !== 'X') c.spies[n] = null; });
     placeSpies(S, d + 1);
-    // Découvertes : 2 de gauche sous la pioche
+    // Brevets : 2 de gauche sous la pioche
     S.discoDeck.push(...S.discoRow.splice(0, 2)); refillDiscoRow(S);
     // Financements : 2 de droite sous la pioche
     S.fundDeck.push(...S.fundRow.splice(-2, 2)); refillFundRow(S);
@@ -905,7 +905,7 @@
     const fTok = shuffle(D.foundations.tokens.map(t => t.id), r);
     S.cities = CITIES.map((c, ci) => ({ action: actions[ci], impact: impacts[ci], foundToken: fTok[ci], workers: [], build: { iu: null, obs: null, cc: null, found: null }, markers: [], spies: Object.fromEntries(c.spySlots.map(x => [x, null])) }));
     S.unusedFound = fTok.slice(6);
-    // Découvertes : 24 de base + 6 Revenu ou Instantané
+    // Brevets : 24 de base + 6 Revenu ou Instantané
     const fifth = cfg.fifthType || (r() < .5 ? 'income' : 'instant');
     S.fifthType = fifth;
     S.discoDeck = shuffle(D.patents.cards.filter(c => !['income', 'instant'].includes(c.type) || c.type === fifth).map(c => c.id), r);
@@ -952,7 +952,7 @@
     if (s.extra === 'freeFieldStation') { if (buildSpots(S, pid, 'fs').length) yield* doBuild(S, pid, 'fs', { cost: {} }); }
     if (s.extra === 'discoveryChoose1of3') {
       const three = S.discoDeck.splice(0, 3);
-      const o2 = yield* ask(S, pid, 'startDisco', tr('Choisir une Découverte (posée gratuitement sur l\'emplacement 1)'), three.map(id => opt('d' + id, DISCO[id].name, { id })), { force: true });
+      const o2 = yield* ask(S, pid, 'startDisco', tr('Choisir un Brevet (posé gratuitement sur l\'emplacement 1)'), three.map(id => opt('d' + id, DISCO[id].name, { id })), { force: true });
       S.discoDeck.push(...three.filter(x => x !== o2.id));
       yield* fileDisco(S, pid, o2.id, { free: true, slot: 0 });
     }

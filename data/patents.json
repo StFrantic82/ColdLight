@@ -1,5 +1,5 @@
 {
-  "_notes": "Cartes Découverte (Discovery), posées via l'action Développement. Cartes Brevet (Discovery). Deck = 24 cartes de base (ongoing, oncePerGame, oncePerDecade, upgradedAction) + 6 cartes du 5e type choisi à la mise en place (income OU instant). 'immediate' = effet en haut à gauche, résolu quand la carte est déposée. Champs 'TODO' = à confirmer avec l'auteur. Cartes Instantané (éclair) : effet immédiat au dépôt, quelle que soit la façon de déposer la carte (confirmé).",
+  "_notes": "Cartes Brevet (Discovery), posées via l'action Développement. Cartes Brevet (Discovery). Deck = 24 cartes de base (ongoing, oncePerGame, oncePerDecade, upgradedAction) + 6 cartes du 5e type choisi à la mise en place (income OU instant). 'immediate' = effet en haut à gauche, résolu quand la carte est déposée. Champs 'TODO' = à confirmer avec l'auteur. Cartes Instantané (éclair) : effet immédiat au dépôt, quelle que soit la façon de déposer la carte (confirmé).",
   "cards": [
     {
       "id": 1,
@@ -73,7 +73,7 @@
       "name": "Controlled Fission",
       "type": "oncePerGame",
       "region": "patent",
-      "effect": "Placer gratuitement 1 étudiant par tranche complète de 2 Découvertes (dans une université où tu n'es pas)"
+      "effect": "Placer gratuitement 1 étudiant par tranche complète de 2 Brevets (dans une université où tu n'es pas)"
     },
     {
       "id": 12,
@@ -183,7 +183,7 @@
       "name": "Multilayer Safety Glass",
       "type": "income",
       "immediate": "+1 crédit",
-      "effect": "Revenu : 1 PV par Découverte"
+      "effect": "Revenu : 1 PV par Brevet"
     },
     {
       "id": 26,
@@ -224,37 +224,37 @@
       "id": 31,
       "name": "Integrated Circuit",
       "type": "instant",
-      "effect": "Immédiatement : action Colloque avec autant de points d'action que de Découvertes"
+      "effect": "Immédiatement : action Colloque avec autant de points d'action que de Brevets"
     },
     {
       "id": 32,
       "name": "Nuclear Reactor",
       "type": "instant",
-      "effect": "Immédiatement : action Construction avec autant de points d'action que de Découvertes"
+      "effect": "Immédiatement : action Construction avec autant de points d'action que de Brevets"
     },
     {
       "id": 33,
       "name": "Microscope",
       "type": "instant",
-      "effect": "2 PV par Découverte possédé"
+      "effect": "2 PV par Brevet possédé"
     },
     {
       "id": 34,
       "name": "Binary Code",
       "type": "instant",
-      "effect": "Immédiatement : action Contre-espionnage avec autant de points d'action que de Découvertes"
+      "effect": "Immédiatement : action Contre-espionnage avec autant de points d'action que de Brevets"
     },
     {
       "id": 35,
       "name": "Ultra-Light Alloys",
       "type": "instant",
-      "effect": "Immédiatement : action Logistique avec autant de points d'action que de Découvertes"
+      "effect": "Immédiatement : action Logistique avec autant de points d'action que de Brevets"
     },
     {
       "id": 36,
       "name": "Reentry Capsule",
       "type": "instant",
-      "effect": "Immédiatement : action Projet gouvernemental avec autant de points d'action que de Découvertes"
+      "effect": "Immédiatement : action Projet gouvernemental avec autant de points d'action que de Brevets"
     }
   ]
 }

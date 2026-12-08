@@ -24,13 +24,13 @@
       "id": 4,
       "vp": 1,
       "per": "patent",
-      "text": "1 PV par Découverte"
+      "text": "1 PV par Brevet"
     },
     {
       "id": 5,
       "vp": 2,
       "per": "patentOfMostCommonType",
-      "text": "2 PV par Découverte du type que tu possèdes le plus"
+      "text": "2 PV par Brevet du type que tu possèdes le plus"
     },
     {
       "id": 6,
