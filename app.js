@@ -153,14 +153,8 @@
     worker: c => '<svg class="pw" viewBox="0 0 20 24" aria-hidden="true"><ellipse cx="10" cy="19" rx="8" ry="4" fill="#0006"/><path d="M2 6v12c0 2.2 3.6 4 8 4s8-1.8 8-4V6" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><ellipse cx="10" cy="6" rx="8" ry="4" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><ellipse cx="9" cy="5" rx="4" ry="1.6" fill="#fff6"/></svg>',
     student: c => '<svg class="pw st" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><path d="M2 23l2-9c1-3 3-4 6-4s5 1 6 4l2 9z" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/></svg>',
     disc: c => '<svg class="pw dc" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="8" fill="#0006"/><circle cx="10" cy="9" r="8" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><circle cx="8" cy="7" r="3" fill="#fff5"/></svg>',
-    // Silhouettes des pions bâtiment du jeu
-    build: (c, b) => '<svg class="pw bd" viewBox="0 0 24 24" aria-hidden="true">' + ({
-      fs: '<path d="M6.5 13v7.2c0 1.2 2.5 2 5.5 2s5.5-.8 5.5-2V13z"/><path d="M3.5 13.5L12 2l8.5 11.5c-1.6 1.4-5 2-8.5 2s-6.9-.6-8.5-2z"/>',
-      iu: '<path d="M2.5 21.5V12.5L7 7.5l4.5 5v9z"/><path d="M7 7.5l8.5-4 5 5-9 4z"/><path d="M11.5 12.5l9-4v8.5l-9 4.5z"/>',
-      obs: '<path d="M7 22.5h10l-1-2-1.5-11h-5L8 20.5z"/><path d="M7.5 9.5h9v-2.6h-9z"/><path d="M7 6.9c0-2.3 2.2-4.4 5-4.4s5 2.1 5 4.4z"/>',
-      cc: '<path d="M1.5 19.5v-7h21v7z"/><path d="M8.5 12.5V7.5L12 4l3.5 3.5v5z"/>',
-      found: '<path d="M3.5 11v6a2.5 2.5 0 0 0 4 2q4.5-1.5 9 0a2.5 2.5 0 0 0 4-2v-6z"/><path d="M3.5 5a2.5 2.5 0 0 1 4-2q4.5 1.5 9 0a2.5 2.5 0 0 1 4 2q-1.5 3 0 6a2.5 2.5 0 0 1-4 2q-4.5-1.5-9 0a2.5 2.5 0 0 1-4-2q1.5-3 0-6z"/>'
-    })[b].replace(/<path /g, '<path fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.4" stroke-linejoin="round" ') + '</svg>',
+    // Pions bâtiment : silhouettes du jeu teintées à la couleur du joueur (img/bld)
+    build: (c, b) => '<img class="pw bd ' + b + '" src="img/bld/' + b + '_' + c + '.webp" alt="">',
     train: c => '<svg class="pw tr" viewBox="0 0 34 22" aria-hidden="true"><path d="M3 15V7h4V3h6v4h9l6 4v4z" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="17" r="3.2" fill="#0c2428"/><circle cx="18" cy="17" r="3.2" fill="#0c2428"/><circle cx="26" cy="17" r="2.6" fill="#0c2428"/></svg>',
   };
   const resIcon = (k, n) => ICN[k] ? ICN[k](n) : '';
@@ -287,7 +281,7 @@
     ov += '<span class="mk ' + p.color + '" style="' + at(...PB.not[p.notIdx]) + '" title="' + t('Notoriété') + ' ' + CL.notLevel(p) + '"></span>';
     ov += '<span class="mk ' + p.color + '" style="' + at(PB.inf.x, PB.inf.y[p.inf]) + '" title="' + t('Influence') + ' ' + p.inf + '"></span>';
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (p.cell[i][j] != null) ov += '<img class="ov spy" src="' + img.spy(p.cell[i][j]) + '" data-zoom="' + img.spy(p.cell[i][j]) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '" alt="">';
-    for (const b of CL.BUILD_KEYS) PB.build[b].forEach((xy, i) => { if (i >= p.built[b]) ov += '<span class="piece ' + p.color + ' ' + b + '" style="' + at(xy[0], xy[1], 62, 62) + '" title="' + CL.BUILD[b].name + ' (' + t('pas encore construit') + ')"></span>'; });
+    for (const b of CL.BUILD_KEYS) PB.build[b].forEach((xy, i) => { if (i >= p.built[b]) ov += '<img class="bpiece" src="img/bld/' + b + '_' + p.color + '.webp" style="' + at(xy[0], xy[1], 78, 78) + '" title="' + CL.BUILD[b].name + ' (' + t('pas encore construit') + ')" alt="">'; });
     PB.students.forEach((xy, i) => { if (i < 6 - p.students) ov += '<span class="gone" style="' + at(xy[0], xy[1], 96, 110) + '"></span>'; });
     if (tile) ov += '<img class="ov" src="' + img.train(p.train.tile, p.train.level1) + '" data-zoom="' + img.train(p.train.tile, p.train.level1) + '" style="' + at(PB.train[0], PB.train[1], 175, 125) + '" alt="">';
     p.distinctions.forEach((d, i) => ov += '<img class="ov" src="' + img.dist(d) + '" data-zoom="' + img.dist(d) + '" style="' + at(PB.dist[0] + i * 26, PB.dist[1] + i * 22, 200, 104) + '" alt="">');
