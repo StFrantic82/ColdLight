@@ -449,6 +449,9 @@
   @media (max-width: 640px) { .minimap { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } .turnpick .side { width: 100%; } #decision .turnpick .act.board { width: 100%; flex-direction: row; } }
   #hover { position: fixed; z-index: 70; pointer-events: none; background: #0c2428; padding: 6px; border-radius: 8px; box-shadow: 6px 6px 0 #0007; }
   #hover img { display: block; max-width: 300px; max-height: 420px; border-radius: 5px; margin: 0 auto; }
+  #hover .cap.sm { font-size: 13px; max-width: 220px; margin-bottom: 4px; }
+  #hover .zclone { zoom: 2.2; display: flex; justify-content: center; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 3px; background: #f1e8d4; height: auto !important; min-height: 0 !important; flex-direction: row !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+  #hover .zclone > img.found, #hover .zclone img { max-width: none; max-height: none; }
   #hover.half img { max-width: 150px; max-height: 210px; } #hover.half .cap { width: 240px; }
   #hover .cap { max-width: 300px; margin: 0 auto 6px; color: #f6eedd; font: 600 15px/1.3 "Barlow", sans-serif; text-align: center; }
   #stats, #online { max-width: 1100px; margin: 18px auto 40px; padding: 18px 22px; background: var(--paper) var(--grain); border: 2px solid #0c2428; border-radius: 6px; box-shadow: 6px 6px 0 #0a1f22; }
