@@ -63,19 +63,9 @@
     if (lastHuman < 0) return;
     startGame(G.cfg, m.slice(0, lastHuman));
   };
-  // Annuler le dernier coup : revenir au début du dernier tour d'un humain (choix de l'action)
-  $('#btn-undo-turn').onclick = () => {
-    if (!G) return;
-    const m = G.moves.slice(), pl = G.cfg.players, h = new CL.Game(G.cfg, []);
-    let lastTurn = -1;
-    for (let i = 0; i < m.length; i++) { if (h.ask && !pl[h.ask.pid].bot && h.ask.type === 'turn') lastTurn = i; h.choose(m[i]); }
-    if (lastTurn < 0) return;
-    // si l'humain est en plein tour, revenir au début de CE tour ; sinon au début de son tour précédent
-    startGame(G.cfg, m.slice(0, lastTurn));
-  };
   function showSetup() {
     document.body.classList.add('home'); document.body.classList.remove('sub'); window.scrollTo(0, 0); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
-    $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden'); $('#btn-undo-turn').classList.add('hidden'); $('#hrecap').innerHTML = ''; oppView = null; $('#oppmodal').classList.add('hidden');
+    $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden'); $('#hrecap').innerHTML = ''; oppView = null; $('#oppmodal').classList.add('hidden');
     $('#hdr-info').innerHTML = '';
     $('#resume').classList.toggle('hidden', !store.get(SAVE));
     renderSeats();
@@ -86,11 +76,20 @@
     clearTimeout(botTimer);
     try { G = new CL.Game(cfg, moves); G.online = online || null; } catch (e) { alert(t('Sauvegarde illisible : ') + e.message); store.del(SAVE); return showSetup(); }
     document.body.classList.remove('home'); document.body.classList.remove('sub'); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
-    $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); $('#btn-undo').classList.toggle('hidden', !!(online)); $('#btn-undo-turn').classList.toggle('hidden', !!(online));
+    $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); 
+    undoTrack();
     render();
   }
+  // Annuler : possible tant que le joueur humain n'a pas cliqué « Fin du tour »
+  function undoTrack() {
+    G.lastHuman = -1; G.lock = 0;
+    const h = new CL.Game(G.cfg, []);
+    G.moves.forEach((m, i) => { const a = h.ask; if (a && !G.cfg.players[a.pid].bot) { if (a.type === 'turn' && m === 'end') G.lock = i + 1; else G.lastHuman = i; } h.choose(m); });
+  }
   function choose(key) {
+    const a = G.ask, human = a && !G.cfg.players[a.pid].bot;
     G.choose(key);
+    if (human) { if (a.type === 'turn' && key === 'end') G.lock = G.moves.length; else G.lastHuman = G.moves.length - 1; }
     if (G.online) { CLOnline.push(G.moves); return render(); }
     store.set(SAVE, { cfg: G.cfg, moves: G.moves });
     if (!G.ask && !G.online) { CLStats.record(G.S, G.cfg); store.del(SAVE); }
@@ -125,6 +124,7 @@
   function render() {
     if (typeof hov !== 'undefined') hov.classList.add('hidden'); // l'élément survolé peut disparaître sans mouseout
     const S = G.S, ask = G.ask;
+    $('#btn-undo').classList.toggle('hidden', !!G.online || !(G.lastHuman >= G.lock));
     const pc = pid => S.players[pid].color;
     $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> <span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
     // Rangées
@@ -395,6 +395,17 @@
       rows.map(r => '<tr><td>' + names[r] + '</td>' + S.scores.map(s => '<td>' + (r === 'total' ? '<b>' + s[r] + '</b>' : s[r]) + '</td>').join('') + '</tr>').join('') +
       '</table><p><b>' + S.winners.map(w => esc(S.players[w].name)).join(t(' et ')) + '</b> ' + (S.winners.length > 1 ? t('gagnent !') : t('gagne !')) + '</p></div>';
   }
+  function optCap(ask, o) {
+    const D = id => { const d = CL.DISCO[id]; return d.name + ' — ' + (d.immediate ? '⚡ ' + d.immediate + ' · ' : '') + (d.effect || ''); };
+    switch (ask.type) {
+      case 'pickDisco': case 'startDisco': return o.id ? D(o.id) : null;
+      case 'pickFunding': return o.id ? CL.FUND[o.id].name + ' — ' + CL.FUND[o.id].text : null;
+      case 'distinction': return CL.DIST[o.dist].text;
+      case 'startFound': return CL.FOUND[o.id].text;
+      case 'validate': { const f = G.S.players[ask.pid].fundings[o.i]; return f ? CL.FUND[f.id].name + ' — ' + CL.FUND[f.id].text : null; }
+    }
+    return null;
+  }
   function optImage(ask, o) {
     const S = G.S;
     switch (ask.type) {
@@ -453,7 +464,8 @@
           return '<button data-k="' + esc(o.key) + '" class="combo" title="' + esc(o.label) + '" aria-label="' + esc(o.label) + '">' + z(img.start(c.start)) + z(img.fund(c.fund)) + z(img.train(c.train), 'tile') + '</button>';
         }
         const im = optImage(ask, o);
-        return '<button data-k="' + esc(o.key) + '" class="' + (minor ? 'minor' : '') + '">' + (im ? '<img src="' + im + '" alt="">' : '') + '<span>' + esc(o.label) + '</span></button>';
+        const cap = optCap(ask, o);
+        return '<button data-k="' + esc(o.key) + '" class="' + (minor ? 'minor' : '') + '">' + (im ? '<img src="' + im + '"' + (cap ? ' data-zoom="' + im + '" data-cap="' + esc(cap) + '"' : '') + ' alt="">' : '') + '<span>' + esc(o.label) + '</span></button>';
       }).join('')) + '</div>';
     el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k));
   }
