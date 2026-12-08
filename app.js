@@ -218,6 +218,7 @@
     const cost = c => c ? ' (' + t('coût') + ' ' + effText(c).replace(/\+/g, '') + ')' : '';
     return [ud.name,
       t('Activation') + ' : ' + effText(ud.activation, u),
+      ...(ud.slots[4] ? [t('Emplacement') + ' 4 : ' + effText(ud.slots[4], u)] : []),
       t('Emplacement') + ' 5 : ' + effText(ud.slots[5], u),
       t('Emplacement') + ' 6 : ' + effText(ud.slots[6], u),
       t('Professeur') + ' ×' + ud.professor.mult + cost(ud.professor.cost) + (ud.professor.bonus ? ' : ' + effText(ud.professor.bonus, u) : ''),
@@ -236,6 +237,14 @@
     const o = e.target.closest('#players [data-opp]'); if (o) { oppView = +o.dataset.opp; if (G && G.S) render(); return; }
     if (e.target.closest('#oppclose') || e.target.id === 'oppmodal') { oppView = null; $('#oppmodal').classList.add('hidden'); }
   });
+  document.addEventListener('click', e => {
+    const n = e.target.closest('#map .un[data-univ]');
+    if (n && G && G.S) { const ci = +n.dataset.univ, u = G.S.univ[ci], ud = CL.UNIV[u.id], L = univTip(u, ud).split('\n');
+      $('#univbody').innerHTML = '<h3>' + esc(L[0]) + '</h3><div class="uprow"><img src="' + img.univ(u.id) + '" alt=""><ul>' + L.slice(1).map(l => { const i = l.indexOf(' : '); return '<li>' + (i > 0 ? '<b>' + esc(l.slice(0, i)) + '</b> ' + esc(l.slice(i + 3)) : esc(l)) + '</li>'; }).join('') + '</ul></div>';
+      $('#univpop').classList.remove('hidden'); return; }
+    if (e.target.closest('#univclose') || e.target.id === 'univpop') $('#univpop').classList.add('hidden');
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#univpop').classList.add('hidden'); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && oppView != null) { oppView = null; $('#oppmodal').classList.add('hidden'); } });
   function picks() {
     const a = G && G.ask, P = {};
@@ -268,14 +277,14 @@
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
         '<div class="zone iz" title="' + esc(tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV')) + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
-        '<div class="zone uz" title="' + esc(univTip(u, ud)) + '"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? DEAN() : '') +
+        '<div class="zone uz"><div class="uh"><span class="un" data-univ="' + ci + '" title="' + esc(t('Voir le récapitulatif')) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? DEAN() : '') +
           '</div>' +
           '<div class="ur">' + (ud.slots[4] ? slot(u.slots[4], '4', '', effIcon(ud.slots[4], u), sTip(4)) : slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus'))) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) +
           '<span class="sep"></span>' +
           slot(u.prof, 'P×' + ud.professor.mult, 'pr', effIcon(ud.professor.cost ? Object.fromEntries(Object.entries(ud.professor.cost).map(([k, n]) => [k, -n])) : ud.professor.bonus, u), pTip(t('Professeur'), ud.professor)) +
           slot(u.cc, 'CC×' + ud.conference.mult, 'pr', effIcon(ud.conference.cost ? Object.fromEntries(Object.entries(ud.conference.cost).map(([k, n]) => [k, -n])) : ud.conference.bonus, u), pTip(t('Centre de conférence'), ud.conference)) +
           '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" data-cap="' + esc(CL.DIST[u.dist].text) + '" alt="">' +
-          '<img class="uicon" src="img/uact/' + u.id + '.webp" data-zoom="' + img.univ(u.id) + '" title="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '" alt="">' +
+          '<span class="uicon-w" data-tip="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '"><img class="uicon" src="img/uact/' + u.id + '.webp" alt=""></span>' +
           '</div></div>' +
       '</div></div>';
   }

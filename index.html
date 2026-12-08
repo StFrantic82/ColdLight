@@ -375,11 +375,11 @@
   .bl { display: flex; gap: 6px; } .bs { width: 34px; height: 34px; display: grid; place-items: center; background: #f6eedd; border: 1.5px solid #0c242866; border-radius: 4px; }
   .bs em { font: 600 11px "Barlow Condensed", sans-serif; font-style: normal; color: #0c242899; } .bs img { width: 30px; border-radius: 3px; cursor: zoom-in; } .bs .pw { width: 26px; height: 26px; } .bs img.bghost { width: 26px; height: 26px; object-fit: contain; opacity: .3; cursor: default; border-radius: 0; }
   .uimp { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-left: 6px; cursor: help; } .uimp img { height: 38px; border-radius: 3px; cursor: zoom-in; }
-  .uicon { height: 40px; max-width: 64px; object-fit: contain; margin-left: auto; cursor: zoom-in; }
+  .uicon { height: 40px; max-width: 64px; object-fit: contain; }
   .deanm { width: 38px; height: 32px; flex: none; margin: -6px 0; } .deanm text { font: 800 13px "Barlow Condensed", sans-serif; fill: #e2a92b; } .deanm.sm { width: 30px; height: 26px; } .deanm.sm text { font-size: 12px; }
   .uact { padding: 1px 5px; gap: 3px; } .uact .uai { width: 24px !important; height: 24px !important; } .uact svg.ic, .uact svg.ic.star { width: 30px !important; height: 30px !important; } .uact .ug { font-size: 15px; } .uact .ugi { height: 28px; } .uact .ug.sp svg.ic { width: 22px !important; height: 26px !important; } .ivs { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
   .iv { min-width: 22px; text-align: center; font: 800 15px "Big Shoulders Display", sans-serif; color: #fff; background: var(--pc); border: 1.5px solid #0c2428; border-radius: 3px; padding: 0 3px; }
-  .uh { display: flex; align-items: center; gap: 6px; } .un { font: 700 15px "Barlow Condensed", sans-serif; cursor: zoom-in; text-decoration: underline dotted; } .dean { font: 700 12px "Barlow Condensed", sans-serif; background: #0c2428; color: var(--mustard); padding: 1px 6px; border-radius: 3px; }
+  .uh { display: flex; align-items: center; gap: 6px; } .un { font: 700 15px "Barlow Condensed", sans-serif; cursor: pointer; text-decoration: underline dotted; } .dean { font: 700 12px "Barlow Condensed", sans-serif; background: #0c2428; color: var(--mustard); padding: 1px 6px; border-radius: 3px; }
   .ur { display: flex; align-items: center; gap: 4px; margin-top: 3px; } .us { width: 34px; height: 34px; display: grid; place-items: center; border: 1.5px solid #0c242866; border-radius: 4px; background: #f6eedd; } .us.pr { width: 42px; background: #f3d79b; }
   .us.fx { flex-direction: column; gap: 0; padding-top: 1px; } .us.fx b { font-size: 10px; line-height: 1; } .ue { display: flex; align-items: center; justify-content: center; height: 20px; }
   .ue svg.ic, .ue svg.ic.star, .uact svg.ic, .uact svg.ic.star { width: 20px; height: 20px; } .ue svg.ic text, .uact svg.ic text { font-size: 19px; } .us.pr.fx { width: 46px; }
@@ -411,6 +411,7 @@
   </div>
   <div class="panel hidden" id="log-panel"><div class="label" data-t="Journal">Journal</div><div id="log"></div></div>
   <div id="players"></div>
+  <div id="univpop" class="hidden"><div class="upbox"><button id="univclose" aria-label="Fermer">✕</button><div id="univbody"></div></div></div>
   <div id="oppmodal" class="hidden"><div class="oppbox"><button id="oppclose" aria-label="Fermer">✕</button><div id="oppbody"></div></div></div>
 </section>
 
@@ -450,6 +451,13 @@
   #hover { position: fixed; z-index: 70; pointer-events: none; background: #0c2428; padding: 6px; border-radius: 8px; box-shadow: 6px 6px 0 #0007; }
   #hover img { display: block; max-width: 300px; max-height: 420px; border-radius: 5px; margin: 0 auto; }
   .media .ms.mo { background: transparent; border-style: dashed; min-width: 46px; } .media .ms.mo span { color: #1f5c63; } .media .ms.mo svg.ic { width: 30px; height: 30px; }
+  #univpop { position: fixed; inset: 0; z-index: 60; background: #0c2428b3; display: flex; align-items: center; justify-content: center; padding: 20px; } #univpop.hidden { display: none; }
+  .upbox { position: relative; background: #f1e8d4; border: 2px solid #0c2428; border-radius: 8px; box-shadow: 6px 6px 0 #0a1f22; padding: 14px 18px; width: min(680px, 100%); max-height: calc(100vh - 40px); overflow: auto; color: #0c2428; }
+  .upbox h3 { margin: 0 0 10px; font: 800 24px "Big Shoulders Display", sans-serif; }
+  .uprow { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; } .uprow img { width: 260px; max-width: 100%; height: auto; border-radius: 6px; flex: none; }
+  .uprow ul { flex: 1 1 240px; min-width: 0; margin: 0; padding-left: 18px; font: 500 15px/1.45 "Barlow", sans-serif; } .uprow li { margin-bottom: 4px; } .uprow b { font-weight: 700; }
+  #univclose { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; border: 2px solid #0c2428; font-size: 17px; cursor: pointer; }
+  .uicon-w { margin-left: auto; display: inline-flex; }
   #hover .cap.sm { font-size: 13px; max-width: 220px; margin-bottom: 4px; }
   #hover .zclone { zoom: 2.2; display: flex; justify-content: center; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 3px; background: #f1e8d4; height: auto !important; min-height: 0 !important; flex-direction: row !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
   #hover .zclone > img.found, #hover .zclone img { max-width: none; max-height: none; }
