@@ -411,6 +411,8 @@
   }
 
   // ---------- Financements ----------
+  // Règle : on ne peut pas prendre un Financement d'un type dont on a déjà une carte non validée
+  const fundTypeBlocked = (p, t) => p.fundings.some(x => !x.v && FUND[x.id].type === t);
   function fundCondition(S, pid, f) {
     const p = P(S, pid), c = f.condition || {};
     const studentsIn = (filter) => S.univ.reduce((n, u, ci) => n + (filter(ci) && [4, 5, 6].some(s => u.slots[s] === pid) ? 1 : 0), 0);
@@ -639,9 +641,9 @@
       let left = ap;
       if (hasDisco(p, 22)) yield* anyBonus(S, pid, 1);
       while (true) {
-        const os = S.fundRow.map((id, i) => ({ id, i, cost: FUND_ROW_COST[i + (5 - S.fundRow.length)] })).filter(x => x.cost <= left)
+        const os = S.fundRow.map((id, i) => ({ id, i, cost: FUND_ROW_COST[i + (5 - S.fundRow.length)] })).filter(x => x.cost <= left && !fundTypeBlocked(p, FUND[x.id].type))
           .map(x => opt('f' + x.id, FUND[x.id].name + ' [' + FUND_NAMES[FUND[x.id].type] + '] (' + x.cost + tr(' pt)'), x));
-        if (left >= 3) for (const t of FUND_TYPES) if (S.fundDeck.some(id => FUND[id].type === t)) os.push(opt('t' + t, tr('Chercher un Financement ') + FUND_NAMES[t] + tr(' dans la pioche (3 pts)'), { type: t, cost: 3 }));
+        if (left >= 3) for (const t of FUND_TYPES) if (!fundTypeBlocked(p, t) && S.fundDeck.some(id => FUND[id].type === t)) os.push(opt('t' + t, tr('Chercher un Financement ') + FUND_NAMES[t] + tr(' dans la pioche (3 pts)'), { type: t, cost: 3 }));
         if (!os.length) break;
         os.push(opt('done', tr('Terminer')));
         const o = yield* ask(S, pid, 'pickFunding', tr('Prendre un Financement (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });

@@ -72,4 +72,15 @@ t('Fin de partie : ressources (blueprint = 1, crédit = 2 savoir), 1 PV par 4', 
 t('Espions en jeu : 7/9/12 par décennie', () => {
   for (const n of [2, 3, 4]) { const g = fresh(n, 3); const c = g.S.cities.reduce((a, c) => a + Object.values(c.spies).filter(x => x != null && x !== 'X').length, 0); eq(c, { 2: 7, 3: 9, 4: 12 }[n], n + ' joueurs'); }
 });
+t('Financement : pas de 2e carte d\'un type dont une carte n\'est pas validée', () => {
+  const g = fresh(2); const S = g.S, pid = g.ask.pid, p = S.players[pid];
+  const red = Object.values(CL.FUND).filter(f => f.type === 'red' && typeof f.id === 'number').map(f => f.id);
+  p.fundings = [{ id: red[0], v: false }];
+  S.fundRow = [red[1], red[2], red[3], red[4], red[5]];
+  const ci = cityOf(g, 'funding'); p.inf = 3; S.cities.forEach(c => c.workers = []);
+  g.choose('w' + ci);
+  while (g.ask.type !== 'pickFunding' && g.ask) g.choose(g.ask.options[g.ask.options.length - 1].key);
+  if (g.ask.options.some(o => /^f/.test(o.key))) throw new Error('carte rouge proposée');
+  if (g.ask.options.some(o => o.key === 'tred')) throw new Error('recherche rouge proposée');
+});
 console.log(ok + ' OK, ' + ko + ' échec(s)'); process.exit(ko ? 1 : 0);
