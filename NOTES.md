@@ -57,11 +57,11 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - Emplacements d'étudiants des universités : 4 / 5 / 6 d'Impact (vu sur Space Suit)
 
 ## Réponses du 08/12 (confirmé)
-- Terminologie : les cartes sont des « Brevets » (Discovery), pas des Brevets ; action = Développement
+- Terminologie (éditeur) : cartes « Brevets » (EN Patents, DE Patente) ; action « Dépôt de brevets » (EN Patent filing, DE Patentanmeldung)
 - Action améliorée (A) : quand tu fais l'action dont l'icône suit le A, tu gagnes le bonus de la carte
 - Composite Materials : 10 (coquille) ; Color Television tel quel ; Controlled Fission : 1 étudiant / 2 Brevets
 - Laser case 0 : +1 Influence à la fin de chaque décennie
-- Cartes Instantané (éclair, 31-36) : effet immédiat au dépôt, pas lié à l'action Développement
+- Cartes Instantané (éclair, 31-36) : effet immédiat au dépôt, pas lié à l'action Dépôt de brevets
 - Piste d'Influence normale : la main « ? » = activer la piste (gagner tout ce qui est au-dessus de la main jusqu'à la case atteinte). Ex. marqueur à 6 : 3 PV + 1 bonus au choix + 1 crédit. Pas de bonus propre à la case 0
 - Distinctions « = » : type/couleur la plus possédée ; plafond 6/12/18 selon x1/x2/x3
 - Départ Bologne : Field Station la plus à gauche gratuite ; Toronto : 1 Brevet parmi 3, posée gratuitement en bas à gauche ;

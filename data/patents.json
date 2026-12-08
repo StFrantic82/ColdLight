@@ -1,5 +1,5 @@
 {
-  "_notes": "Cartes Brevet (Discovery), posées via l'action Développement. Cartes Brevet (Discovery). Deck = 24 cartes de base (ongoing, oncePerGame, oncePerDecade, upgradedAction) + 6 cartes du 5e type choisi à la mise en place (income OU instant). 'immediate' = effet en haut à gauche, résolu quand la carte est déposée. Champs 'TODO' = à confirmer avec l'auteur. Cartes Instantané (éclair) : effet immédiat au dépôt, quelle que soit la façon de déposer la carte (confirmé).",
+  "_notes": "Cartes Brevet (Discovery), posés via l'action Dépôt de brevets. Cartes Brevet (Discovery). Deck = 24 cartes de base (ongoing, oncePerGame, oncePerDecade, upgradedAction) + 6 cartes du 5e type choisi à la mise en place (income OU instant). 'immediate' = effet en haut à gauche, résolu quand la carte est déposée. Champs 'TODO' = à confirmer avec l'auteur. Cartes Instantané (éclair) : effet immédiat au dépôt, quelle que soit la façon de déposer la carte (confirmé).",
   "cards": [
     {
       "id": 1,
@@ -136,7 +136,7 @@
       "type": "upgradedAction",
       "action": "patent",
       "immediate": "+2 savoir",
-      "effect": "Action Développement : bonus de connexion doublés",
+      "effect": "Action Dépôt de brevets : bonus de connexion doublés",
       "rule": "Quand tu effectues l'action dont l'icône suit le « A », tu gagnes le bonus de la carte"
     },
     {

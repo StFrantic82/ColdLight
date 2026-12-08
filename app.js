@@ -13,7 +13,7 @@
   // ---------- Accueil ----------
   const LANG = 'coldlight-lang';
   function applyLang(l) {
-    CL.setLang(l); store.set(LANG, l); document.documentElement.lang = l; $('#lang').value = l;
+    CL.setLang(l); store.set(LANG, l); document.documentElement.lang = l; document.querySelectorAll('.flag').forEach(b => { b.classList.toggle('on', b.dataset.lang === l); b.setAttribute('aria-pressed', b.dataset.lang === l); });
     document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
     seats.forEach((s, i) => { if (/^(Joueur|Player|Spieler) \d$/.test(s.name)) s.name = t('Joueur') + ' ' + (i + 1); });
     renderSeats();
@@ -312,7 +312,7 @@
     el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k));
   }
 
-  $('#lang').onchange = e => applyLang(e.target.value);
+  document.querySelectorAll('.flag').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
   applyLang(store.get(LANG) || ((navigator.language || 'fr').slice(0, 2) === 'de' ? 'de' : (navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr'));
   window.CLDebug = { game: () => G, render: () => render() }; // outil de test
   showSetup();

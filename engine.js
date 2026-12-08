@@ -22,7 +22,7 @@
   const TRAIN = [4, 4, 2, 2, 0, 0, 1, 1, 3, 3, 5, 5]; // ville de chaque arrêt, dans le sens de la marche
   const DECADES = [1950, 1960, 1970];
   const ACTIONS = ['logistics', 'patent', 'espionage', 'funding', 'build', 'research'];
-  const ACTION_NAMES = { logistics: 'Logistique', patent: 'Développement', espionage: 'Contre-espionnage', funding: 'Projet gouvernemental', build: 'Construction', research: 'Colloque' };
+  const ACTION_NAMES = { logistics: 'Logistique', patent: 'Dépôt de brevets', espionage: 'Contre-espionnage', funding: 'Projet gouvernemental', build: 'Construction', research: 'Colloque' };
   const RES_NAMES = { vp: 'PV', k: 'savoir', b: 'blueprint', c: 'crédit', inf: 'Influence', not: 'Notoriété', media: 'Média' };
   const BONUS6 = ['inf', 'k', 'not', 'vp', 'b', 'media']; // les 6 onglets du plateau perso
   const BONUS6_NAMES = { inf: '1 Influence', k: '1 savoir', not: '1 Notoriété', vp: '1 PV', b: '1 blueprint', media: 'Média +1' };
