@@ -100,3 +100,20 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
   - E = +1 déplacement + 2 savoir : 80 % → 63 % (130 parties), tuiles resserrées à 44-63 %
   - Impact partiel (seuil −1 → multiplicateur −1) : n'a pas réduit l'écart type ni la marge → abandonné
   - +2 crédits au 2e joueur : n'a pas réduit l'avantage du 1er joueur → abandonné
+
+## Variante de bot « espion » (8 déc.)
+`tests/spy-focus.js m e parties graine` : poids espion/cellule × m, +e par action Contre-espionnage (feature `espAct`, 0 par défaut), duel 2 j. contre le bot standard (Revenu, Première partie, niveau moyen).
+| m | e | parties | victoires espion | score espion | score standard | actions esp. (esp./std) | espions | lignes pleines |
+|---|---|---|---|---|---|---|---|---|
+| 1,5 | 0 | 20 | 50 % | 79,7 | 82,8 | 4,7 / 3,1 | 7,3 / 5,9 | 0,55 / 0,4 |
+| 2 | 0 | 20 | 50 % | 79,1 | 78,0 | 5,5 / 2,4 | 8,0 / 4,8 | 0,75 / 0,25 |
+| 1,5 | 2 | 20 | 55 % | 78,9 | 76,4 | 5,3 / 2,8 | 7,7 / 5,2 | 0,7 / 0,35 |
+| 1 | 3 | 20 | 55 % | 81,0 | 80,5 | 4,9 / 3,0 | 7,6 / 5,3 | 0,4 / 0,2 |
+| 2 | 2 | 20 | 55 % | 79,7 | 77,6 | 6,0 / 2,2 | 8,6 / 4,2 | 1,0 / 0,25 |
+| 3 | 0 | 20 | 40 % | 76,9 | 81,5 | 6,4 / 2,1 | 8,9 / 3,8 | 1,05 / 0,1 |
+| 3 | 2 | 20 | 35 % | 77,4 | 83,8 | 6,5 / 2,0 | 9,0 / 3,8 | 1,2 / 0,1 |
+| 2 | 5 | 20 | 45 % | 75,8 | 78,5 | 6,6 / 1,9 | 9,0 / 3,6 | 1,0 / 0,1 |
+| 1 | 6 | 20 | 55 % | 77,6 | 79,8 | 6,6 / 2,0 | 8,6 / 3,8 | 0,8 / 0,15 |
+| 2 | 2 | 40 (autres graines) | 42,5 % | 74,2 | 90,7 | 6,3 / 1,9 | 9,1 / 4,2 | 1,1 / 0,07 |
+| 3 | 2 | 40 (autres graines) | 30 % | 72,4 | 90,5 | 6,5 / 1,8 | 9,4 / 4,2 | 1,2 / 0,07 |
+Conclusion : un léger penchant espion (≈ +2 actions) est neutre ; le tout-espion (6-7 actions, ~9 espions, 1 ligne pleine) perd 5 à 16 PV. L'espionnage ne rapporte pas assez par action par rapport aux autres pistes.
