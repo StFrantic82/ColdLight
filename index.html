@@ -4,99 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cold Light</title>
-<meta name="claude:search" content="Version jouable dans le navigateur de Cold Light, un jeu de société de type eurogame sur la recherche scientifique pendant la guerre froide. On pose des ouvriers dans six villes, on capture des espions, dépose des découvertes, construit des bâtiments et forme des professeurs. Plateau illustré, cartes et plateaux de joueurs, partie à plusieurs sur un écran ou en solo contre des bots.">
+<meta name="claude:search" content="Version jouable dans le navigateur de Cold Light, un jeu de société de type eurogame sur la recherche scientifique pendant la guerre froide. On pose des ouvriers dans six villes, on capture des espions, dépose des découvertes, construit des bâtiments et forme des professeurs. Accueil en affiche rétrofuturiste des années 1950, plateau et cartes illustrés, partie à plusieurs sur un écran ou en solo contre des bots.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light; --bg: #efe7d8; --ink: #2a2420; --card: #fbf7ef; --line: #d9ccb6; --accent: #1f5c63; --blue: #2f6fd6; --green: #2f9a3e; --red: #d23b3b; --yellow: #d9a90f;
-    --c-orange: #e9b98a; --c-red: #e39a93; --c-yellow: #d9d08f; --c-purple: #b3a6d8; --c-blue: #9cc9e0; --c-green: #9fcf9c; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
-  h1 { font-size: 22px; margin: 0; letter-spacing: .04em; }
-  button { font: inherit; cursor: pointer; border: 1px solid #8c7a62; background: #fff; border-radius: 8px; padding: 6px 10px; color: var(--ink); }
-  button:hover { background: #f4ead8; }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  /* VOICE : affiche de propagande scientifique des années 50, sobre et confiante.
+     IDEA : le jeu se comporte comme un dossier d'institut atomique : affiche au mur, fiches cartonnées sur la table.
+     PICTURE : faisceaux de « lumière froide » balayant une ville et un atome, en aplats.
+     COLOUR et TYPE : pétrole profond, crème papier, orange signal, moutarde ; Big Shoulders Display + Barlow.
+     LAYOUT : accueil en affiche plein cadre ; jeu en fiches crème sur fond pétrole. */
+  :root { color-scheme: light; --petrol: #163c41; --petrol2: #1f5c63; --ink: #1d2422; --paper: #f6eedd; --paper2: #ece0c6; --line: #cdbb98; --orange: #e0662a; --mustard: #e2a92b; --sage: #7f9c86;
+    --blue: #2f6fd6; --green: #2f9a3e; --red: #d23b3b; --yellow: #d9a90f;
+    --c-orange: #e9b98a; --c-red: #e39a93; --c-yellow: #d9d08f; --c-purple: #b3a6d8; --c-blue: #9cc9e0; --c-green: #9fcf9c;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; font: 15px/1.45 Barlow, system-ui, sans-serif; background: var(--petrol) var(--grain); color: var(--ink); overflow-x: clip; }
+  h1, h2, h3, .display { font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 800; line-height: 1.02; margin: 0; }
+  button { font: 600 15px/1 "Barlow Condensed", sans-serif; cursor: pointer; border: 2px solid var(--ink); background: var(--paper); border-radius: 3px; padding: 9px 14px; color: var(--ink); min-height: 40px; }
+  button:hover { background: #fff; } button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+  button.primary { background: var(--orange); color: #fff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  button.primary:hover { background: #ea7638; } button.primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
   .hidden { display: none !important; }
-  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: #22343a; color: #f3ead9; flex-wrap: wrap; }
-  header .sp { flex: 1; }
-  header button { background: transparent; color: #f3ead9; border-color: #6d8a8f; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.12); }
-  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(0,0,0,.35); vertical-align: middle; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(0,0,0,.45); vertical-align: middle; }
   .dot.blue { background: var(--blue); } .dot.green { background: var(--green); } .dot.red { background: var(--red); } .dot.yellow { background: var(--yellow); }
-  /* Accueil */
-  #setup { max-width: 760px; margin: 30px auto; background: var(--card); padding: 24px; border-radius: 14px; box-shadow: 0 2px 10px #0002; }
-  #setup .row { display: flex; gap: 10px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
-  #setup input[type=text] { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); width: 160px; }
-  #setup select { padding: 6px; border-radius: 6px; }
-  .muted { color: #6f6253; font-size: 13px; }
-  /* Jeu */
-  #game { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; padding: 12px; padding-bottom: 210px; }
-  .panel { background: var(--card); border-radius: 12px; padding: 10px; box-shadow: 0 1px 4px #0002; }
-  .rowcards { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; }
-  .rowcards .slot { position: relative; text-align: center; }
-  .cost { position: absolute; top: 4px; left: 4px; background: #222; color: #fff; border-radius: 99px; font-weight: 700; font-size: 12px; padding: 1px 7px; }
-  img.card { width: 92px; border-radius: 6px; display: block; cursor: zoom-in; }
-  img.fund { width: 82px; border-radius: 6px; display: block; cursor: zoom-in; }
-  img.dist { width: 84px; border-radius: 4px; display: block; cursor: zoom-in; }
-  .rows3 { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: start; }
-  .label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #6f6253; margin-bottom: 4px; }
-  .map { display: grid; grid-template-columns: 1fr 150px 1fr; gap: 8px; margin-top: 10px; }
-  .city { border-radius: 10px; padding: 8px; border: 2px solid rgba(0,0,0,.15); min-height: 220px; }
-  .city.orange { background: var(--c-orange); } .city.red { background: var(--c-red); } .city.yellow { background: var(--c-yellow); }
-  .city.purple { background: var(--c-purple); } .city.blue { background: var(--c-blue); } .city.green { background: var(--c-green); }
-  .city .top { display: flex; align-items: center; gap: 6px; font-weight: 700; }
-  .city .top img { width: 34px; border-radius: 6px; }
-  .city .body { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-  .box { background: rgba(255,255,255,.55); border-radius: 8px; padding: 5px; font-size: 12px; }
-  .spies { display: flex; gap: 4px; }
-  .spies img { width: 42px; border-radius: 4px; cursor: zoom-in; }
-  .spies .empty { width: 42px; height: 42px; border-radius: 4px; border: 1px dashed #0004; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #0007; }
-  .blds { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; align-items: center; }
-  .univ { margin-top: 6px; }
-  .univ .slots { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-  .univ .s { border: 1px solid #0003; border-radius: 6px; padding: 1px 5px; background: #fff8; min-width: 34px; text-align: center; }
-  .imp { display: flex; gap: 4px; align-items: center; }
-  .imp img { width: 70px; border-radius: 4px; cursor: zoom-in; }
-  .rail { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
-  .rail .fs { background: #e6ecee; border-radius: 10px; padding: 6px; font-size: 12px; text-align: center; }
-  .rail .fs img { width: 100%; border-radius: 4px; }
-  .trains { font-size: 12px; text-align: center; }
-  /* Joueurs */
-  .player { border-left: 6px solid; margin-bottom: 10px; }
-  .player.blue { border-color: var(--blue); } .player.green { border-color: var(--green); } .player.red { border-color: var(--red); } .player.yellow { border-color: var(--yellow); }
-  .player.active { box-shadow: 0 0 0 3px var(--accent); }
-  .player .head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-  .res { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0; font-size: 13px; }
-  .res b { font-variant-numeric: tabular-nums; }
-  .cell { display: grid; grid-template-columns: repeat(4, 38px) 34px; gap: 3px; align-items: center; }
-  .cell .c { width: 38px; height: 38px; border: 1px solid #0003; border-radius: 4px; font-size: 10px; display: flex; align-items: center; justify-content: center; background: #fff; position: relative; overflow: hidden; }
-  .cell .c img { width: 100%; height: 100%; object-fit: cover; }
-  .cell .vp { font-size: 11px; font-weight: 700; text-align: center; }
-  .discos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 6px; }
-  .discos .d { border: 1px dashed #0003; border-radius: 4px; min-height: 50px; font-size: 10px; display: flex; align-items: center; justify-content: center; color: #0006; }
-  .discos img { width: 100%; border-radius: 4px; cursor: zoom-in; }
-  .discos img.used { opacity: .45; }
-  .funds { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
-  .funds .f { position: relative; }
-  .funds img { width: 44px; border-radius: 4px; cursor: zoom-in; }
-  .funds .ok { position: absolute; right: 2px; bottom: 2px; background: #2f9a3e; color: #fff; border-radius: 99px; font-size: 10px; padding: 0 4px; }
-  .small { font-size: 12px; }
-  /* Décision */
-  #decision { position: fixed; left: 0; right: 0; bottom: 0; background: #22343a; color: #f3ead9; padding: 10px 14px; max-height: 45vh; overflow-y: auto; box-shadow: 0 -2px 10px #0004; z-index: 5; }
-  #decision .q { font-weight: 700; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
-  #decision .opts { display: flex; flex-wrap: wrap; gap: 6px; }
-  #decision .opts button { background: #f3ead9; border-color: #f3ead9; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 220px; }
-  #decision .opts button img { width: 80px; border-radius: 4px; }
-  #decision .opts button.minor { background: #c9d4d6; }
-  #log { max-height: 260px; overflow-y: auto; font-size: 12px; }
-  #log div { padding: 2px 0; border-bottom: 1px solid #0001; }
-  #zoom { position: fixed; inset: 0; background: #000b; display: flex; align-items: center; justify-content: center; z-index: 20; }
-  #zoom img { max-width: 90vw; max-height: 90vh; border-radius: 10px; }
-  table.score { border-collapse: collapse; width: 100%; } table.score td, table.score th { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: right; } table.score td:first-child, table.score th:first-child { text-align: left; }
-  @media (max-width: 1100px) { #game { grid-template-columns: 1fr; } .map { grid-template-columns: 1fr 110px 1fr; } }
+  .muted { color: #6b5f4c; font-size: 13px; }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body>
+<body class="home">
+
+<style>
+  header { display: flex; align-items: center; gap: 14px; padding: 8px 16px; background: var(--petrol); color: var(--paper); border-bottom: 3px solid var(--orange); flex-wrap: wrap; position: sticky; top: 0; z-index: 6; }
+  header .logo { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 26px; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+  header .sp { flex: 1; }
+  header button { background: transparent; color: var(--paper); border-color: #5f8a8f; min-height: 34px; padding: 6px 12px; }
+  header button:hover { background: rgba(255,255,255,.08); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 3px; background: rgba(255,255,255,.1); font: 600 15px "Barlow Condensed", sans-serif; }
+  body.home header { display: none; }
+</style>
 <header>
-  <h1>COLD LIGHT</h1>
+  <span class="logo"><svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true"><g fill="none" stroke="#e2a92b" stroke-width="1.6"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(-60)"/></g><circle r="2.4" fill="#e0662a"/></svg>COLD LIGHT</span>
   <span id="hdr-info"></span>
   <span class="sp"></span>
   <button id="btn-undo" class="hidden">Annuler</button>
@@ -104,19 +51,146 @@
   <button id="btn-home">Accueil</button>
 </header>
 
+<style>
+  #setup { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .poster { position: relative; background: var(--petrol); color: var(--paper); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 4vw, 56px); min-height: 560px; }
+  .poster svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .poster .beam { transform-origin: 50% 100%; animation: sweep 9s ease-in-out infinite alternate; }
+  .poster .beam.b2 { animation-duration: 12s; animation-delay: -4s; }
+  @keyframes sweep { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  .poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(10,31,34,.55) 62%, rgba(10,31,34,.92) 100%); }
+  .poster .title { position: relative; z-index: 1; }
+  .poster .kicker { font: 600 17px "Barlow Condensed", sans-serif; color: var(--mustard); }
+  .poster h1 { font-size: clamp(64px, 10vw, 132px); font-weight: 900; color: var(--paper); line-height: .88; margin: 6px 0 12px; text-shadow: 5px 5px 0 var(--orange); }
+  .poster .by { font: 500 18px "Barlow Condensed", sans-serif; color: #cfe0dc; }
+  .poster .facts { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .poster .facts span { border: 1.5px solid #6d9a9f; padding: 4px 10px; border-radius: 3px; font: 600 15px "Barlow Condensed", sans-serif; }
+  .desk { background: var(--paper) var(--grain); padding: clamp(22px, 3.5vw, 48px); display: flex; flex-direction: column; gap: 18px; }
+  .desk h2 { font-size: 40px; color: var(--petrol); }
+  .desk .lead { font-size: 17px; max-width: 46ch; margin: 0; }
+  .file { background: #fffaf0; border: 2px solid var(--ink); border-radius: 3px; padding: 16px; box-shadow: 5px 5px 0 var(--petrol2); }
+  .file .tab { font: 700 14px "Barlow Condensed", sans-serif; color: var(--orange); margin-bottom: 8px; }
+  .seat { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 8px 0; }
+  .seat input, .seat select, .opts-row select { font: 500 16px Barlow, sans-serif; padding: 8px 10px; border: 1.5px solid #8f7d5d; border-radius: 3px; background: #fff; color: var(--ink); width: 100%; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .opts-row { display: grid; gap: 10px; margin-top: 12px; } .opts-row label { display: flex; gap: 8px; align-items: center; }
+  .reel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .reel img { width: 96px; border-radius: 5px; scroll-snap-align: start; box-shadow: 2px 2px 0 #0003; flex: none; }
+  @media (max-width: 900px) { #setup { grid-template-columns: 1fr; } .poster { min-height: 460px; } }
+</style>
 <section id="setup">
-  <h2 style="margin-top:0">Nouvelle partie</h2>
-  <div id="seats"></div>
-  <div class="row"><button id="add-seat">+ Ajouter un joueur</button><button id="rem-seat">− Retirer</button></div>
-  <div class="row">
-    <label>5<sup>e</sup> type de Découvertes :
-      <select id="fifth"><option value="">Au hasard</option><option value="income">Revenu</option><option value="instant">Instantané</option></select></label>
-    <label><input type="checkbox" id="first-game"> Première partie (universités recommandées)</label>
+  <div class="poster">
+    <svg class="scene" viewBox="0 0 600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2e33"/><stop offset=".75" stop-color="#1f5c63"/><stop offset="1" stop-color="#2d7470"/></linearGradient>
+        <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f6eedd" stop-opacity=".55"/><stop offset="1" stop-color="#f6eedd" stop-opacity="0"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#e2a92b" stop-opacity=".9"/><stop offset="1" stop-color="#e2a92b" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="600" height="700" fill="url(#sky)"/>
+      <g fill="#f6eedd" opacity=".55"><circle cx="70" cy="80" r="1.4"/><circle cx="160" cy="40" r="1"/><circle cx="250" cy="120" r="1.2"/><circle cx="520" cy="60" r="1.4"/><circle cx="430" cy="150" r="1"/><circle cx="560" cy="210" r="1.2"/><circle cx="110" cy="200" r="1"/></g>
+      <polygon class="beam" points="170,560 60,0 170,0" fill="url(#beam)"/>
+      <polygon class="beam b2" points="440,560 420,0 560,0" fill="url(#beam)"/>
+      <circle cx="420" cy="235" r="120" fill="url(#glow)"/>
+      <g transform="translate(420 235)" fill="none" stroke="#e2a92b" stroke-width="5">
+        <ellipse rx="92" ry="32"/><ellipse rx="92" ry="32" transform="rotate(60)"/><ellipse rx="92" ry="32" transform="rotate(-60)"/>
+        <circle r="15" fill="#e0662a" stroke="none"/>
+        <circle cx="92" r="7" fill="#f6eedd" stroke="none"/><circle cx="-46" cy="80" r="7" fill="#f6eedd" stroke="none"/>
+      </g>
+      <g fill="#0c2428">
+        <rect x="0" y="470" width="60" height="230"/><rect x="55" y="420" width="44" height="280"/><rect x="95" y="500" width="70" height="200"/>
+        <rect x="160" y="380" width="36" height="320"/><rect x="174" y="350" width="8" height="34"/><rect x="192" y="455" width="60" height="245"/>
+        <rect x="250" y="410" width="48" height="290"/><rect x="296" y="480" width="80" height="220"/><path d="M372 700V430h34l14-40 14 40h30v270z"/>
+        <rect x="462" y="470" width="56" height="230"/><rect x="515" y="400" width="40" height="300"/><rect x="552" y="490" width="48" height="210"/>
+      </g>
+      <g fill="#e2a92b" opacity=".75"><rect x="66" y="440" width="6" height="8"/><rect x="80" y="470" width="6" height="8"/><rect x="168" y="400" width="5" height="7"/><rect x="262" y="430" width="6" height="8"/><rect x="276" y="470" width="6" height="8"/><rect x="525" y="420" width="6" height="8"/><rect x="386" y="460" width="6" height="8"/></g>
+      <rect x="0" y="640" width="600" height="60" fill="#0a1f22"/>
+      <g stroke="#3f6c6f" stroke-width="3"><line x1="0" y1="652" x2="600" y2="652"/><line x1="0" y1="664" x2="600" y2="664"/></g>
+      <g stroke="#3f6c6f" stroke-width="3">
+        <line x1="20" y1="648" x2="20" y2="668"/><line x1="60" y1="648" x2="60" y2="668"/><line x1="100" y1="648" x2="100" y2="668"/><line x1="140" y1="648" x2="140" y2="668"/><line x1="180" y1="648" x2="180" y2="668"/><line x1="220" y1="648" x2="220" y2="668"/><line x1="260" y1="648" x2="260" y2="668"/><line x1="300" y1="648" x2="300" y2="668"/><line x1="340" y1="648" x2="340" y2="668"/><line x1="380" y1="648" x2="380" y2="668"/><line x1="420" y1="648" x2="420" y2="668"/><line x1="460" y1="648" x2="460" y2="668"/><line x1="500" y1="648" x2="500" y2="668"/><line x1="540" y1="648" x2="540" y2="668"/><line x1="580" y1="648" x2="580" y2="668"/>
+      </g>
+    </svg>
+    <div class="title">
+      <div class="kicker">1950 · 1960 · 1970</div>
+      <h1>COLD<br>LIGHT</h1>
+      <div class="by">Un jeu de Guillaume Montiage &amp; Matthieu Verdier</div>
+      <div class="facts"><span>2 à 4 joueurs</span><span>30 min par joueur</span><span>3 décennies</span></div>
+    </div>
   </div>
-  <div class="row"><button class="primary" id="start">Lancer la partie</button><button id="resume" class="hidden">Reprendre la partie en cours</button></div>
-  <p class="muted">Bots : <b>Hasard</b> joue au hasard, <b>Stratège</b> évalue chaque choix. Partie sauvegardée automatiquement sur cet appareil.</p>
+
+  <div class="desk">
+    <div>
+      <h2>Ouvrir le dossier</h2>
+      <p class="lead">Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des découvertes, capturez des espions et formez vos professeurs.</p>
+    </div>
+    <div class="file">
+      <div class="tab">Nouvelle partie</div>
+      <div id="seats"></div>
+      <div class="row"><button id="add-seat">+ Ajouter un joueur</button><button id="rem-seat">− Retirer</button></div>
+      <div class="opts-row">
+        <label>5ᵉ type de Découvertes <select id="fifth" style="width:auto"><option value="">Au hasard</option><option value="income">Revenu</option><option value="instant">Instantané</option></select></label>
+        <label><input type="checkbox" id="first-game" style="width:18px;height:18px"> Première partie (universités recommandées)</label>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="primary" id="start">Lancer la partie</button><button id="resume" class="hidden">Reprendre la partie en cours</button></div>
+    </div>
+    <p class="muted" style="margin:0">Bots : <b>Hasard</b> joue au hasard, <b>Stratège</b> évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.</p>
+    <div class="reel" aria-label="Quelques Découvertes du jeu">
+      <img src="img/disco/16.webp" alt="Particle Accelerator"><img src="img/disco/33.webp" alt="Microscope"><img src="img/disco/36.webp" alt="Reentry Capsule"><img src="img/disco/2.webp" alt="Laser"><img src="img/disco/7.webp" alt="Liquid Fuel Rocket"><img src="img/disco/17.webp" alt="Transatlantic Radio Transmission">
+    </div>
+  </div>
 </section>
 
+<style>
+  #game { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 14px; padding: 14px; padding-bottom: 220px; }
+  .panel { background: var(--paper) var(--grain); border-radius: 4px; padding: 12px; border: 2px solid #0c2428; box-shadow: 4px 4px 0 #0c2428; }
+  .label { font: 700 14px "Barlow Condensed", sans-serif; color: var(--petrol2); margin-bottom: 5px; border-bottom: 1.5px solid var(--line); padding-bottom: 2px; }
+  .rows3 { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: start; }
+  .rowcards { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; }
+  .rowcards .slot { position: relative; text-align: center; }
+  .cost { position: absolute; top: 4px; left: 4px; background: var(--ink); color: var(--paper); border-radius: 2px; font: 700 13px "Barlow Condensed", sans-serif; padding: 1px 7px; }
+  img.card { width: 92px; border-radius: 5px; display: block; cursor: zoom-in; }
+  img.fund { width: 82px; border-radius: 5px; display: block; cursor: zoom-in; }
+  img.dist { width: 84px; border-radius: 3px; display: block; cursor: zoom-in; }
+  .map { display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+  .city { border-radius: 4px; padding: 8px; border: 2px solid rgba(0,0,0,.35); min-height: 220px; }
+  .city.orange { background: var(--c-orange); } .city.red { background: var(--c-red); } .city.yellow { background: var(--c-yellow); }
+  .city.purple { background: var(--c-purple); } .city.blue { background: var(--c-blue); } .city.green { background: var(--c-green); }
+  .city .top { display: flex; align-items: center; gap: 6px; font: 700 18px "Barlow Condensed", sans-serif; }
+  .city .top img { width: 34px; border-radius: 5px; }
+  .city .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-top: 6px; }
+  .box { background: rgba(255,250,240,.6); border-radius: 3px; padding: 5px; font-size: 13px; }
+  .spies { display: flex; gap: 4px; }
+  .spies img { width: 42px; border-radius: 4px; cursor: zoom-in; }
+  .spies .empty { width: 42px; height: 42px; border-radius: 4px; border: 1px dashed #0005; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #0008; }
+  .blds { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 6px; align-items: center; }
+  .univ .slots { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .univ .s { border: 1px solid #0004; border-radius: 3px; padding: 1px 5px; background: #fff9; min-width: 34px; text-align: center; font: 600 13px "Barlow Condensed", sans-serif; }
+  .imp { display: flex; gap: 6px; align-items: center; }
+  .imp img { width: 70px; border-radius: 3px; cursor: zoom-in; }
+  .rail { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
+  .rail .fs { background: #dfe7e3; border: 2px solid #0c2428; border-radius: 4px; padding: 6px; font-size: 13px; text-align: center; }
+  .rail .fs img { width: 100%; border-radius: 3px; }
+  .player { border-left: 8px solid; margin-bottom: 12px; }
+  .player.blue { border-left-color: var(--blue); } .player.green { border-left-color: var(--green); } .player.red { border-left-color: var(--red); } .player.yellow { border-left-color: var(--yellow); }
+  .player.active { box-shadow: 4px 4px 0 var(--orange); border-color: var(--orange); }
+  .player .head { display: flex; justify-content: space-between; align-items: center; font: 800 21px "Big Shoulders Display", sans-serif; }
+  .res { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; font-size: 14px; }
+  .res b { font-variant-numeric: tabular-nums; }
+  .cell { display: grid; grid-template-columns: repeat(4, 38px) 40px; gap: 3px; align-items: center; }
+  .cell .c { width: 38px; height: 38px; border: 1px solid #0004; border-radius: 3px; font: 600 12px "Barlow Condensed", sans-serif; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden; }
+  .cell .c img { width: 100%; height: 100%; object-fit: cover; }
+  .cell .vp { font: 700 13px "Barlow Condensed", sans-serif; text-align: center; }
+  .discos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
+  .discos .d { border: 1px dashed #0004; border-radius: 3px; min-height: 50px; font-size: 11px; display: flex; align-items: center; justify-content: center; color: #0007; }
+  .discos img { width: 100%; border-radius: 3px; cursor: zoom-in; } .discos img.used { opacity: .45; }
+  .funds { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; } .funds .f { position: relative; }
+  .funds img { width: 44px; border-radius: 3px; cursor: zoom-in; }
+  .funds .ok { position: absolute; right: 2px; bottom: 2px; background: var(--green); color: #fff; border-radius: 99px; font-size: 10px; padding: 0 4px; }
+  .small { font-size: 13px; }
+  #log { max-height: 260px; overflow-y: auto; font-size: 13px; } #log div { padding: 2px 0; border-bottom: 1px solid #0001; }
+  table.score { border-collapse: collapse; width: 100%; } table.score td, table.score th { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; } table.score td:first-child, table.score th:first-child { text-align: left; }
+  @media (max-width: 1100px) { #game { grid-template-columns: 1fr; } .map { grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr); } }
+  @media (max-width: 640px) { .map { grid-template-columns: 1fr; } .city .body { grid-template-columns: 1fr; } }
+</style>
 <section id="game" class="hidden">
   <div>
     <div class="panel">
@@ -134,6 +208,17 @@
   </div>
 </section>
 
+<style>
+  #decision { position: fixed; left: 0; right: 0; bottom: 0; background: var(--petrol); color: var(--paper); padding: 10px 16px 14px; max-height: 45vh; overflow-y: auto; border-top: 3px solid var(--orange); z-index: 5; }
+  #decision .q { font: 600 18px "Barlow Condensed", sans-serif; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+  #decision .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  #decision .opts button { background: var(--paper); display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 230px; box-shadow: 3px 3px 0 #0c2428; line-height: 1.15; }
+  #decision .opts button:hover { background: #fff; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--orange); }
+  #decision .opts button img { width: 80px; border-radius: 4px; }
+  #decision .opts button.minor { background: #b9cbc8; }
+  #zoom { position: fixed; inset: 0; background: #0c2428e6; display: flex; align-items: center; justify-content: center; z-index: 20; }
+  #zoom img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 8px 8px 0 #000a; }
+</style>
 <section id="decision" class="hidden"></section>
 <div id="zoom" class="hidden"></div>
 

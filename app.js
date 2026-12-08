@@ -11,8 +11,8 @@
   // ---------- Accueil ----------
   let seats = [{ name: 'Joueur 1', bot: '' }, { name: 'Bot', bot: 'stratege' }];
   function renderSeats() {
-    $('#seats').innerHTML = seats.map((s, i) => '<div class="row">' + dot(COLORS[i]) +
-      ' <input type="text" data-i="' + i + '" value="' + esc(s.name) + '"> <select data-i="' + i + '"><option value="">Humain</option>' +
+    $('#seats').innerHTML = seats.map((s, i) => '<div class="seat">' + dot(COLORS[i]) +
+      '<input type="text" aria-label="Nom du joueur ' + (i + 1) + '" data-i="' + i + '" value="' + esc(s.name) + '"><select aria-label="Type du joueur ' + (i + 1) + '" data-i="' + i + '"><option value="">Humain</option>' +
       Object.entries(CLBots.LEVELS).map(([k, v]) => '<option value="' + k + '"' + (s.bot === k ? ' selected' : '') + '>Bot ' + v + '</option>').join('') + '</select></div>').join('');
     $('#seats').querySelectorAll('input').forEach(el => el.oninput = () => seats[el.dataset.i].name = el.value);
     $('#seats').querySelectorAll('select').forEach(el => el.onchange = () => seats[el.dataset.i].bot = el.value);
@@ -39,6 +39,7 @@
     startGame(G.cfg, m.slice(0, lastHuman));
   };
   function showSetup() {
+    document.body.classList.add('home'); window.scrollTo(0, 0);
     $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden');
     $('#hdr-info').innerHTML = '';
     $('#resume').classList.toggle('hidden', !store.get(SAVE));
@@ -49,6 +50,7 @@
   function startGame(cfg, moves) {
     clearTimeout(botTimer);
     try { G = new CL.Game(cfg, moves); } catch (e) { alert('Sauvegarde illisible : ' + e.message); store.del(SAVE); return showSetup(); }
+    document.body.classList.remove('home');
     $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); $('#btn-undo').classList.remove('hidden');
     render();
   }
