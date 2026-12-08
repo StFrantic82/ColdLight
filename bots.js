@@ -71,7 +71,7 @@
     while (h.ask && h.ask.pid === pid && (throughTurn || h.ask.type !== 'turn') && n++ < limit) h.choose(oneStep(h, pid, w));
     return value(h.S, pid, w);
   }
-  function pickGreedy(g, w, deep) {
+  function pickGreedy(g, w, deep, noise) {
     const pid = g.ask.pid, os = g.ask.options;
     if (os.length === 1) return os[0].key;
     const ob = obvious(g.ask); if (ob) return ob;
@@ -80,14 +80,19 @@
       let v;
       try { v = rollout(g, o.key, pid, w, deep ? 30 : 12, deep); } catch (e) { v = -Infinity; }
       if (o.key === 'end' || o.key === 'done') v += 0.01;
+      if (noise) v += (Math.random() * 2 - 1) * noise;
       if (v > bv) { bv = v; best = o.key; }
     }
     return best;
   }
-  // Facile : un coup d'avance, et 1 fois sur 4 un choix au hasard
+  // Facile : simule son action comme Moyen, mais avec une évaluation bruitée (erreurs de jugement)
   function pickEasy(g) {
-    if (Math.random() < .25) return pickRandom(g);
-    return oneStep(g, g.ask.pid, W);
+    const t = g.ask.type, os = g.ask.options;
+    if (t === 'turn') { // le plateau perso reste un choix de secours
+      const city = os.filter(o => /^w\d$/.test(o.key));
+      if (city.length && Math.random() < .15) return city[Math.floor(Math.random() * city.length)].key;
+    }
+    return pickGreedy(g, W, false, 6);
   }
   function pick(g, level, w) {
     if (level === 'facile' || level === 'hasard') return pickEasy(g);

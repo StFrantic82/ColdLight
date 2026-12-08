@@ -398,6 +398,8 @@
   table.st-t { border-collapse: collapse; width: 100%; font-size: 14px; } .st-t th { text-align: left; font: 700 14px "Barlow Condensed", sans-serif; color: var(--petrol2); border-bottom: 2px solid #0c2428; padding: 5px 6px; }
   .st-t td { border-bottom: 1px solid var(--line); padding: 5px 6px; vertical-align: middle; } .st-t td img { width: 26px; vertical-align: middle; border-radius: 2px; cursor: zoom-in; }
   .st-t td:nth-child(n+2) { font-variant-numeric: tabular-nums; } .st-t td:first-child { white-space: nowrap; }
+  .st-t th.sortable { cursor: pointer; user-select: none; text-decoration: underline dotted; text-underline-offset: 3px; white-space: nowrap; } .st-t th.sortable:hover { color: var(--orange); }
+  .st-t th.sortable::after { content: ' ↕'; opacity: .35; } .st-t th.asc::after { content: ' ▲'; opacity: 1; color: var(--orange); } .st-t th.desc::after { content: ' ▼'; opacity: 1; color: var(--orange); }
   .sp2 { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; white-space: nowrap; } .sp2 i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #0c2428; } .sp2.win b { color: var(--orange); }
   .labf { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; } .labf label { display: flex; gap: 6px; align-items: center; font: 600 15px "Barlow Condensed", sans-serif; }
   .aico { width: 22px; height: 22px; border-radius: 4px; vertical-align: middle; } .aico.b { display: inline-grid; place-items: center; background: var(--paper); border: 1.5px solid #0c2428; font: 800 13px "Big Shoulders Display", sans-serif; }

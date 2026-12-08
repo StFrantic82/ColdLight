@@ -47,9 +47,9 @@
     const rows = h.slice(0, 40).map(g => {
       const d = new Date(g.at), ds = d.toLocaleDateString(root.CL_I18N.lang) + ' ' + d.toLocaleTimeString(root.CL_I18N.lang, { hour: '2-digit', minute: '2-digit' });
       const ps = g.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.s.total - a.p.s.total).map(({ p, i }) => '<span class="sp2' + (g.winners.includes(i) ? ' win' : '') + '"><i style="background:' + PC[p.color] + '"></i>' + esc(p.name) + ' <b>' + p.s.total + '</b></span>').join('');
-      return '<tr><td>' + esc(ds) + '</td><td>' + g.n + '</td><td>' + ps + '</td></tr>';
+      return '<tr><td data-sort="' + g.at + '">' + esc(ds) + '</td><td>' + g.n + '</td><td>' + ps + '</td></tr>';
     }).join('');
-    return kpi + '<div class="scroll"><table class="st-t"><thead><tr><th>' + esc(t('Date')) + '</th><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Résultats')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return kpi + '<div class="scroll"><table class="st-t" data-id="hist"><thead><tr><th>' + esc(t('Date')) + '</th><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Résultats')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   // ---------- Laboratoire ----------
@@ -72,9 +72,9 @@
   function filtered() { return savedAll().concat(running ? results : []).filter(r => (view.n === 'all' || r.n === +view.n) && (view.l === 'all' || r.level === view.l)); }
   function byCount(list) {
     const rows = [2, 3, 4].map(n => { const L = list.filter(r => r.n === n); if (!L.length) return ''; const A = root.CLLab.aggregate(L);
-      return '<tr><td>' + n + ' ' + esc(t('joueurs')) + '</td><td>' + L.length + '</td><td>' + (A.total / A.players).toFixed(1) + '</td><td>' + A.best + '</td>' + COMP.map(c => '<td>' + ((A.comp[c] || 0) / A.players).toFixed(1) + '</td>').join('') + '</tr>'; }).join('');
+      return '<tr><td data-sort="' + n + '">' + n + ' ' + esc(t('joueurs')) + '</td><td>' + L.length + '</td><td>' + (A.total / A.players).toFixed(1) + '</td><td>' + A.best + '</td>' + COMP.map(c => '<td>' + ((A.comp[c] || 0) / A.players).toFixed(1) + '</td>').join('') + '</tr>'; }).join('');
     if (!rows) return '';
-    return '<h4>' + esc(t('Comparaison par nombre de joueurs')) + '</h4><div class="scroll"><table class="st-t"><thead><tr><th></th><th>' + esc(t('Parties')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Meilleur score')) + '</th>' + COMP.map(c => '<th>' + esc(t(COMPN[c])) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    return '<h4>' + esc(t('Comparaison par nombre de joueurs')) + '</h4><div class="scroll"><table class="st-t" data-id="count"><thead><tr><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Parties')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Meilleur score')) + '</th>' + COMP.map(c => '<th>' + esc(t(COMPN[c])) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   const actName = k => k === 'board' ? t('Plateau perso') : root.CL.ACTION_NAMES[k];
   const actIcon = k => k === 'board' ? '<span class="aico b" title="' + esc(actName(k)) + '">P</span>' : '<img class="aico" src="img/action/' + k + '.webp" title="' + esc(actName(k)) + '" alt="' + esc(actName(k)) + '">';
@@ -88,7 +88,7 @@
     const rows = ACTS.map(k => { const w = avg(grp.w, k), m = avg(grp.m, k), l = avg(grp.l, k);
       return '<tr><td>' + actIcon(k) + ' ' + esc(actName(k)) + '</td><td class="' + (w > l + .3 ? 'up' : w < l - .3 ? 'down' : '') + '">' + w.toFixed(1) + '</td><td>' + m.toFixed(1) + '</td><td>' + l.toFixed(1) + '</td></tr>'; }).join('');
     const tot = g => g.length ? (g.reduce((x, a) => x + ACTS.reduce((y, k) => y + (a[k] || 0), 0), 0) / g.length).toFixed(1) : '—';
-    const actsH = '<h4>' + esc(t('Actions effectuées par partie (moyenne par joueur)')) + '</h4><div class="scroll"><table class="st-t acts"><thead><tr><th>' + esc(t('Action')) + '</th><th>' + esc(t('Gagnants')) + '</th><th>' + esc(t('Moyenne')) + '</th><th>' + esc(t('Perdants')) + '</th></tr></thead><tbody>' + rows +
+    const actsH = '<h4>' + esc(t('Actions effectuées par partie (moyenne par joueur)')) + '</h4><div class="scroll"><table class="st-t acts" data-id="acts"><thead><tr><th>' + esc(t('Action')) + '</th><th>' + esc(t('Gagnants')) + '</th><th>' + esc(t('Moyenne')) + '</th><th>' + esc(t('Perdants')) + '</th></tr></thead><tbody>' + rows +
       '<tr class="tot"><td>' + esc(t('Total')) + '</td><td>' + tot(grp.w) + '</td><td>' + tot(grp.m) + '</td><td>' + tot(grp.l) + '</td></tr></tbody></table></div><p class="muted small">' + esc(t('Perdant = dernier de la partie.')) + '</p>';
     // 3 premières actions (combinaison, ordre ignoré)
     const combos = {};
@@ -96,8 +96,8 @@
       const c = combos[key] = combos[key] || { key, n: 0, w: 0, exp: 0, score: 0 }; c.n++; c.score += r.scores[pid].total; c.exp += 1 / r.n; if (r.winners.includes(pid)) c.w += 1 / r.winners.length; }));
     const minN = Math.max(3, Math.round(L.length / 100));
     const cs = Object.values(combos).filter(c => c.n >= minN).sort((a, b) => b.w / b.n - a.w / a.n);
-    const firstH = '<h4>' + esc(t('Victoires selon les 3 premières actions')) + '</h4>' + (cs.length ? '<div class="scroll"><table class="st-t acts"><thead><tr><th>' + esc(t('3 premières actions')) + '</th><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Victoires')) + '</th><th>' + esc(t('Attendu')) + '</th><th>' + esc(t('Score moyen')) + '</th></tr></thead><tbody>' +
-      cs.map(c => { const wr = c.w / c.n, ex = c.exp / c.n; return '<tr><td class="combo3">' + c.key.split('|').map(actIcon).join('') + '</td><td>' + c.n + '</td><td class="' + (wr > ex + .05 ? 'up' : wr < ex - .05 ? 'down' : '') + '">' + Math.round(wr * 100) + ' %</td><td>' + Math.round(ex * 100) + ' %</td><td>' + (c.score / c.n).toFixed(1) + '</td></tr>'; }).join('') +
+    const firstH = '<h4>' + esc(t('Victoires selon les 3 premières actions')) + '</h4>' + (cs.length ? '<div class="scroll"><table class="st-t acts" data-id="first3"><thead><tr><th>' + esc(t('3 premières actions')) + '</th><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Victoires')) + '</th><th>' + esc(t('Attendu')) + '</th><th>' + esc(t('Score moyen')) + '</th></tr></thead><tbody>' +
+      cs.map(c => { const wr = c.w / c.n, ex = c.exp / c.n; return '<tr><td class="combo3" data-sort="' + esc(c.key.split('|').map(actName).join(' + ')) + '">' + c.key.split('|').map(actIcon).join('') + '</td><td>' + c.n + '</td><td data-sort="' + wr + '" class="' + (wr > ex + .05 ? 'up' : wr < ex - .05 ? 'down' : '') + '">' + Math.round(wr * 100) + ' %</td><td>' + Math.round(ex * 100) + ' %</td><td>' + (c.score / c.n).toFixed(1) + '</td></tr>'; }).join('') +
       '</tbody></table></div><p class="muted small">' + esc(t('Ordre ignoré. « Attendu » = chance de victoire moyenne pour ce nombre de joueurs. Seules les combinaisons jouées au moins {n} fois sont listées.').replace('{n}', minN)) + '</p>' : '<p class="muted">' + esc(t('Pas encore assez de parties.')) + '</p>');
     return '<div class="labg"><div>' + actsH + '</div><div>' + firstH + '</div></div>';
   }
@@ -114,15 +114,15 @@
     const sMax = Math.max(...srcs.map(x => Math.abs(x[1])), 1);
     const srcH = '<h4>' + esc(t('PV gagnés en cours de partie (par joueur)')) + '</h4>' + srcs.map(([k, v]) => bar(Math.abs(v), sMax, t(k.replace(/^Impact$/, 'Impact ').trim()) || k, v.toFixed(1), v < 0 ? '#d2402a' : '')).join('');
     const ds = Object.values(A.disco).filter(d => d.owned >= 2).map(d => ({ ...d, avg: d.score / d.owned, wr: d.wins / d.owned })).sort((a, b) => b.avg - a.avg);
-    const dH = '<h4>' + esc(t('Brevets : score moyen de leurs propriétaires')) + '</h4><div class="scroll"><table class="st-t"><thead><tr><th>' + esc(t('Brevet')) + '</th><th>' + esc(t('Pris')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Victoires')) + '</th></tr></thead><tbody>' +
-      ds.map(d => '<tr><td><img src="img/disco/' + d.id + '.webp" data-zoom="img/disco/' + d.id + '.webp" alt=""> ' + esc(root.CL.DISCO[d.id].name) + '</td><td>' + d.owned + '</td><td>' + d.avg.toFixed(1) + '</td><td>' + Math.round(d.wr * 100) + ' %</td></tr>').join('') + '</tbody></table></div>';
+    const dH = '<h4>' + esc(t('Brevets : score moyen de leurs propriétaires')) + '</h4><div class="scroll"><table class="st-t" data-id="disco"><thead><tr><th>' + esc(t('Brevet')) + '</th><th>' + esc(t('Pris')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Victoires')) + '</th></tr></thead><tbody>' +
+      ds.map(d => '<tr><td data-sort="' + esc(root.CL.DISCO[d.id].name) + '"><img src="img/disco/' + d.id + '.webp" data-zoom="img/disco/' + d.id + '.webp" alt=""> ' + esc(root.CL.DISCO[d.id].name) + '</td><td>' + d.owned + '</td><td>' + d.avg.toFixed(1) + '</td><td>' + Math.round(d.wr * 100) + ' %</td></tr>').join('') + '</tbody></table></div>';
     return kpi + byCount(results) + actionsBlock(results) + '<div class="labg"><div>' + posH + compH + '</div><div>' + srcH + '</div></div>' + dH;
   }
   function startLab() {
     if (running) { running.stop(); return; }
     const n = prm.n === 'mix' ? 'mix' : +prm.n, level = prm.l, count = +prm.c, seed = Math.floor(Math.random() * 1e9);
     results = []; let done = 0, stopped = false;
-    const progress = () => { $('#lab-p').textContent = done + ' / ' + count; $('#lab-r').innerHTML = labResults(); };
+    const progress = () => { $('#lab-p').textContent = done + ' / ' + count; $('#lab-r').innerHTML = labResults(); enhanceTables(); };
     const finish = () => { if (results.length) persist(results, level); results = []; running = null; render(); };
     let w = null;
     try { w = new Worker('lab-worker.js'); } catch (e) { w = null; }
@@ -139,11 +139,34 @@
     }
     render();
   }
+  // Tri des tableaux : clic sur un en-tête (mémorisé par tableau)
+  const sortState = {};
+  function cellVal(td) { const d = td.dataset.sort; if (d != null) return isNaN(+d) ? d.toLowerCase() : +d; const tx = td.textContent.trim(); const m = tx.match(/^[-+]?\d+(?:[.,]\d+)?/); return m && tx.length - m[0].length <= 2 ? parseFloat(m[0].replace(',', '.')) : tx.toLowerCase(); }
+  function sortTable(tb, col, dir) {
+    const body = tb.tBodies[0]; if (!body) return;
+    const rows = [...body.rows], fixed = rows.filter(r => r.classList.contains('tot')), rest = rows.filter(r => !r.classList.contains('tot'));
+    rest.sort((a, b) => { const x = cellVal(a.cells[col]), y = cellVal(b.cells[col]); const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)); return dir * c; });
+    rest.concat(fixed).forEach(r => body.appendChild(r));
+    [...tb.tHead.rows[0].cells].forEach((th, i) => { th.classList.toggle('asc', i === col && dir > 0); th.classList.toggle('desc', i === col && dir < 0); th.setAttribute('aria-sort', i === col ? (dir > 0 ? 'ascending' : 'descending') : 'none'); });
+  }
+  function enhanceTables() {
+    document.querySelectorAll('#stats table.st-t').forEach((tb, ti) => {
+      const id = tb.dataset.id || ('t' + ti); if (!tb.tHead) return;
+      [...tb.tHead.rows[0].cells].forEach((th, i) => {
+        if (!th.textContent.trim()) return;
+        th.classList.add('sortable'); th.tabIndex = 0; th.title = t('Trier');
+        const go = () => { const st = sortState[id]; const dir = st && st.col === i ? -st.dir : (i === 0 ? 1 : -1); sortState[id] = { col: i, dir }; sortTable(tb, i, dir); };
+        th.onclick = go; th.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+      });
+      const st = sortState[id]; if (st) sortTable(tb, st.col, st.dir);
+    });
+  }
   function render() {
     const el = $('#stats');
     el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button></div></div>' +
       '<div class="st-body">' + (tab === 'mine' ? mine() : lab()) + '</div>';
     el.querySelectorAll('#st-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.v; render(); });
+    enhanceTables();
     if (tab === 'lab') {
       $('#lab-go').onclick = startLab;
       ['n', 'l'].forEach(k => document.querySelectorAll('#lv-' + k + ' button').forEach(b => b.onclick = () => { view[k] = b.dataset.v; render(); }));
