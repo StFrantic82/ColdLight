@@ -289,14 +289,14 @@
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
         '<div class="zone iz" title="' + esc(tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV')) + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
-        '<div class="zone uz"><div class="uh"><span class="un" data-univ="' + ci + '" title="' + esc(t('Voir le récapitulatif')) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? DEAN() : '') +
+        '<div class="zone uz"><div class="uh"><span class="un" data-univ="' + ci + '" title="' + esc(t('Voir le récapitulatif')) + '">' + esc(ud.name) + '</span>' + 
           '</div>' +
           '<div class="ur">' + (ud.slots[4] ? slot(u.slots[4], '4', '', effIcon(ud.slots[4], u), sTip(4)) : slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus'))) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) +
           '<span class="sep"></span>' +
           pslot(u.prof, ud.professor.mult, PROF_IC, effIcon(ud.professor.cost ? Object.fromEntries(Object.entries(ud.professor.cost).map(([k, n]) => [k, -n])) : ud.professor.bonus, u), pTip(t('Professeur'), ud.professor)) +
           pslot(u.cc, ud.conference.mult, CC_IC, effIcon(ud.conference.cost ? Object.fromEntries(Object.entries(ud.conference.cost).map(([k, n]) => [k, -n])) : ud.conference.bonus, u), pTip(t('Centre de conférence'), ud.conference)) +
           '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" data-cap="' + esc(CL.DIST[u.dist].text) + '" alt="">' +
-          '<span class="uicon-w" data-tip="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '"><img class="uicon" src="img/uact/' + u.id + '.webp" alt=""></span>' +
+          (S.dean === ci ? '<span class="deanw">' + DEAN() + '</span>' : '') + '<span class="uicon-w" data-tip="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '"><img class="uicon" src="img/uact/' + u.id + '.webp" alt=""></span>' +
           '</div></div>' +
       '</div></div>';
   }
