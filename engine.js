@@ -63,6 +63,8 @@
   D.cairo_tokens.tokens.forEach(t => t.bonus = norm(t.bonus));
   D.fieldstations.tiles.forEach(t => t.bonus = norm(t.bonus));
   const byId = (arr) => { const m = {}; arr.forEach(x => m[x.id] = x); return m; };
+  // Variantes de règles à l'essai (équilibrage) : toutes désactivées par défaut
+  const RULES = { impactPartial: false, lateCredit: 0 };
   const DISCO = byId(D.patents.cards), FUND = byId(D.fundings.cards.concat(D.fundings.startingCards));
   const SPY = byId(D.spies.spies), DIST = byId(D.distinctions.tiles), FOUND = byId(D.foundations.tokens);
   const UNIV = byId(D.universities.universities), START = byId(D.starting.cards);
@@ -816,7 +818,9 @@
     // Impact scientifique
     S.cities.forEach((c, ci) => {
       const t = IMPACT[c.impact]; if (t.decade !== DECADES[d]) return;
-      for (const p of S.players) if (impact(S, p.id, ci, d) >= t.threshold) addVp(S, p.id, notLevel(p) * t.multiplier, tr('Impact ') + CITIES[ci].name);
+      for (const p of S.players) { const im = impact(S, p.id, ci, d);
+        if (im >= t.threshold) addVp(S, p.id, notLevel(p) * t.multiplier, tr('Impact ') + CITIES[ci].name);
+        else if (RULES.impactPartial && im === t.threshold - 1) addVp(S, p.id, notLevel(p) * (t.multiplier - 1), tr('Impact ') + CITIES[ci].name); }
       c.impactFlipped = true;
     });
     S.players.forEach(p => { p.spyDecade = 0; p.tapped = {}; });
@@ -966,6 +970,7 @@
 
   // ---------- Partie ----------
   function* main(S) {
+    if (RULES.lateCredit) S.order.forEach((pid, i) => { P(S, pid).c += RULES.lateCredit * i; });
     for (const pid of S.order.slice().reverse()) yield* startChoice(S, pid);
     for (S.decade = 0; S.decade < 3; S.decade++) {
       log(S, null, tr('— Années ') + DECADES[S.decade] + ' —');
@@ -1004,6 +1009,6 @@
     D.fundings.cards.concat(D.fundings.startingCards).forEach((x, i) => x.text = X ? X.fund[x.id] : ORIG.fundt[i]);
     D.patents.cards.forEach((x, i) => x.effect = X ? X.disco[x.id] : ORIG.disco[i]);
   }
-  const CL = { Game, setLang, t: tr, D, CITIES, ROWS, COLS, UNIV_ORDER, TRAIN, DECADES, ACTIONS, ACTION_NAMES, RES_NAMES, BONUS6_NAMES, FUND_TYPES, FUND_NAMES, NOT_LEVEL, NOT_GATE, BUILD, BUILD_KEYS, CELL, CELL_ROW_VP, DISCO_SLOT_COST, DISCO_ROW_COST, FUND_ROW_COST, DISCO, FUND, SPY, DIST, FOUND, UNIV, START, IMPACT, CAIRO, TRAIN_START, TRAIN_L1, impact, trainImpact, notLevel, distValue, fundCondition, incomeVp };
+  const CL = { RULES, Game, setLang, t: tr, D, CITIES, ROWS, COLS, UNIV_ORDER, TRAIN, DECADES, ACTIONS, ACTION_NAMES, RES_NAMES, BONUS6_NAMES, FUND_TYPES, FUND_NAMES, NOT_LEVEL, NOT_GATE, BUILD, BUILD_KEYS, CELL, CELL_ROW_VP, DISCO_SLOT_COST, DISCO_ROW_COST, FUND_ROW_COST, DISCO, FUND, SPY, DIST, FOUND, UNIV, START, IMPACT, CAIRO, TRAIN_START, TRAIN_L1, impact, trainImpact, notLevel, distValue, fundCondition, incomeVp };
   if (typeof module !== 'undefined') module.exports = CL; else root.CL = CL;
 })(typeof self !== 'undefined' ? self : this);

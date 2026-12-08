@@ -91,3 +91,12 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - `sheetmap.js` : correspondance onglets ↔ data.js (+ textes EN d'i18n) ; `tools/sheet-export.js` produit les valeurs à écrire (via le connecteur Google Sheets)
 - Au démarrage (GitHub Pages), index.html lit le Sheet (gviz CSV) avant de charger le moteur ; le Labo transmet les données au worker. Sur claude.ai la page ne peut pas joindre Google (CSP) : data.js seul → resynchroniser data/*.json depuis le Sheet à la demande
 - À chaque changement de données dans l'app : réécrire les onglets du Sheet
+
+## Passe d'équilibrage (08/12/2026, bot Expert long terme)
+- Base : 130 parties à 2 j. (102,6 PV de moyenne, écart type 26, marge 1er–2e 29), 45 à 3 j., 7 à 4 j.
+- Robuste : tuile Train de départ E (+2 déplacements) 80 % à 2 j. et +20 pts à 3-4 j. ; sans tour complet (pas de tuile niv. 1) 26 % ; 1er joueur 55-60 % à 2 j., 44 % à 3 j.
+- Non robuste (s'inverse entre 2 j. et 3-4 j.) : cartes de départ, projets de départ.
+- Variantes testées (`CL.RULES` dans engine.js, désactivées par défaut ; scripts/variants.js hors dépôt) :
+  - E = +1 déplacement + 2 savoir : 80 % → 63 % (130 parties), tuiles resserrées à 44-63 %
+  - Impact partiel (seuil −1 → multiplicateur −1) : n'a pas réduit l'écart type ni la marge → abandonné
+  - +2 crédits au 2e joueur : n'a pas réduit l'avantage du 1er joueur → abandonné
