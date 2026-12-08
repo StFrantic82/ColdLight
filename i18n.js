@@ -163,7 +163,7 @@
     ['Aucune option pour ', 'No option for ', 'Keine Option für '], ['Choix invalide ', 'Invalid choice ', 'Ungültige Wahl '], ['Effet inconnu ', 'Unknown effect ', 'Unbekannter Effekt '],
     ['Paiement impossible', 'Cannot pay', 'Zahlung unmöglich'], ['Partie terminée', 'Game over', 'Spiel beendet'],
     // interface
-    ['Nouvelle partie', 'New game', 'Neues Spiel'], ['Ouvrir le dossier', 'Open the file', 'Akte öffnen'],
+    ['Nouvelle partie', 'New game', 'Neues Spiel'], ['Préparer la partie', 'Set up the game', 'Spiel vorbereiten'],
     ['Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des brevets, capturez des espions et formez vos professeurs.', 'Three decades of Cold War to push science forward: place your workers, file patents, capture spies and train your professors.', 'Drei Jahrzehnte Kalter Krieg, um die Wissenschaft voranzubringen: setzt Arbeiter ein, meldet Patente an, fangt Spione und bildet Professoren aus.'],
     ['Un jeu de Guillaume Montiage & Matthieu Verdier', 'A game by Guillaume Montiage & Matthieu Verdier', 'Ein Spiel von Guillaume Montiage & Matthieu Verdier'],
     ['2 à 4 joueurs', '2 to 4 players', '2 bis 4 Spieler'], ['30 min par joueur', '30 min per player', '30 Min. pro Spieler'], ['3 décennies', '3 decades', '3 Jahrzehnte'],
