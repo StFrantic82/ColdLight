@@ -71,7 +71,7 @@
   };
   function showSetup() {
     document.body.classList.add('home'); document.body.classList.remove('sub'); window.scrollTo(0, 0); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
-    $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden'); $('#btn-undo-turn').classList.add('hidden'); $('#hrecap').innerHTML = '';
+    $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden'); $('#btn-undo-turn').classList.add('hidden'); $('#hrecap').innerHTML = ''; oppView = null; $('#oppmodal').classList.add('hidden');
     $('#hdr-info').innerHTML = '';
     $('#resume').classList.toggle('hidden', !store.get(SAVE));
     renderSeats();
@@ -133,7 +133,10 @@
     $('#tracks').innerHTML = tracksHtml(S);
     // Joueurs
     $('#hrecap').innerHTML = S.order.map(pid => { const p = S.players[pid]; return '<span class="hr' + (ask && ask.pid === pid ? ' on' : '') + '" style="--pc:' + PC[p.color] + '"><b>' + esc(p.name) + '</b>' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span>'; }).join('');
-    $('#players').innerHTML = (S.over ? scoreHtml(S) : '') + S.order.map(pid => playerHtml(S, S.players[pid], ask && ask.pid === pid)).join('');
+    { const me = viewerPid(S), act = pid => ask && ask.pid === pid;
+      $('#players').innerHTML = (S.over ? scoreHtml(S) : '') + '<div class="pmine">' + playerHtml(S, S.players[me], act(me)) + '</div><div class="popps"><div class="zl2">' + t('Adversaires') + '</div>' +
+        S.order.filter(pid => pid !== me).map(pid => { const p = S.players[pid]; return '<button class="oppc' + (act(pid) ? ' on' : '') + '" data-opp="' + pid + '" style="--pc:' + PC[p.color] + '"><span class="on2">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (act(pid) ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span><span class="oi">' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span><span class="ov2">' + t('Voir le plateau') + ' ›</span></button>'; }).join('') + '</div>';
+      if (oppView != null && oppView !== me) { $('#oppbody').innerHTML = playerHtml(S, S.players[oppView], act(oppView)); $('#oppmodal').classList.remove('hidden'); } else { oppView = null; $('#oppmodal').classList.add('hidden'); } }
     { const c = $('#players .pb .cpick'); if (c) { const r = c.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight - 160) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
     // Journal
     $('#log').innerHTML = S.log.slice(-150).reverse().map(l => '<div>' + (l.pid != null ? dot(pc(l.pid)) + ' ' : '') + esc(l.msg) + '</div>').join('');
@@ -214,6 +217,19 @@
       t('Centre de conférence') + ' ×' + ud.conference.mult + cost(ud.conference.cost) + (ud.conference.bonus ? ' : ' + effText(ud.conference.bonus, u) : '')].join('\n');
   }
   // Choix cliquables sur le plateau (emplacements de construction)
+  let oppView = null, lastHuman = null;
+  function viewerPid(S) {
+    const a = G && G.ask;
+    if (G.online) return a && G.online.mine.includes(a.pid) ? a.pid : G.online.mine[0];
+    if (a && !G.cfg.players[a.pid].bot) lastHuman = a.pid;
+    if (lastHuman != null && S.players[lastHuman]) return lastHuman;
+    const h = S.order.find(pid => !G.cfg.players[pid].bot); return h != null ? h : S.order[0];
+  }
+  document.addEventListener('click', e => {
+    const o = e.target.closest('#players [data-opp]'); if (o) { oppView = +o.dataset.opp; if (G && G.S) render(); return; }
+    if (e.target.closest('#oppclose') || e.target.id === 'oppmodal') { oppView = null; $('#oppmodal').classList.add('hidden'); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && oppView != null) { oppView = null; $('#oppmodal').classList.add('hidden'); } });
   function picks() {
     const a = G && G.ask, P = {};
     if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK'].includes(a.type)) return P;
