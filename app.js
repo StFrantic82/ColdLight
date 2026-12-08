@@ -132,6 +132,7 @@
     // Joueurs
     $('#hrecap').innerHTML = S.order.map(pid => { const p = S.players[pid]; return '<span class="hr' + (ask && ask.pid === pid ? ' on' : '') + '" style="--pc:' + PC[p.color] + '"><b>' + esc(p.name) + '</b>' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span>'; }).join('');
     $('#players').innerHTML = (S.over ? scoreHtml(S) : '') + S.order.map(pid => playerHtml(S, S.players[pid], ask && ask.pid === pid)).join('');
+    { const c = $('#players .pb .cpick'); if (c) { const r = c.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight - 160) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
     // Journal
     $('#log').innerHTML = S.log.slice(-150).reverse().map(l => '<div>' + (l.pid != null ? dot(pc(l.pid)) + ' ' : '') + esc(l.msg) + '</div>').join('');
     renderDecision();
@@ -213,8 +214,10 @@
   // Choix cliquables sur le plateau (emplacements de construction)
   function picks() {
     const a = G && G.ask, P = {};
-    if (!a || (a.type !== 'buildSpot' && a.type !== 'turn')) return P;
+    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK'].includes(a.type)) return P;
     const p = G.cfg.players[a.pid]; if (p.bot || (G.online && !G.online.mine.includes(a.pid))) return P;
+    if (a.type === 'cell') { a.options.forEach(o => { P['cell' + o.i + o.j] = o; }); return P; }
+    if (a.type === 'pickSpy' || a.type === 'spyK') { a.options.forEach(o => { if (o.sp) P['s' + o.sp.n] = o; }); return P; }
     if (a.type === 'turn') { a.options.forEach(o => { const m = /^w(\d)$/.exec(o.key); if (m) P['w' + m[1]] = o; if (o.key === 'wb') P.board = o; }); return P; }
     a.options.forEach(o => { if (o.b === 'fs') P['f' + o.row + o.side] = o.key; else P['c' + o.ci + '_' + o.b] = o.key; });
     return P;
@@ -224,7 +227,7 @@
     const c = S.cities[ci], C = CL.CITIES[ci], u = S.univ[ci], ud = CL.UNIV[u.id], tile = CL.IMPACT[c.impact], pc = pid => S.players[pid].color;
     const cap = S.n + 1;
     const workers = Array.from({ length: cap }, (_, i) => c.workers[i] != null ? pawn.worker(pc(c.workers[i])) : '<span class="hole' + (i === cap - 1 ? ' pay' : '') + '"' + (i === cap - 1 ? ' title="1 ' + t('crédit') + '"' : '') + '></span>').join('');
-    const spies = C.spySlots.map(n => { const s = c.spies[n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
+    const spies = C.spySlots.map(n => { const s = c.spies[n], k = PK['s' + n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : k ? '<span class="spyw pick" data-k="' + k.key + '" title="' + esc(k.label) + '"><img class="spy" src="' + img.spy(s) + '" alt=""><small class="paytag">' + k.cost + '</small></span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
     const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs' + (PK['c' + ci + '_' + b] ? ' pick" data-k="' + PK['c' + ci + '_' + b] : '') + '" title="' + BLD_SHORT[b] + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<img class="bghost" src="img/bld/' + b + '_black.webp" alt="">')) + '</span>').join('');
     const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : '<span class="hole r"></span>').join('');
     const slot = (who, lab, cls, eff, tip) => '<span class="us ' + (cls || '') + (eff ? ' fx' : '') + '" title="' + esc(tip || lab) + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span>';
@@ -319,6 +322,7 @@
     ov += '<span class="mk ' + p.color + '" style="' + at(...PB.not[p.notIdx]) + '" title="' + t('Notoriété') + ' ' + CL.notLevel(p) + '"></span>';
     ov += '<span class="mk ' + p.color + '" style="' + at(PB.inf.x, PB.inf.y[p.inf]) + '" title="' + t('Influence') + ' ' + p.inf + '"></span>';
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (p.cell[i][j] != null) ov += '<img class="ov spy" src="' + img.spy(p.cell[i][j]) + '" data-zoom="' + img.spy(p.cell[i][j]) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '" alt="">';
+    { const PKc = picks(); if (G.ask && G.ask.type === 'cell' && G.ask.pid === p.id) for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const o = PKc['cell' + i + j]; if (o) ov += '<span class="cpick" data-k="' + o.key + '" title="' + esc(o.label) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '"></span>'; } }
     for (const b of CL.BUILD_KEYS) PB.build[b].forEach((xy, i) => { if (i >= p.built[b]) ov += '<img class="bpiece" src="img/bld/' + b + '_' + p.color + '.webp" style="' + at(xy[0], xy[1], 78, 78) + '" title="' + CL.BUILD[b].name + ' (' + t('pas encore construit') + ')" alt="">'; });
     PB.students.forEach((xy, i) => { if (i < 6 - p.students) ov += '<span class="gone" style="' + at(xy[0], xy[1], 96, 110) + '"></span>'; });
     if (tile) ov += '<img class="ov" src="' + img.train(p.train.tile, p.train.level1) + '" data-zoom="' + img.train(p.train.tile, p.train.level1) + '" style="' + at(PB.train[0], PB.train[1], 175, 125) + '" alt="">';

@@ -248,6 +248,10 @@
   .paytag { font: 700 12px "Barlow Condensed", sans-serif; background: #0c2428; color: var(--mustard); padding: 1px 5px; border-radius: 3px; vertical-align: 3px; }
   .board.pick { position: relative; cursor: pointer; outline: 4px solid var(--orange); outline-offset: -4px; animation: pickpulse 1.1s ease-in-out infinite; }
   .board.pick:hover { filter: brightness(1.05); }
+  .pb .cpick { position: absolute; transform: translate(-50%, -50%); border-radius: 8px; cursor: pointer; outline: 4px solid var(--orange); background: #ff8a2a55; animation: pickpulse 1.1s ease-in-out infinite; z-index: 3; }
+  .pb .cpick:hover { background: #ff8a2a99; }
+  #map .spyw.pick { position: relative; display: inline-block; border-radius: 4px; background: transparent !important; }
+  #map .spyw .paytag { position: absolute; right: -4px; bottom: -4px; font-size: 10px; background: var(--orange); color: #fff; border-radius: 6px; padding: 0 3px; }
   .picklab { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: var(--orange); color: #fff; font: 700 15px "Barlow Condensed", sans-serif; padding: 3px 10px; border-radius: 4px; box-shadow: 2px 2px 0 #0c242866; white-space: nowrap; pointer-events: none; }
   .pickhint { font: 600 15px "Barlow Condensed", sans-serif; color: var(--mustard); align-self: center; margin-right: 10px; }
   #map .hole.sq.pick { border-color: var(--orange); }
