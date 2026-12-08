@@ -247,7 +247,7 @@
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
         '<div class="zone uz" title="' + esc(univTip(u, ud)) + '"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? DEAN() : '') +
           '</div>' +
-          '<div class="ur">' + slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus')) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) +
+          '<div class="ur">' + (ud.slots[4] ? slot(u.slots[4], '4', '', effIcon(ud.slots[4], u), sTip(4)) : slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus'))) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) +
           '<span class="sep"></span>' +
           slot(u.prof, 'P×' + ud.professor.mult, 'pr', effIcon(ud.professor.cost ? Object.fromEntries(Object.entries(ud.professor.cost).map(([k, n]) => [k, -n])) : ud.professor.bonus, u), pTip(t('Professeur'), ud.professor)) +
           slot(u.cc, 'CC×' + ud.conference.mult, 'pr', effIcon(ud.conference.cost ? Object.fromEntries(Object.entries(ud.conference.cost).map(([k, n]) => [k, -n])) : ud.conference.bonus, u), pTip(t('Centre de conférence'), ud.conference)) +
