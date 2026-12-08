@@ -18,14 +18,17 @@
     seats.forEach((s, i) => { if (/^(Joueur|Player|Spieler) \d$/.test(s.name)) s.name = t('Joueur') + ' ' + (i + 1); });
     renderSeats();
   }
-  let seats = [{ name: 'Joueur 1', bot: '' }, { name: 'Bot', bot: 'stratege' }];
+  let seats = [{ name: 'Joueur 1', bot: '', color: 'blue' }, { name: 'Bot', bot: 'stratege', color: 'green' }];
+  let pickColor = -1;
   const PAWNC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   function renderSeats() {
     const kinds = [['', t('Humain')]].concat(Object.entries(CLBots.LEVELS).map(([k, v]) => [k, t('Bot ' + v)]));
-    $('#seats').innerHTML = seats.map((s, i) => '<div class="seat" style="--sc:' + PAWNC[COLORS[i]] + '"><div class="band"><svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="#fff" stroke="#0c2428" stroke-width="1.5"/><path d="M2 23l2-9c1-3 3-4 6-4s5 1 6 4l2 9z" fill="#fff" stroke="#0c2428" stroke-width="1.5"/></svg></div>' +
+    $('#seats').innerHTML = seats.map((s, i) => '<div class="seat" style="--sc:' + PAWNC[s.color] + '"><button type="button" class="band" data-i="' + i + '" title="' + esc(t('Changer de couleur')) + '" aria-label="' + esc(t('Changer de couleur')) + '"><svg viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="#fff" stroke="#0c2428" stroke-width="1.5"/><path d="M2 23l2-9c1-3 3-4 6-4s5 1 6 4l2 9z" fill="#fff" stroke="#0c2428" stroke-width="1.5"/></svg></button>' +
       '<div class="fields"><input type="text" aria-label="' + esc(t('Joueur') + ' ' + (i + 1)) + '" data-i="' + i + '" value="' + esc(s.name) + '">' +
-      '<div class="who" role="group">' + kinds.map(([k, lab]) => '<button type="button" data-i="' + i + '" data-v="' + k + '" class="' + ((s.bot || '') === k ? 'on' : '') + '" aria-pressed="' + ((s.bot || '') === k) + '">' + esc(lab) + '</button>').join('') + '</div></div></div>').join('');
+      (pickColor === i ? '<div class="palette">' + COLORS.map(c => { const taken = seats.some((o, j) => j !== i && o.color === c); return '<button type="button" data-i="' + i + '" data-c="' + c + '" class="' + (taken ? 'taken' : '') + (s.color === c ? ' cur' : '') + '" style="background:' + PAWNC[c] + '" aria-label="' + c + '"' + (taken ? ' disabled' : '') + '></button>'; }).join('') + '</div>' : '') + '<div class="who" role="group">' + kinds.map(([k, lab]) => '<button type="button" data-i="' + i + '" data-v="' + k + '" class="' + ((s.bot || '') === k ? 'on' : '') + '" aria-pressed="' + ((s.bot || '') === k) + '">' + esc(lab) + '</button>').join('') + '</div></div></div>').join('');
     $('#seats').querySelectorAll('input').forEach(el => el.oninput = () => seats[el.dataset.i].name = el.value);
+    $('#seats').querySelectorAll('.band').forEach(el => el.onclick = () => { pickColor = pickColor === +el.dataset.i ? -1 : +el.dataset.i; renderSeats(); });
+    $('#seats').querySelectorAll('.palette button').forEach(el => el.onclick = () => { seats[el.dataset.i].color = el.dataset.c; pickColor = -1; renderSeats(); });
     $('#seats').querySelectorAll('.who button').forEach(el => el.onclick = () => { seats[el.dataset.i].bot = el.dataset.v; renderSeats(); });
     $('#seat-count').textContent = seats.length + ' / 4';
     $('#add-seat').disabled = seats.length >= 4; $('#rem-seat').disabled = seats.length <= 2;
@@ -33,10 +36,10 @@
     document.querySelectorAll('#fifth-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === $('#fifth').value));
   }
   document.querySelectorAll('#fifth-seg button').forEach(b => b.onclick = () => { $('#fifth').value = b.dataset.v; renderSeats(); });
-  $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'stratege' }); renderSeats(); } };
+  $('#add-seat').onclick = () => { if (seats.length < 4) { seats.push({ name: 'Bot ' + seats.length, bot: 'stratege', color: COLORS.find(c => !seats.some(s => s.color === c)) }); renderSeats(); } };
   $('#rem-seat').onclick = () => { if (seats.length > 2) { seats.pop(); renderSeats(); } };
   $('#start').onclick = () => {
-    const cfg = { seed: Math.floor(Math.random() * 2 ** 31), players: seats.map((s, i) => ({ name: s.name || COLOR_NAMES[COLORS[i]], color: COLORS[i], bot: s.bot || null })) };
+    const cfg = { seed: Math.floor(Math.random() * 2 ** 31), players: seats.map((s, i) => ({ name: s.name || COLOR_NAMES[s.color], color: s.color, bot: s.bot || null })) };
     if ($('#fifth').value) cfg.fifthType = $('#fifth').value;
     if ($('#first-game').checked) cfg.firstGame = true;
     startGame(cfg, []);
