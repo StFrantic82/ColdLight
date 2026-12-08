@@ -199,6 +199,7 @@
     if (w) {
       w.onmessage = e => { if (e.data.type === 'game') { e.data.r.level = level; results.push(e.data.r); done++; if (done % 2 === 0 || done === count) progress(); } else { w.terminate(); finish(); } };
       w.onerror = () => { w.terminate(); w = null; local(); };
+      w.postMessage({ type: 'init', sheets: root.CL_SHEET_STATUS && root.CL_SHEET_STATUS.ok ? root.CL_SHEET_STATUS.sheets : null });
       w.postMessage({ n, level, count, seed });
       running = { stop: () => { if (w) w.terminate(); finish(); } };
     } else local();

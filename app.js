@@ -57,9 +57,19 @@
     if (lastHuman < 0) return;
     startGame(G.cfg, m.slice(0, lastHuman));
   };
+  // Annuler le dernier coup : revenir au début du dernier tour d'un humain (choix de l'action)
+  $('#btn-undo-turn').onclick = () => {
+    if (!G) return;
+    const m = G.moves.slice(), pl = G.cfg.players, h = new CL.Game(G.cfg, []);
+    let lastTurn = -1;
+    for (let i = 0; i < m.length; i++) { if (h.ask && !pl[h.ask.pid].bot && h.ask.type === 'turn') lastTurn = i; h.choose(m[i]); }
+    if (lastTurn < 0) return;
+    // si l'humain est en plein tour, revenir au début de CE tour ; sinon au début de son tour précédent
+    startGame(G.cfg, m.slice(0, lastTurn));
+  };
   function showSetup() {
     document.body.classList.add('home'); document.body.classList.remove('sub'); window.scrollTo(0, 0); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
-    $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden');
+    $('#setup').classList.remove('hidden'); $('#game').classList.add('hidden'); $('#decision').classList.add('hidden'); $('#btn-undo').classList.add('hidden'); $('#btn-undo-turn').classList.add('hidden');
     $('#hdr-info').innerHTML = '';
     $('#resume').classList.toggle('hidden', !store.get(SAVE));
     renderSeats();
@@ -70,7 +80,7 @@
     clearTimeout(botTimer);
     try { G = new CL.Game(cfg, moves); G.online = online || null; } catch (e) { alert(t('Sauvegarde illisible : ') + e.message); store.del(SAVE); return showSetup(); }
     document.body.classList.remove('home'); document.body.classList.remove('sub'); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
-    $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); $('#btn-undo').classList.toggle('hidden', !!(online));
+    $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); $('#btn-undo').classList.toggle('hidden', !!(online)); $('#btn-undo-turn').classList.toggle('hidden', !!(online));
     render();
   }
   function choose(key) {
@@ -95,12 +105,13 @@
     univ: id => 'img/univ/' + id + '.webp', start: id => 'img/start/' + id + '.webp', impact: (id, b) => 'img/impact/' + id + (b ? 'b' : '') + '.webp',
     found: id => 'img/found/' + id + '.webp', action: a => 'img/action/' + a + '.webp', fs: t => 'img/fs/' + t + '.webp', train: (t, l1) => 'img/train/' + (l1 ? 'l' : 's') + t + '.webp',
   };
-  const I = (src, cls, title) => '<img src="' + src + '" class="' + (cls || '') + '" data-zoom="' + src + '"' + (title ? ' title="' + esc(title) + '"' : '') + ' alt="">';
+  const I = (src, cls, title) => '<img src="' + src + '" class="' + (cls || '') + '" data-zoom="' + src + '"' + (title ? ' data-cap="' + esc(title) + '" aria-label="' + esc(title) + '"' : '') + ' alt="">';
   document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z && z.isConnected && !z.closest('#decision')) { $('#zoom').innerHTML = '<img src="' + z.dataset.zoom + '">'; $('#zoom').classList.remove('hidden'); } });
   $('#zoom').onclick = () => $('#zoom').classList.add('hidden');
   document.addEventListener('click', e => { const b = e.target.closest('#players [data-k]'); if (b && G && G.ask) { e.stopPropagation(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('#map .pick[data-k]'); if (b && G && G.ask) { e.stopPropagation(); e.preventDefault(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   const hov = document.createElement('div'); hov.id = 'hover'; hov.className = 'hidden'; document.body.appendChild(hov);
-  document.addEventListener('mouseover', e => { const z = e.target.closest('[data-zoom]'); if (!z || matchMedia('(hover: none)').matches) return; hov.innerHTML = '<img src="' + z.dataset.zoom + '" alt="">'; hov.classList.remove('hidden'); });
+  document.addEventListener('mouseover', e => { const z = e.target.closest('[data-zoom]'); if (!z || matchMedia('(hover: none)').matches) return; hov.innerHTML = (z.dataset.cap ? '<div class="cap">' + esc(z.dataset.cap) + '</div>' : '') + '<img src="' + z.dataset.zoom + '" alt="">'; hov.classList.remove('hidden'); });
   document.addEventListener('mouseout', e => { if (e.target.closest('[data-zoom]')) hov.classList.add('hidden'); });
   document.addEventListener('mousemove', e => { if (hov.classList.contains('hidden')) return; const w = hov.offsetWidth, h = hov.offsetHeight; let x = e.clientX + 18, y = e.clientY + 18; if (x + w > innerWidth - 8) x = e.clientX - w - 18; if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8); hov.style.left = x + 'px'; hov.style.top = y + 'px'; });
 
@@ -110,7 +121,7 @@
     const pc = pid => S.players[pid].color;
     $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> <span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
     // Rangées
-    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
+    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].name + ' — ' + CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
     $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
     $('#dist-row').innerHTML = S.distRow.map(id => '<div class="slot">' + I(img.dist(id), 'dist', CL.DIST[id].text) + '</div>').join('');
     // Plateau redessiné
@@ -197,12 +208,21 @@
       t('Professeur') + ' ×' + ud.professor.mult + cost(ud.professor.cost) + (ud.professor.bonus ? ' : ' + effText(ud.professor.bonus, u) : ''),
       t('Centre de conférence') + ' ×' + ud.conference.mult + cost(ud.conference.cost) + (ud.conference.bonus ? ' : ' + effText(ud.conference.bonus, u) : '')].join('\n');
   }
+  // Choix cliquables sur le plateau (emplacements de construction)
+  function picks() {
+    const a = G && G.ask, P = {};
+    if (!a || a.type !== 'buildSpot') return P;
+    const p = G.cfg.players[a.pid]; if (p.bot || (G.online && !G.online.mine.includes(a.pid))) return P;
+    a.options.forEach(o => { if (o.b === 'fs') P['f' + o.row + o.side] = o.key; else P['c' + o.ci + '_' + o.b] = o.key; });
+    return P;
+  }
   function cityHtml(S, ci) {
+    const PK = picks();
     const c = S.cities[ci], C = CL.CITIES[ci], u = S.univ[ci], ud = CL.UNIV[u.id], tile = CL.IMPACT[c.impact], pc = pid => S.players[pid].color;
     const cap = S.n + 1;
     const workers = Array.from({ length: cap }, (_, i) => c.workers[i] != null ? pawn.worker(pc(c.workers[i])) : '<span class="hole' + (i === cap - 1 ? ' pay' : '') + '"' + (i === cap - 1 ? ' title="1 ' + t('crédit') + '"' : '') + '></span>').join('');
     const spies = C.spySlots.map(n => { const s = c.spies[n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
-    const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs" title="' + BLD_SHORT[b] + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<img class="bghost" src="img/bld/' + b + '_black.webp" alt="">')) + '</span>').join('');
+    const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs' + (PK['c' + ci + '_' + b] ? ' pick" data-k="' + PK['c' + ci + '_' + b] : '') + '" title="' + BLD_SHORT[b] + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<img class="bghost" src="img/bld/' + b + '_black.webp" alt="">')) + '</span>').join('');
     const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : '<span class="hole r"></span>').join('');
     const slot = (who, lab, cls, eff, tip) => '<span class="us ' + (cls || '') + (eff ? ' fx' : '') + '" title="' + esc(tip || lab) + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>' + (eff ? '<span class="ue">' + eff + '</span>' : '')) + '</span>';
     const sTip = n => t('Emplacement') + ' ' + n + ' : ' + effText(ud.slots[n], u);
@@ -244,10 +264,11 @@
       g += '<rect x="78" y="' + (y - 34) + '" width="84" height="68" rx="6" fill="#dfe7e3" stroke="#0c2428" stroke-width="2"/>';
       g += '<text x="120" y="' + (y - 18) + '" text-anchor="middle" class="fst">Field Station</text>';
       g += '<foreignObject x="102" y="' + (y - 14) + '" width="36" height="36"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">' + resIcon(Object.keys(tile.bonus)[0], 1) + '</div></foreignObject>';
-      ['W', 'E'].forEach((side, k) => f.slots[side].forEach((o, j, arr) => {
+      const PK = picks();
+      ['W', 'E'].forEach((side, k) => { let first = true; f.slots[side].forEach((o, j, arr) => {
         const yy = y - 2 + j * 22 - (arr.length - 1) * 11;
-        g += '<foreignObject x="' + (k ? 140 : 80) + '" y="' + (yy - 9) + '" width="20" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">' + (o != null ? pawn.build(S.players[o].color, 'fs') : '<span class="hole sq"></span>') + '</div></foreignObject>';
-      }));
+        g += '<foreignObject x="' + (k ? 140 : 80) + '" y="' + (yy - 9) + '" width="20" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">' + (o != null ? pawn.build(S.players[o].color, 'fs') : (PK['f' + r + side] && first ? (first = false, '<span class="hole sq pick" data-k="' + PK['f' + r + side] + '"></span>') : '<span class="hole sq"></span>')) + '</div></foreignObject>';
+      }); });
       [0, 1].forEach(col => { const ci = CL.CITIES.findIndex(c => c.row === r && c.col === col), seg = CL.CITIES[ci].seg; const x = col ? 212.5 : 2.5;
         g += '<foreignObject x="' + x + '" y="' + (y - 36) + '" width="27" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="fo col">' + Object.entries(seg).map(([k, n]) => resIcon(k, n)).join('') + '</div></foreignObject>'; });
     }
@@ -302,11 +323,11 @@
     if (!p.fundMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.fundMarker) + '" title="' + t('Marqueur Financement') + '"></span>';
     if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="' + t('Marqueur Brevet') + '"></span>';
     const byType = {}; p.fundings.forEach(f => (byType[CL.FUND[f.id].type] = byType[CL.FUND[f.id].type] || []).push(f));
-    const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => '<div class="fc">' + I(img.fund(f.id), '', CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>').join('') + '</div>').join('');
-    const LINK = [null, ICN.inf(1), pawn.train(p.color).replace('class="pw tr"', 'class="ic lk"'), ICN.media(''), ICN.vp(3)];
+    const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => '<div class="fc">' + I(img.fund(f.id), '', CL.FUND[f.id].name + ' — ' + CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>').join('') + '</div>').join('');
+    const LINK = [null, ICN.inf(1), '<svg class="ic lk tr2" viewBox="0 0 52 24" aria-label="' + t('Avancer le train de 1') + '"><path d="M2 17V9h5V4h7v5h10l7 5v3z" fill="' + PC[p.color] + '" stroke="#0c2428" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="19" r="3.2" fill="#0c2428"/><circle cx="19" cy="19" r="3.2" fill="#0c2428"/><circle cx="27" cy="19" r="2.6" fill="#0c2428"/><path d="M34 5l7 7-7 7M42 5l7 7-7 7" fill="none" stroke="#2fb04a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>', ICN.media(''), ICN.vp(3)];
     const act = {}; if (G.ask && G.ask.type === 'turn' && G.ask.pid === p.id && !p.bot) G.ask.options.forEach(o => { if (/^f[do]\d/.test(o.key)) act[o.id] = o.key; });
-    const discos = p.disco.map((id, i) => '<div class="ds">' + (id != null && act[id] ? '<button class="cardbtn" data-k="' + act[id] + '" title="' + esc(t('Activer « ') + CL.DISCO[id].name + (CL_I18N.lang === 'fr' ? ' »' : CL_I18N.lang === 'de' ? '“' : '”')) + '"><img src="' + img.disco(id) + '" data-zoom="' + img.disco(id) + '" alt=""><span class="go">' + ICON.tap + '</span></button>' : id == null ? '<span class="dcost" title="' + t('Coût : ') + CL.DISCO_SLOT_COST[i] + ' ' + t('savoir') + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '</span>' : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))) +
-      (i < 5 && LINK[i] ? '<span class="link" title="' + t('Bonus de connexion') + ' ' + (i + 1) + '–' + (i + 2) + '">' + LINK[i] + '</span>' : '') + '</div>').join('');
+    const discos = p.disco.map((id, i) => '<div class="ds">' + (id != null && act[id] ? '<button class="cardbtn" data-k="' + act[id] + '" title="' + esc(t('Activer « ') + CL.DISCO[id].name + (CL_I18N.lang === 'fr' ? ' »' : CL_I18N.lang === 'de' ? '“' : '”')) + '"><img src="' + img.disco(id) + '" data-zoom="' + img.disco(id) + '" data-cap="' + esc(CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '" alt=""><span class="go">' + ICON.tap + '</span></button>' : id == null ? '<span class="dcost" title="' + t('Coût : ') + CL.DISCO_SLOT_COST[i] + ' ' + t('savoir') + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '</span>' : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))) +
+      (i < 5 && LINK[i] ? '<span class="link' + (i === 2 ? ' wide' : '') + '" title="' + esc(t('Bonus de connexion') + ' ' + (i + 1) + '–' + (i + 2) + ' : ' + [t('aucun'), '+1 Influence', t('avancer le train de 1'), t('Média +1'), '+3 ' + t('PV')][i]) + '">' + LINK[i] + '</span>' : '') + '</div>').join('');
     return '<div class="pb ' + p.color + (active ? ' active' : '') + '">' +
       '<div class="pbhead"><span class="nm">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (active ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span>' +
       '<span class="icons">' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span></div>' +

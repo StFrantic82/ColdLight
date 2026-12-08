@@ -555,7 +555,7 @@
   function* doBuild(S, pid, b, o2 = {}) {
     const p = P(S, pid), i = p.built[b];
     const spots = buildSpots(S, pid, b);
-    const o = yield* ask(S, pid, 'buildSpot', tr('Où construire ') + BUILD[b].name + ' ?', spots.map(s => opt(b === 'fs' ? 'f' + s.row + s.side : 'c' + s.ci, b === 'fs' ? tr('Ligne ') + ROWS[s.row] + tr(', côté ') + (s.side === 'W' ? tr('Ouest') : tr('Est')) : CITIES[s.ci].name, s)), { force: true });
+    const o = yield* ask(S, pid, 'buildSpot', tr('Où construire ') + BUILD[b].name + ' ?', spots.map(s => opt(b === 'fs' ? 'f' + s.row + s.side : 'c' + s.ci, b === 'fs' ? tr('Ligne ') + ROWS[s.row] + tr(', côté ') + (s.side === 'W' ? tr('Ouest') : tr('Est')) : CITIES[s.ci].name, Object.assign({ b }, s))), { force: true });
     pay(S, pid, o2.cost || buildCost(S, pid, b));
     p.built[b]++;
     log(S, pid, tr('construit ') + BUILD[b].name + ' (' + CITIES[o.ci].name + ')');

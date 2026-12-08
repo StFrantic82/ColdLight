@@ -240,6 +240,8 @@
     ['dépenser X savoir pour capturer un espion de niveau X', 'spend X knowledge to capture a level-X spy', 'X Wissen ausgeben, um einen Spion der Stufe X zu fangen'], ['révéler le 1er jeton du Caire et gagner son bonus', 'reveal the top Cairo token and gain its bonus', 'oberstes Kairo-Plättchen aufdecken und Bonus erhalten'],
     ['perdre 2 PV ou payer 1 crédit', 'lose 2 VP or pay 1 credit', '2 SP verlieren oder 1 Kredit zahlen'], ['reprendre un ouvrier', 'take back a worker', 'einen Arbeiter zurücknehmen'],
     ['Activation', 'Activation', 'Aktivierung'], ['Emplacement', 'Slot', 'Feld'], ['Professeur', 'Professor', 'Professor'], ['coût', 'cost', 'Kosten'],
+    ['Annuler le dernier coup', 'Undo last move', 'Letzten Zug zurücknehmen'], ['Annuler le choix', 'Undo choice', 'Auswahl zurücknehmen'],
+    ['Avancer le train de 1', 'Move the train 1 space', 'Zug 1 Feld vorrücken'], ['avancer le train de 1', 'move the train 1 space', 'Zug 1 Feld vorrücken'], ['aucun', 'none', 'keiner'], ['Média +1', 'Media +1', 'Medien +1'],
   ];
   I.dict.en = {}; I.dict.de = {};
   T.forEach(([fr, en, de]) => { I.dict.en[fr] = en; I.dict.de[fr] = de; });

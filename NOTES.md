@@ -85,3 +85,9 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - `bots.js` : `feats(S, pid)` décrit une position (mêmes clés que les poids) ; valeur = somme pondérée. Nouvelles caractéristiques : `fundPot` (projets en main d'un type nouveau), `discoInc` (Brevets de revenu évalués selon l'état actuel), `cellPot` (lignes de cellule pondérées par la chance de trouver les espions manquants).
 - `bots-weights.js` contient `byDecade` : un jeu de poids par décennie = ½ poids d'auto-jeu (×2) + ½ régression du score final sur des positions de parties Expert (scripts hors dépôt : gather.js + régression ridge). PV acquis ≥ 1.
 - Duels contre l'ancien bot : 70 % puis 58 % de victoires (64 parties chacun), +7 à +26 PV ; PV de projets validés 9,6 → 13,5. Lignes de cellule : pas d'amélioration nette.
+
+## Google Sheet des données (déc. 2026)
+- « Cold Light — game data (EN) » : https://docs.google.com/spreadsheets/d/1xPbp__p478X3hlDOfnrA7x4xbdy565yA8ND7MRdkL1w (dossier Drive de l'auteur, lisible par lien)
+- `sheetmap.js` : correspondance onglets ↔ data.js (+ textes EN d'i18n) ; `tools/sheet-export.js` produit les valeurs à écrire (via le connecteur Google Sheets)
+- Au démarrage (GitHub Pages), index.html lit le Sheet (gviz CSV) avant de charger le moteur ; le Labo transmet les données au worker. Sur claude.ai la page ne peut pas joindre Google (CSP) : data.js seul → resynchroniser data/*.json depuis le Sheet à la demande
+- À chaque changement de données dans l'app : réécrire les onglets du Sheet
