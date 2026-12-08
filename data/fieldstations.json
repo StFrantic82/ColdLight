@@ -1,0 +1,28 @@
+{
+ "_notes": "Tuiles Field Station, 1 par ligne (Nord/Centre/Sud) le long de la voie ferrée, placement aléatoire. Chaque tuile a 2 côtés (ville Ouest / ville Est) avec 2 emplacements chacun ; le 2e emplacement de chaque côté (marqué 3+) n'est ouvert qu'à 3-4 joueurs. Bonus central : gagné à la construction de la 2e (x1) / 3e (x2) Field Station, et à l'activation (train). Si un adversaire active ta Field Station, tu gagnes 1 PV. La tuile 'token' (doublon de Média) n'est pas utilisée.",
+ "tiles": [
+  {
+   "id": "influence",
+   "bonus": {
+    "influence": 1
+   }
+  },
+  {
+   "id": "media",
+   "bonus": {
+    "media": 1
+   }
+  },
+  {
+   "id": "notoriety",
+   "bonus": {
+    "notoriety": 1
+   }
+  }
+ ],
+ "slotsPerSide": {
+  "2": 1,
+  "3": 2,
+  "4": 2
+ }
+}

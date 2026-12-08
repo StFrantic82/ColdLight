@@ -1,0 +1,77 @@
+{
+ "_notes": "12 jetons Foundation, 6 tirés au hasard (1 par ville). Bonus résolu par le joueur qui construit la Foundation dans la ville. Valeurs tirées des tuiles (prioritaires sur le texte des règles).",
+ "tokens": [
+  {
+   "id": 1,
+   "vp": 8,
+   "bonus": null,
+   "text": "8 PV"
+  },
+  {
+   "id": 2,
+   "vp": 3,
+   "bonus": "influence:4",
+   "text": "3 PV + 4 Influence"
+  },
+  {
+   "id": 3,
+   "vp": 5,
+   "bonus": "knowledge:3",
+   "text": "5 PV + 3 savoir"
+  },
+  {
+   "id": 4,
+   "vp": 4,
+   "bonus": "freeStudent",
+   "text": "4 PV + placer un étudiant gratuitement"
+  },
+  {
+   "id": 5,
+   "vp": 6,
+   "bonus": "notoriety:1",
+   "text": "6 PV + 1 Notoriété"
+  },
+  {
+   "id": 6,
+   "vp": 4,
+   "bonus": "credit:2",
+   "text": "4 PV + 2 crédits"
+  },
+  {
+   "id": 7,
+   "vp": 0,
+   "bonus": "validateFunding",
+   "text": "Valider un Financement sans remplir sa condition"
+  },
+  {
+   "id": 8,
+   "vp": 2,
+   "bonus": "anyAction:3",
+   "text": "2 PV + une action avec 3 points d'action (non augmentable)"
+  },
+  {
+   "id": 9,
+   "vp": 3,
+   "bonus": "promoteStudentFree",
+   "text": "3 PV + promouvoir un étudiant en professeur sans condition d'Impact (confirmé)"
+  },
+  {
+   "id": 10,
+   "vp": 3,
+   "bonus": "train:4",
+   "text": "3 PV + avancer le train de 4 cases maximum"
+  },
+  {
+   "id": 11,
+   "vp": 4,
+   "bonus": "media:1",
+   "text": "4 PV + Média +1"
+  },
+  {
+   "id": 12,
+   "vp": 5,
+   "bonus": "activateInfluence",
+   "text": "5 PV + activer la piste d'Influence"
+  }
+ ]
+}

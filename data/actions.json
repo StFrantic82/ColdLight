@@ -1,0 +1,11 @@
+{
+  "_notes": "6 tuiles Action, une par ville (placement aléatoire). La couleur reprend celle du type de Financement correspondant (sauf Financement : gris ici, ocre sur les cartes).",
+  "tiles": [
+    { "id": "logistics", "name": "Logistique",              "fileName": "logistic",            "color": "purple" },
+    { "id": "patent",    "name": "Dépôt de brevets",        "fileName": "developpement",       "color": "teal" },
+    { "id": "espionage", "name": "Contre-espionnage",       "fileName": "counterintelligence", "color": "red" },
+    { "id": "funding",   "name": "Projet gouvernemental",   "fileName": "Governmental_project","color": "grey" },
+    { "id": "build",     "name": "Construction",            "fileName": "building",            "color": "green" },
+    { "id": "research",  "name": "Colloque / Recherche",    "fileName": "colloquium",          "color": "brown" }
+  ]
+}

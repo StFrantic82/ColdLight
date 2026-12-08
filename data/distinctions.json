@@ -1,0 +1,123 @@
+{
+ "_notes": "18 tuiles Distinction. 6 posées sur les universités à la mise en place (décompte des professeurs), les autres forment une pioche (3 visibles). Plafond : 6 PV par tuile (12 si professeur sur un emplacement x2). Un joueur ne peut avoir plus de 3 Distinctions.",
+ "cap": 6,
+ "tiles": [
+  {
+   "id": 1,
+   "vp": 2,
+   "per": "distinctionTile",
+   "text": "2 PV par tuile Distinction"
+  },
+  {
+   "id": 2,
+   "vp": 1,
+   "per": "differentSpy",
+   "text": "1 PV par espion différent capturé"
+  },
+  {
+   "id": 3,
+   "vp": 1,
+   "per": "pairOfSpies",
+   "text": "1 PV par paire d'espions capturés"
+  },
+  {
+   "id": 4,
+   "vp": 1,
+   "per": "patent",
+   "text": "1 PV par Brevet"
+  },
+  {
+   "id": 5,
+   "vp": 2,
+   "per": "patentOfMostCommonType",
+   "text": "2 PV par Brevet du type que tu possèdes le plus"
+  },
+  {
+   "id": 6,
+   "vp": 1,
+   "per": "notorietyLevel",
+   "text": "1 PV par niveau de Notoriété"
+  },
+  {
+   "id": 7,
+   "vp": 1,
+   "per": "remainingInfluence",
+   "text": "1 PV par Influence restante"
+  },
+  {
+   "id": 8,
+   "vp": 1,
+   "per": "mediaSpace",
+   "text": "1 PV par case atteinte sur la piste Média"
+  },
+  {
+   "id": 9,
+   "vp": 1,
+   "per": "differentBuildingType",
+   "foundationCounts": 2,
+   "text": "1 PV par type de bâtiment différent (Foundation = 2)"
+  },
+  {
+   "id": 10,
+   "vp": 2,
+   "per": "differentBigBuilding",
+   "text": "2 PV par grand bâtiment différent (Observatory, Centre de conférence, Foundation)"
+  },
+  {
+   "id": 11,
+   "vp": 2,
+   "per": "knowledge",
+   "max": 3,
+   "text": "2 PV par savoir (max 3)"
+  },
+  {
+   "id": 12,
+   "vp": 2,
+   "per": "blueprint",
+   "max": 3,
+   "text": "2 PV par blueprint (max 3)"
+  },
+  {
+   "id": 13,
+   "vp": 3,
+   "per": "credit",
+   "max": 2,
+   "text": "3 PV par crédit (max 2)"
+  },
+  {
+   "id": 14,
+   "vp": 2,
+   "per": "studentOrProfessorWest",
+   "text": "2 PV par étudiant/professeur dans la colonne Ouest"
+  },
+  {
+   "id": 15,
+   "vp": 2,
+   "per": "studentOrProfessorEast",
+   "text": "2 PV par étudiant/professeur dans la colonne Est"
+  },
+  {
+   "id": 16,
+   "vp": 1,
+   "per": "cityWith3Impact",
+   "text": "1 PV par ville où tu as 3 d'Impact ou plus"
+  },
+  {
+   "id": 17,
+   "vp": 2,
+   "per": "fundingOfMostCommonType",
+   "text": "2 PV par Financement validé du type que tu as le plus validé"
+  },
+  {
+   "id": 18,
+   "vp": 1,
+   "per": "differentValidatedFunding",
+   "text": "1 PV par type de Financement validé différent"
+  }
+ ],
+ "capByMultiplier": {
+  "1": 6,
+  "2": 12,
+  "3": 18
+ }
+}

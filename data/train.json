@@ -1,0 +1,69 @@
+{
+ "_notes": "Tuiles d amélioration du train. extraMove = cases en plus à chaque action Logistique ; immediate (éclair) = bonus unique à la pose (confirmé). N+1 tuiles niveau 1 en jeu ; une remplace la tuile de départ après le premier tour.",
+ "starting": [
+  {
+   "id": "a",
+   "impact": 2,
+   "extraMove": 0,
+   "immediate": {
+    "credit": 2
+   }
+  },
+  {
+   "id": "b",
+   "impact": 3,
+   "extraMove": 0
+  },
+  {
+   "id": "c",
+   "impact": 2,
+   "extraMove": 1
+  },
+  {
+   "id": "d",
+   "impact": 1,
+   "extraMove": 1,
+   "immediate": {
+    "blueprint": 2
+   }
+  },
+  {
+   "id": "e",
+   "impact": 1,
+   "extraMove": 2
+  }
+ ],
+ "level1": [
+  {
+   "id": "a",
+   "impact": 3,
+   "extraMove": 0,
+   "immediate": {
+    "vp": 3
+   }
+  },
+  {
+   "id": "b",
+   "impact": 3,
+   "extraMove": 0,
+   "immediate": {
+    "credit": 2
+   }
+  },
+  {
+   "id": "c",
+   "impact": 1,
+   "extraMove": 3
+  },
+  {
+   "id": "d",
+   "impact": 2,
+   "extraMove": 2
+  },
+  {
+   "id": "e",
+   "impact": 3,
+   "extraMove": 1
+  }
+ ]
+}

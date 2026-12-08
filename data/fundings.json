@@ -1,0 +1,481 @@
+{
+ "_notes": "36 cartes Financement gouvernemental. Le type = la couleur du dos ; chaque couleur correspond à un onglet du plateau perso et à son bonus (gagné quand on prend la carte, plus 1 fois par Financement déjà validé du même type). Validation : remplir la condition, ou payer le coût pour les cartes violettes. Les 6 cartes de départ (dos marqué START) donnent en plus une Distinction quand on les valide (hypothèse).",
+ "types": {
+  "brown": {
+   "theme": "étudiants",
+   "bonus": {
+    "influence": 1
+   }
+  },
+  "red": {
+   "theme": "espions",
+   "bonus": {
+    "knowledge": 1
+   }
+  },
+  "purple": {
+   "theme": "ressources",
+   "bonus": {
+    "notoriety": 1
+   }
+  },
+  "green": {
+   "theme": "bâtiments",
+   "bonus": {
+    "vp": 1
+   }
+  },
+  "teal": {
+   "theme": "brevets",
+   "bonus": {
+    "blueprint": 1
+   }
+  },
+  "ochre": {
+   "theme": "financements",
+   "bonus": {
+    "media": 1
+   }
+  }
+ },
+ "cards": [
+  {
+   "id": 1,
+   "name": "Graduate Thesis Defense",
+   "type": "brown",
+   "condition": {
+    "students": 2,
+    "where": "west"
+   },
+   "text": "Avoir 2 étudiants dans les universités de l'Ouest"
+  },
+  {
+   "id": 2,
+   "name": "Faculty Exchange Program",
+   "type": "brown",
+   "condition": {
+    "students": 2,
+    "where": "east"
+   },
+   "text": "Avoir 2 étudiants dans les universités de l'Est"
+  },
+  {
+   "id": 3,
+   "name": "Sabbatical Research Leave",
+   "type": "brown",
+   "condition": {
+    "professors": 2
+   },
+   "text": "Avoir 2 professeurs"
+  },
+  {
+   "id": 4,
+   "name": "Interdepartmental Round Table",
+   "type": "brown",
+   "condition": {
+    "students": 2,
+    "where": "north"
+   },
+   "text": "Avoir un étudiant dans chacune des 2 universités du Nord"
+  },
+  {
+   "id": 5,
+   "name": "Doctoral School Funding",
+   "type": "brown",
+   "condition": {
+    "students": 2,
+    "where": "center"
+   },
+   "text": "Avoir un étudiant dans chacune des 2 universités du Centre"
+  },
+  {
+   "id": 6,
+   "name": "University Charter Renewal",
+   "type": "brown",
+   "condition": {
+    "students": 2,
+    "where": "south"
+   },
+   "text": "Avoir un étudiant dans chacune des 2 universités du Sud"
+  },
+  {
+   "id": 7,
+   "name": "Intercepted Transmission",
+   "type": "red",
+   "condition": {
+    "cellRow": 1
+   },
+   "text": "Compléter la 1re ligne de ta cellule"
+  },
+  {
+   "id": 8,
+   "name": "Data Leak Containment",
+   "type": "red",
+   "condition": {
+    "cellColumn": 2
+   },
+   "text": "Compléter la 2e colonne de ta cellule"
+  },
+  {
+   "id": 9,
+   "name": "Undercover Lab Inspection",
+   "type": "red",
+   "condition": {
+    "cellColumn": 3
+   },
+   "text": "Compléter la 3e colonne de ta cellule"
+  },
+  {
+   "id": 10,
+   "name": "Codebreaking Operation",
+   "type": "red",
+   "condition": {
+    "identicalSpies": 3
+   },
+   "text": "Avoir capturé 3 espions identiques"
+  },
+  {
+   "id": 11,
+   "name": "Surveillance Report Filing",
+   "type": "red",
+   "condition": {
+    "spies": 5
+   },
+   "text": "Avoir capturé 5 espions"
+  },
+  {
+   "id": 12,
+   "name": "Access Credentials Acquisition",
+   "type": "red",
+   "condition": {
+    "differentSpies": 3
+   },
+   "text": "Avoir capturé 3 espions différents"
+  },
+  {
+   "id": 13,
+   "name": "Private Supply Contract",
+   "type": "purple",
+   "cost": {
+    "credit": 1,
+    "blueprint": 1,
+    "knowledge": 1
+   },
+   "text": "Payer 1 crédit, 1 blueprint, 1 savoir"
+  },
+  {
+   "id": 14,
+   "name": "Shipping Route Optimization",
+   "type": "purple",
+   "cost": {
+    "credit": 1,
+    "knowledge": 2
+   },
+   "text": "Payer 1 crédit, 2 savoir"
+  },
+  {
+   "id": 15,
+   "name": "Freight Subsidy Agreement",
+   "type": "purple",
+   "cost": {
+    "credit": 1,
+    "knowledge": 1,
+    "influence": 1
+   },
+   "text": "Payer 1 crédit, 1 savoir, 1 Influence"
+  },
+  {
+   "id": 16,
+   "name": "Cross-Border Equipment Deal",
+   "type": "purple",
+   "cost": {
+    "credit": 1,
+    "blueprint": 2
+   },
+   "text": "Payer 1 crédit, 2 blueprints"
+  },
+  {
+   "id": 17,
+   "name": "International Procurement License",
+   "type": "purple",
+   "cost": {
+    "credit": 1,
+    "blueprint": 1,
+    "influence": 1
+   },
+   "text": "Payer 1 crédit, 1 blueprint, 1 Influence"
+  },
+  {
+   "id": 18,
+   "name": "Raw Material Importation",
+   "type": "purple",
+   "cost": {
+    "credit": 2
+   },
+   "text": "Payer 2 crédits"
+  },
+  {
+   "id": 19,
+   "name": "Regional Data Center",
+   "type": "green",
+   "condition": {
+    "buildings": 2,
+    "where": "north"
+   },
+   "text": "Avoir 2 bâtiments (tout type) dans le Nord"
+  },
+  {
+   "id": 20,
+   "name": "Weather Station Setup",
+   "type": "green",
+   "condition": {
+    "buildings": 2,
+    "where": "center"
+   },
+   "text": "Avoir 2 bâtiments (tout type) dans le Centre"
+  },
+  {
+   "id": 21,
+   "name": "Mobile Laboratory Deployment",
+   "type": "green",
+   "condition": {
+    "buildings": 2,
+    "where": "south"
+   },
+   "text": "Avoir 2 bâtiments (tout type) dans le Sud"
+  },
+  {
+   "id": 22,
+   "name": "Energy Efficiency Upgrade",
+   "type": "green",
+   "condition": {
+    "buildings": 3
+   },
+   "text": "Avoir 3 bâtiments"
+  },
+  {
+   "id": 23,
+   "name": "Research Base Reinforcement",
+   "type": "green",
+   "condition": {
+    "conferenceCenters": 1
+   },
+   "text": "Avoir construit un Centre de conférence"
+  },
+  {
+   "id": 24,
+   "name": "Cold Storage Unit Build",
+   "type": "green",
+   "condition": {
+    "notoriety": 4
+   },
+   "text": "Atteindre le niveau 4 de Notoriété"
+  },
+  {
+   "id": 25,
+   "name": "Survey Mission",
+   "type": "teal",
+   "condition": {
+    "patentTypes": [
+     "ongoing",
+     "oncePerGame"
+    ]
+   },
+   "text": "Avoir un Brevet permanent et un Brevet 1x"
+  },
+  {
+   "id": 26,
+   "name": "Prototype Lab Equipment",
+   "type": "teal",
+   "condition": {
+    "patentTypes": [
+     "ongoing",
+     "oncePerDecade"
+    ]
+   },
+   "text": "Avoir un Brevet permanent et un Brevet par décennie"
+  },
+  {
+   "id": 27,
+   "name": "Biodiversity Mapping",
+   "type": "teal",
+   "condition": {
+    "patentTypes": [
+     "ongoing",
+     "upgradedAction"
+    ]
+   },
+   "text": "Avoir un Brevet permanent et un Brevet A"
+  },
+  {
+   "id": 28,
+   "name": "Archaeological Excavation",
+   "type": "teal",
+   "condition": {
+    "patentTypes": [
+     "oncePerGame",
+     "oncePerDecade"
+    ]
+   },
+   "text": "Avoir un Brevet 1x et un Brevet par décennie"
+  },
+  {
+   "id": 29,
+   "name": "Sample Preservation Protocol",
+   "type": "teal",
+   "condition": {
+    "patentTypes": [
+     "oncePerGame",
+     "upgradedAction"
+    ]
+   },
+   "text": "Avoir un Brevet 1x et un Brevet A"
+  },
+  {
+   "id": 30,
+   "name": "Mineral Composition Study",
+   "type": "teal",
+   "condition": {
+    "patentTypes": [
+     "upgradedAction",
+     "oncePerDecade"
+    ]
+   },
+   "text": "Avoir un Brevet A et un Brevet par décennie"
+  },
+  {
+   "id": 31,
+   "name": "International Award Nomination",
+   "type": "ochre",
+   "condition": {
+    "validatedTypes": [
+     "purple",
+     "green"
+    ]
+   },
+   "text": "Avoir validé un Financement violet et un vert"
+  },
+  {
+   "id": 32,
+   "name": "Ethics Review Approval",
+   "type": "ochre",
+   "condition": {
+    "validatedTypes": [
+     "red",
+     "brown"
+    ]
+   },
+   "text": "Avoir validé un Financement rouge et un marron"
+  },
+  {
+   "id": 33,
+   "name": "Citation Index Milestone",
+   "type": "ochre",
+   "condition": {
+    "validatedTypes": [
+     "teal",
+     "green"
+    ]
+   },
+   "text": "Avoir validé un Financement bleu et un vert"
+  },
+  {
+   "id": 34,
+   "name": "Patent Filing",
+   "type": "ochre",
+   "condition": {
+    "validatedTypes": [
+     "red",
+     "purple"
+    ]
+   },
+   "text": "Avoir validé un Financement rouge et un violet"
+  },
+  {
+   "id": 35,
+   "name": "Scientific Fellowship Award",
+   "type": "ochre",
+   "condition": {
+    "validatedTypes": [
+     "teal",
+     "brown"
+    ]
+   },
+   "text": "Avoir validé un Financement bleu et un marron"
+  },
+  {
+   "id": 36,
+   "name": "Interdisciplinary Symposium Speaker",
+   "type": "ochre",
+   "condition": {
+    "validatedFundings": 3
+   },
+   "text": "Avoir validé 3 autres Financements"
+  }
+ ],
+ "startingCards": [
+  {
+   "id": "S1",
+   "name": "Advanced Research Seminar",
+   "type": "brown",
+   "condition": {
+    "studentsOrProfessors": 4
+   },
+   "reward": "distinction",
+   "text": "Avoir 4 étudiants ou professeurs"
+  },
+  {
+   "id": "S2",
+   "name": "Logistical Partnership",
+   "type": "purple",
+   "cost": {
+    "credit": 1
+   },
+   "condition": {
+    "fieldStations": 2
+   },
+   "reward": "distinction",
+   "text": "Avoir construit 2 Field Stations et payer 1 crédit"
+  },
+  {
+   "id": "S3",
+   "name": "New Research Facility",
+   "type": "green",
+   "condition": {
+    "buildings": 4
+   },
+   "reward": "distinction",
+   "text": "Avoir 4 bâtiments"
+  },
+  {
+   "id": "S4",
+   "name": "Publication in Peer-Reviewed Journal",
+   "type": "ochre",
+   "condition": {
+    "validatedFundings": 2
+   },
+   "reward": "distinction",
+   "text": "Avoir validé 2 autres Financements"
+  },
+  {
+   "id": "S5",
+   "name": "Scientific Expedition Planning",
+   "type": "teal",
+   "condition": {
+    "patents": 3
+   },
+   "reward": "distinction",
+   "text": "Avoir 3 Brevets"
+  },
+  {
+   "id": "S6",
+   "name": "Scientific Intelligence Briefing",
+   "type": "red",
+   "condition": {
+    "spyLevelTotal": 9
+   },
+   "reward": "distinction",
+   "text": "Avoir capturé des espions pour un total de niveaux de 9 ou plus"
+  }
+ ]
+}

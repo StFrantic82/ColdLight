@@ -1,0 +1,59 @@
+# Cold Light — app en ligne
+
+Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo contre IA.
+
+## Sources
+- `assets/boards/` : plateau central, plateaux perso (4 couleurs)
+- `assets/patents/` : 36 cartes Brevet + dos
+- `data/patents.json` : transcription des Brevets
+- Règles : Cold_Light_rules_EN.pdf (prototype, restes d'un ancien thème égyptien)
+
+## Correspondances validées / retenues
+- wheat = savoir ; stones = blueprints ; gold = crédit ; Priest = Professeur
+- Safe House = Intelligence Unit ; Laboratory = Observatory
+- Trade/Craftsmanship/Revolt/University = Logistique/Brevets/Espionnage/Recherche
+- Région = ville, identifiée par sa tuile Action
+- Rectangle gris « ? » = 1 bonus au choix parmi les 6 onglets du plateau perso (confirmé)
+  - Piste d'Influence : case 4 = 1 bonus au choix ; main « ? » sous la case 0 = idem (confirmé « oui », à revérifier en test)
+  - Ouvrier sur plateau perso = 1 crédit + 2 bonus différents parmi les 6 (confirmé)
+- Connexions Brevets : 1re jonction sans bonus, puis 1 Influence / train / Média / 3 PV (confirmé)
+- Train : valeur d'Impact 1 de base, modifiée par la tuile d'amélioration ; l'arrêt appartient à la ville de la zone colorée où il se trouve (confirmé)
+- Tuile Impact : dans le rectangle à l'atome de chaque ville (confirmé)
+
+## Financements (confirmé)
+- Type = couleur du dos = onglet du plateau perso : marron 1 Influence, rouge 1 savoir, violet 1 Notoriété, vert 1 PV, bleu 1 blueprint, ocre Média +1
+- Prendre une carte : bonus de l'onglet + 1 fois par Financement de même couleur déjà validé
+- Cartes de départ : Distinction gagnée à la validation
+- Advanced Research Seminar : 4 étudiants ou professeurs ; Symposium Speaker : 3 autres Financements validés
+- Cartes vertes Nord/Centre/Sud : tout type de bâtiment ; une Field Station compte pour la ligne de sa tuile
+
+## Train (confirmé)
+- Tuiles Train : « + » vert = cases en plus à chaque action Logistique ; éclair = bonus unique à la pose
+- Une seule amélioration niveau 1 par joueur (premier tour uniquement, pas de 2e tuile)
+
+## Espions (confirmé)
+- Identiques = même niveau (personnage cosmétique)
+- Niveaux 5 et 6 : +2 / +4 PV à la capture
+- Dos 3+ / 4+ : 7/9/12 espions par décennie à 2/3/4 joueurs
+
+## Hypothèses (non confirmées)
+- Tuile Action : dans le grand carré pointillé, où se posent aussi les ouvriers
+- Jeton Foundation : sur l'emplacement Foundation (« 3 ») de la ville, pris quand on y construit
+- Les 2 ronds par ville = emplacements des marqueurs Brevet/Financement (le 2e seulement à 3-4 joueurs)
+- Emplacements d'étudiants des universités : 4 / 5 / 6 d'Impact (vu sur Space Suit)
+
+## Réponses du 08/12 (confirmé)
+- Terminologie : les cartes sont des « Découvertes » (Discovery), pas des Brevets ; action = Développement
+- Action améliorée (A) : quand tu fais l'action dont l'icône suit le A, tu gagnes le bonus de la carte
+- Composite Materials : 10 (coquille) ; Color Television tel quel ; Controlled Fission : 1 étudiant / 2 Découvertes
+- Laser case 0 : +1 Influence à la fin de chaque décennie
+- Distinctions « = » : type/couleur la plus possédée ; plafond 6/12/18 selon x1/x2/x3
+- Départ Bologne : Field Station la plus à gauche gratuite ; Toronto : 1 Découverte parmi 3, posée gratuitement en bas à gauche ;
+  Melbourne : bonus d'1 jeton Foundation parmi 3, puis remis dans la boîte ; Le Caire : -3 PV
+- Université Melbourne : emplacement 5 = 4 crédits ; Toronto : 1 bonus x2, adversaires x1
+- Foundation 9 : promotion sans condition ; tuiles Impact : appariement par fichiers, chaque tuile décompte sa ville
+- Tuile Field Station « token » : non utilisée
+- Points d'action : ligne OU colonne, la meilleure automatiquement ; Favor marker = marqueur Média
+
+## Questions ouvertes
+- Super Conductivity / Optical Fibers / Pulsed X-Ray : icône Recherche → bonus exact pendant la Recherche ?

@@ -1,0 +1,11 @@
+{
+  "_notes": "6 jetons de l'Université du Caire (Jāmiʿat al-Qāhirah). Usage exact à confirmer avec le plateau Université (probablement : 1 jeton tiré au hasard posé sur un emplacement, son bonus remplace celui imprimé).",
+  "tokens": [
+    { "id": 1, "bonus": { "influence": 2 } },
+    { "id": 2, "bonus": { "knowledge": 2 } },
+    { "id": 3, "bonus": { "blueprint": 2 } },
+    { "id": 4, "bonus": { "credit": 1 } },
+    { "id": 5, "bonus": { "notoriety": 1, "vp": 1 } },
+    { "id": 6, "bonus": { "media": 1, "vp": 1 } }
+  ]
+}

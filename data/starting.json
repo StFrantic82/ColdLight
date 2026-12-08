@@ -1,0 +1,134 @@
+{
+ "_notes": "13 cartes de départ, une par université. À la mise en place, on en tire 1 au hasard pour placer le Doyen (carte retirée), puis N+1 cartes sont associées chacune à un Financement de départ et à une tuile Train de départ. Chaque carte : ressources + Influence + 1er étudiant posé sur l'emplacement '4 Impact' de l'université indiquée.",
+ "cards": [
+  {
+   "id": 1,
+   "university": "Oxford University",
+   "gain": {
+    "knowledge": 2,
+    "blueprint": 2,
+    "credit": 1,
+    "influence": 3
+   }
+  },
+  {
+   "id": 2,
+   "university": "Collège de France",
+   "gain": {
+    "knowledge": 3,
+    "blueprint": 2,
+    "credit": 1,
+    "influence": 2
+   }
+  },
+  {
+   "id": 3,
+   "university": "Leningradskiy Universitet",
+   "gain": {
+    "knowledge": 2,
+    "blueprint": 4,
+    "credit": 1,
+    "influence": 1
+   }
+  },
+  {
+   "id": 4,
+   "university": "Universität Heidelberg",
+   "gain": {
+    "knowledge": 3,
+    "credit": 1,
+    "influence": 4
+   }
+  },
+  {
+   "id": 5,
+   "university": "Harvard University",
+   "gain": {
+    "knowledge": 5,
+    "blueprint": 2,
+    "credit": 1
+   }
+  },
+  {
+   "id": 6,
+   "university": "Tokyo Daigaku",
+   "gain": {
+    "knowledge": 1,
+    "blueprint": 1,
+    "credit": 1,
+    "influence": 5
+   }
+  },
+  {
+   "id": 7,
+   "university": "La Sorbonne",
+   "gain": {
+    "knowledge": 1,
+    "blueprint": 1,
+    "credit": 1,
+    "influence": 3
+   },
+   "extra": "train:2"
+  },
+  {
+   "id": 8,
+   "university": "Cambridge University",
+   "gain": {
+    "knowledge": 1,
+    "blueprint": 4,
+    "influence": 4
+   }
+  },
+  {
+   "id": 9,
+   "university": "Università di Bologna",
+   "gain": {
+    "knowledge": 1,
+    "blueprint": 1,
+    "credit": 1,
+    "influence": 2
+   },
+   "extra": "freeFieldStation",
+   "text": "Construire gratuitement ta Field Station la plus à gauche"
+  },
+  {
+   "id": 10,
+   "university": "University of Toronto",
+   "gain": {
+    "influence": 2
+   },
+   "extra": "discoveryChoose1of3",
+   "text": "Révéler 3 Découvertes, en poser 1 gratuitement (sans payer le savoir) sur l'emplacement en bas à gauche du plateau"
+  },
+  {
+   "id": 11,
+   "university": "University of Melbourne",
+   "gain": {
+    "knowledge": 2,
+    "influence": 2
+   },
+   "extra": "foundationChoose1of3",
+   "text": "Révéler 3 jetons Foundation inutilisés, gagner le bonus de l'un, puis les remettre dans la boîte"
+  },
+  {
+   "id": 12,
+   "university": "Indian Institute of Science",
+   "gain": {
+    "knowledge": 2,
+    "credit": 1,
+    "influence": 5
+   }
+  },
+  {
+   "id": 13,
+   "university": "Jāmiʿat al-Qāhirah",
+   "gain": {
+    "knowledge": 3,
+    "blueprint": 3,
+    "credit": 1,
+    "influence": 4,
+    "vp": -3
+   }
+  }
+ ]
+}

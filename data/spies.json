@@ -1,0 +1,329 @@
+{
+ "_notes": "36 espions, 12 par décennie. Identiques = même niveau (le personnage est cosmétique) (confirmé). minPlayers : 3 = '3+', 4 = '4+' au dos ; 7/9/12 espions par décennie à 2/3/4 joueurs. Niveaux 5 et 6 : 2 et 4 PV gagnés à la capture (confirmé).",
+ "spies": [
+  {
+   "id": 1,
+   "decade": 1950,
+   "level": 1,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_01.png",
+   "back": "assets/spies/back_01.png"
+  },
+  {
+   "id": 2,
+   "decade": 1950,
+   "level": 1,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_02.png",
+   "back": "assets/spies/back_02.png"
+  },
+  {
+   "id": 3,
+   "decade": 1950,
+   "level": 2,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_03.png",
+   "back": "assets/spies/back_03.png"
+  },
+  {
+   "id": 4,
+   "decade": 1950,
+   "level": 2,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_04.png",
+   "back": "assets/spies/back_04.png"
+  },
+  {
+   "id": 5,
+   "decade": 1950,
+   "level": 3,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_05.png",
+   "back": "assets/spies/back_05.png"
+  },
+  {
+   "id": 6,
+   "decade": 1950,
+   "level": 3,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_06.png",
+   "back": "assets/spies/back_06.png"
+  },
+  {
+   "id": 7,
+   "decade": 1950,
+   "level": 4,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_07.png",
+   "back": "assets/spies/back_07.png"
+  },
+  {
+   "id": 8,
+   "decade": 1950,
+   "level": 1,
+   "minPlayers": 3,
+   "vp": 0,
+   "front": "assets/spies/front_08.png",
+   "back": "assets/spies/back_08.png"
+  },
+  {
+   "id": 9,
+   "decade": 1950,
+   "level": 4,
+   "minPlayers": 3,
+   "vp": 0,
+   "front": "assets/spies/front_09.png",
+   "back": "assets/spies/back_09.png"
+  },
+  {
+   "id": 10,
+   "decade": 1950,
+   "level": 1,
+   "minPlayers": 4,
+   "vp": 0,
+   "front": "assets/spies/front_10.png",
+   "back": "assets/spies/back_10.png"
+  },
+  {
+   "id": 11,
+   "decade": 1950,
+   "level": 3,
+   "minPlayers": 4,
+   "vp": 0,
+   "front": "assets/spies/front_11.png",
+   "back": "assets/spies/back_11.png"
+  },
+  {
+   "id": 12,
+   "decade": 1950,
+   "level": 4,
+   "minPlayers": 4,
+   "vp": 0,
+   "front": "assets/spies/front_12.png",
+   "back": "assets/spies/back_12.png"
+  },
+  {
+   "id": 13,
+   "decade": 1960,
+   "level": 1,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_13.png",
+   "back": "assets/spies/back_13.png"
+  },
+  {
+   "id": 14,
+   "decade": 1960,
+   "level": 1,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_14.png",
+   "back": "assets/spies/back_14.png"
+  },
+  {
+   "id": 15,
+   "decade": 1960,
+   "level": 2,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_15.png",
+   "back": "assets/spies/back_15.png"
+  },
+  {
+   "id": 16,
+   "decade": 1960,
+   "level": 3,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_16.png",
+   "back": "assets/spies/back_16.png"
+  },
+  {
+   "id": 17,
+   "decade": 1960,
+   "level": 3,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_17.png",
+   "back": "assets/spies/back_17.png"
+  },
+  {
+   "id": 18,
+   "decade": 1960,
+   "level": 4,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_18.png",
+   "back": "assets/spies/back_18.png"
+  },
+  {
+   "id": 19,
+   "decade": 1960,
+   "level": 5,
+   "minPlayers": 2,
+   "vp": 2,
+   "front": "assets/spies/front_19.png",
+   "back": "assets/spies/back_19.png"
+  },
+  {
+   "id": 20,
+   "decade": 1960,
+   "level": 1,
+   "minPlayers": 3,
+   "vp": 0,
+   "front": "assets/spies/front_20.png",
+   "back": "assets/spies/back_20.png"
+  },
+  {
+   "id": 21,
+   "decade": 1960,
+   "level": 6,
+   "minPlayers": 3,
+   "vp": 4,
+   "front": "assets/spies/front_21.png",
+   "back": "assets/spies/back_21.png"
+  },
+  {
+   "id": 22,
+   "decade": 1960,
+   "level": 2,
+   "minPlayers": 4,
+   "vp": 0,
+   "front": "assets/spies/front_22.png",
+   "back": "assets/spies/back_22.png"
+  },
+  {
+   "id": 23,
+   "decade": 1960,
+   "level": 3,
+   "minPlayers": 4,
+   "vp": 0,
+   "front": "assets/spies/front_23.png",
+   "back": "assets/spies/back_23.png"
+  },
+  {
+   "id": 24,
+   "decade": 1960,
+   "level": 4,
+   "minPlayers": 4,
+   "vp": 0,
+   "front": "assets/spies/front_24.png",
+   "back": "assets/spies/back_24.png"
+  },
+  {
+   "id": 25,
+   "decade": 1970,
+   "level": 1,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_25.png",
+   "back": "assets/spies/back_25.png"
+  },
+  {
+   "id": 26,
+   "decade": 1970,
+   "level": 2,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_26.png",
+   "back": "assets/spies/back_26.png"
+  },
+  {
+   "id": 27,
+   "decade": 1970,
+   "level": 3,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_27.png",
+   "back": "assets/spies/back_27.png"
+  },
+  {
+   "id": 28,
+   "decade": 1970,
+   "level": 3,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_28.png",
+   "back": "assets/spies/back_28.png"
+  },
+  {
+   "id": 29,
+   "decade": 1970,
+   "level": 4,
+   "minPlayers": 2,
+   "vp": 0,
+   "front": "assets/spies/front_29.png",
+   "back": "assets/spies/back_29.png"
+  },
+  {
+   "id": 30,
+   "decade": 1970,
+   "level": 5,
+   "minPlayers": 2,
+   "vp": 2,
+   "front": "assets/spies/front_30.png",
+   "back": "assets/spies/back_30.png"
+  },
+  {
+   "id": 31,
+   "decade": 1970,
+   "level": 6,
+   "minPlayers": 2,
+   "vp": 4,
+   "front": "assets/spies/front_31.png",
+   "back": "assets/spies/back_31.png"
+  },
+  {
+   "id": 32,
+   "decade": 1970,
+   "level": 4,
+   "minPlayers": 3,
+   "vp": 0,
+   "front": "assets/spies/front_32.png",
+   "back": "assets/spies/back_32.png"
+  },
+  {
+   "id": 33,
+   "decade": 1970,
+   "level": 5,
+   "minPlayers": 3,
+   "vp": 2,
+   "front": "assets/spies/front_33.png",
+   "back": "assets/spies/back_33.png"
+  },
+  {
+   "id": 34,
+   "decade": 1970,
+   "level": 3,
+   "minPlayers": 4,
+   "vp": 0,
+   "front": "assets/spies/front_34.png",
+   "back": "assets/spies/back_34.png"
+  },
+  {
+   "id": 35,
+   "decade": 1970,
+   "level": 4,
+   "minPlayers": 4,
+   "vp": 0,
+   "front": "assets/spies/front_35.png",
+   "back": "assets/spies/back_35.png"
+  },
+  {
+   "id": 36,
+   "decade": 1970,
+   "level": 5,
+   "minPlayers": 4,
+   "vp": 2,
+   "front": "assets/spies/front_36.png",
+   "back": "assets/spies/back_36.png"
+  }
+ ]
+}

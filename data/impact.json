@@ -1,0 +1,11 @@
+{
+  "_notes": "6 tuiles Impact, 1 par ville (placement aléatoire). Recto : décompte de la décennie dans la ville de la tuile (Impact >= seuil => PV = Notoriété x multiplicateur). Puis on retourne la tuile ; verso : décompte de fin de partie (Impact >= seuil => PV fixes, Média compté s'il a atteint 1970). Appariement recto/verso d'après la numérotation des fichiers. Les versos des tuiles 1970 ne servent pas.",
+  "tiles": [
+    { "id": 1, "decade": 1950, "threshold": 3, "multiplier": 2, "endgame": { "threshold": 6, "vp": 8 } },
+    { "id": 2, "decade": 1950, "threshold": 4, "multiplier": 3, "endgame": { "threshold": 5, "vp": 6 } },
+    { "id": 3, "decade": 1960, "threshold": 4, "multiplier": 2, "endgame": { "threshold": 4, "vp": 4 } },
+    { "id": 4, "decade": 1960, "threshold": 5, "multiplier": 3, "endgame": { "threshold": 4, "vp": 4 } },
+    { "id": 5, "decade": 1970, "threshold": 5, "multiplier": 2, "endgame": { "threshold": 3, "vp": 2 } },
+    { "id": 6, "decade": 1970, "threshold": 6, "multiplier": 3, "endgame": { "threshold": 3, "vp": 2 } }
+  ]
+}
