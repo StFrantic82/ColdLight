@@ -47,6 +47,7 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 - Action améliorée (A) : quand tu fais l'action dont l'icône suit le A, tu gagnes le bonus de la carte
 - Composite Materials : 10 (coquille) ; Color Television tel quel ; Controlled Fission : 1 étudiant / 2 Découvertes
 - Laser case 0 : +1 Influence à la fin de chaque décennie
+- Piste d'Influence normale : la main « ? » = activer la piste (gagner tout ce qui est au-dessus de la main jusqu'à la case atteinte). Ex. marqueur à 6 : 3 PV + 1 bonus au choix + 1 crédit. Pas de bonus propre à la case 0
 - Distinctions « = » : type/couleur la plus possédée ; plafond 6/12/18 selon x1/x2/x3
 - Départ Bologne : Field Station la plus à gauche gratuite ; Toronto : 1 Découverte parmi 3, posée gratuitement en bas à gauche ;
   Melbourne : bonus d'1 jeton Foundation parmi 3, puis remis dans la boîte ; Le Caire : -3 PV
