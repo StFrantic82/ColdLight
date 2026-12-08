@@ -115,6 +115,7 @@
     $('#dist-row').innerHTML = S.distRow.map(id => '<div class="slot">' + I(img.dist(id), 'dist', CL.DIST[id].text) + '</div>').join('');
     // Plateau redessiné
     $('#map').innerHTML = mapHtml(S);
+    fitMap(S);
     $('#tracks').innerHTML = tracksHtml(S);
     // Joueurs
     $('#players').innerHTML = (S.over ? scoreHtml(S) : '') + S.order.map(pid => playerHtml(S, S.players[pid], ask && ask.pid === pid)).join('');
@@ -132,7 +133,7 @@
     inf: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/influence.webp" x="8" y="6" width="24" height="28" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
     vp: n => '<svg class="ic star" viewBox="-20 -20 40 40"><polygon points="' + Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 13 : 19, a = i * Math.PI / 8; return (r * Math.sin(a)).toFixed(1) + ',' + (-r * Math.cos(a)).toFixed(1); }).join(' ') + '" fill="#e2a92b" stroke="#0c2428" stroke-width="1.6"/><text x="0" y="6" text-anchor="middle">' + n + '</text></svg>',
     w: n => '<svg class="ic" viewBox="0 0 40 40"><rect x="11" y="6" width="18" height="28" rx="9" ry="4" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle" class="w">' + n + '</text></svg>',
-    s: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="11" r="6" fill="#1d2422"/><path d="M8 36c0-9 5-14 12-14s12 5 12 14z" fill="#1d2422"/><text x="20" y="34" text-anchor="middle" class="w">' + n + '</text></svg>',
+    s: n => '<svg class="ic" viewBox="0 0 40 40"><path transform="translate(2 4) scale(.56)" d="M32 2c6 0 10 4 10 10 0 3-1 5-3 7l14 6c6 2 9 5 9 9 0 3-3 4-7 4h-6l7 13c1 3-1 5-4 5H44l-7-11c-2-3-8-3-10 0l-7 11H11c-3 0-5-2-4-5l7-13H8c-4 0-7-1-7-4 0-4 3-7 9-9l14-6c-2-2-3-4-3-7 0-6 4-10 10-10z" fill="#1d2422" stroke="#f6eedd" stroke-width="2.5"/><text x="20" y="29" text-anchor="middle" class="w">' + n + '</text></svg>',
     not: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/notoriety.webp" x="8" y="6" width="24" height="28" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
     media: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/media.webp" x="8" y="6" width="24" height="28" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
   };
@@ -151,7 +152,7 @@
   const PC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   const pawn = {
     worker: c => '<svg class="pw" viewBox="0 0 20 24" aria-hidden="true"><ellipse cx="10" cy="19" rx="8" ry="4" fill="#0006"/><path d="M2 6v12c0 2.2 3.6 4 8 4s8-1.8 8-4V6" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><ellipse cx="10" cy="6" rx="8" ry="4" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><ellipse cx="9" cy="5" rx="4" ry="1.6" fill="#fff6"/></svg>',
-    student: c => '<svg class="pw st" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><path d="M2 23l2-9c1-3 3-4 6-4s5 1 6 4l2 9z" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/></svg>',
+    student: c => '<svg class="pw st" viewBox="0 0 64 60" aria-hidden="true"><path transform="translate(0 2)" d="M32 2c6 0 10 4 10 10 0 3-1 5-3 7l14 6c6 2 9 5 9 9 0 3-3 4-7 4h-6l7 13c1 3-1 5-4 5H44l-7-11c-2-3-8-3-10 0l-7 11H11c-3 0-5-2-4-5l7-13H8c-4 0-7-1-7-4 0-4 3-7 9-9l14-6c-2-2-3-4-3-7 0-6 4-10 10-10z" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="3.5"/></svg>',
     disc: c => '<svg class="pw dc" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="8" fill="#0006"/><circle cx="10" cy="9" r="8" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.5"/><circle cx="8" cy="7" r="3" fill="#fff5"/></svg>',
     // Pions bâtiment : silhouettes du jeu teintées à la couleur du joueur (img/bld)
     build: (c, b) => '<img class="pw bd ' + b + '" src="img/bld/' + b + '_' + c + '.webp" alt="">',
@@ -162,13 +163,14 @@
 
 
   // ---------- Effets des universités (icône + texte au survol) ----------
+  const DEAN = (cls) => '<svg class="deanm' + (cls ? ' ' + cls : '') + '" viewBox="0 0 64 56" role="img" aria-label="' + t('Doyen') + '"><path d="M32 2c6 0 10 4 10 10 0 3-1 5-3 7l14 6c6 2 9 5 9 9 0 3-3 4-7 4h-6l7 13c1 3-1 5-4 5H44l-7-11c-2-3-8-3-10 0l-7 11H11c-3 0-5-2-4-5l7-13H8c-4 0-7-1-7-4 0-4 3-7 9-9l14-6c-2-2-3-4-3-7 0-6 4-10 10-10z" fill="#0c2428" stroke="#e2a92b" stroke-width="2"/><text x="32" y="36" text-anchor="middle">' + t('Doyen') + '</text></svg>';
   const GLYPH = (txt, cls) => '<span class="ug' + (cls ? ' ' + cls : '') + '">' + txt + '</span>';
   function effIcon(e, u) {
     if (e == null) return '';
     if (typeof e === 'object') return Object.entries(e).map(([k, n]) => k === 'train' ? '<span class="ug tr">' + pawn.train('yellow') + '<i>' + n + '</i></span>' : resIcon(k, n) || GLYPH(n + ' ' + k)).join('');
     if (e === 'anyBonus') return GLYPH('?', 'q');
     if (e === 'twoDifferentBonuses') return GLYPH('?≠?', 'q');
-    if (e === 'deanUniversityBonus') return GLYPH(t('Doyen'), 'dn');
+    if (e === 'deanUniversityBonus') return DEAN('sm');
     if (e === 'sameBonusTwiceOpponentsOnce') return GLYPH('?×2', 'q');
     if (/^anyAction/.test(e)) return ICN.ap(1);
     if (e === 'foundationTokenAtSetup') return u && u.token ? '<img class="ugi" src="' + img.found(u.token) + '" alt="">' : GLYPH('Fnd');
@@ -213,17 +215,19 @@
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
         '<div class="zone iz" title="' + esc(tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV')) + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
         '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
-        '<div class="zone uz" title="' + esc(univTip(u, ud)) + '"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? '<span class="dean">' + t('Doyen') + '</span>' : '') +
+        '<div class="zone uz" title="' + esc(univTip(u, ud)) + '"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? DEAN() : '') +
           '</div>' +
           '<div class="ur">' + slot(u.slots[4], '4', '', '', t('Emplacement') + ' 4 : ' + t('aucun bonus')) + slot(u.slots[5], '5', '', effIcon(ud.slots[5], u), sTip(5)) + slot(u.slots[6], '6', '', effIcon(ud.slots[6], u), sTip(6)) +
-          '<img class="uicon" src="img/uact/' + u.id + '.webp" data-zoom="' + img.univ(u.id) + '" title="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '" alt=""><span class="sep"></span>' +
+          '<span class="sep"></span>' +
           slot(u.prof, 'P×' + ud.professor.mult, 'pr', effIcon(ud.professor.cost ? Object.fromEntries(Object.entries(ud.professor.cost).map(([k, n]) => [k, -n])) : ud.professor.bonus, u), pTip(t('Professeur'), ud.professor)) +
           slot(u.cc, 'CC×' + ud.conference.mult, 'pr', effIcon(ud.conference.cost ? Object.fromEntries(Object.entries(ud.conference.cost).map(([k, n]) => [k, -n])) : ud.conference.bonus, u), pTip(t('Centre de conférence'), ud.conference)) +
-          '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" title="' + esc(CL.DIST[u.dist].text) + '" alt=""></div></div>' +
+          '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" title="' + esc(CL.DIST[u.dist].text) + '" alt="">' +
+          '<img class="uicon" src="img/uact/' + u.id + '.webp" data-zoom="' + img.univ(u.id) + '" title="' + esc(t('Activation') + ' : ' + effText(ud.activation, u)) + '" alt="">' +
+          '</div></div>' +
       '</div></div>';
   }
   // Voie ferrée : SVG 240 × 960 ; Ouest x=48, Est x=192 ; arrêts haut/bas de chaque ville
-  const RH = 260, TOT = 3 * RH, RX = [48, 192], ROWY = r => RH * r;
+  let RH = 260, TOT = 3 * RH; const RX = [48, 192], ROWY = r => RH * r;
   function stopXY(i) { const ci = CL.TRAIN[i], C = CL.CITIES[ci]; const high = (C.col === 0) ? i % 2 === 1 : i % 2 === 0; return [RX[C.col], ROWY(C.row) + Math.round(high ? RH * .19 : RH * .81)]; }
   function railHtml(S) {
     const pts = Array.from({ length: 12 }, (_, i) => stopXY(i));
@@ -260,6 +264,19 @@
       g += '<foreignObject x="' + (x - 17) + '" y="' + (y - 11) + '" width="34" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="fo" title="' + t('Train de ') + esc(p.name) + ' (Impact ' + CL.trainImpact(p) + ')">' + pawn.train(p.color) + '</div></foreignObject>'; });
     return '<svg class="railsvg" viewBox="0 0 240 ' + TOT + '" style="height:' + TOT + 'px" aria-label="Voie ferrée">' + g + '</svg>';
   }
+  // Hauteur des rangées de villes = contenu le plus haut (recalculée à chaque rendu et au redimensionnement)
+  function fitMap(S) {
+    const grid = document.querySelector('#map .mapgrid'); if (!grid || grid.offsetParent === null) return;
+    if (matchMedia('(max-width: 900px)').matches) return;
+    const rail = grid.querySelector('.rail2'); if (rail) rail.style.display = 'none';
+    grid.style.gridTemplateRows = 'repeat(3, auto)';
+    document.querySelectorAll('#map .city').forEach(c => c.style.height = 'auto');
+    const need = Math.ceil(Math.max(...[...document.querySelectorAll('#map .cw, #map .ce')].map(e => e.offsetHeight)));
+    document.querySelectorAll('#map .city').forEach(c => c.style.height = ''); if (rail) rail.style.display = '';
+    if (Math.abs(need - RH) > 1) { RH = need; TOT = 3 * RH; $('#map').innerHTML = mapHtml(S); }
+    else grid.style.gridTemplateRows = 'repeat(3,' + RH + 'px)';
+  }
+  window.addEventListener('resize', () => { clearTimeout(fitMap.t); fitMap.t = setTimeout(() => { if (G && G.S) fitMap(G.S); }, 150); });
   function mapHtml(S) {
     const at = (r, c) => cityHtml(S, CL.CITIES.findIndex(x => x.row === r && x.col === c));
     return '<div class="mapgrid" style="grid-template-rows:repeat(3,' + RH + 'px)">' + [0, 1, 2].map(r => '<div class="cw">' + at(r, 0) + '</div>' + (r === 0 ? '<div class="rail2">' + railHtml(S) + '</div>' : '') + '<div class="ce">' + at(r, 1) + '</div>').join('') + '</div>';
