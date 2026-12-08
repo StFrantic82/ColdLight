@@ -47,9 +47,9 @@
   <span class="logo"><svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true"><g fill="none" stroke="#e2a92b" stroke-width="1.6"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(-60)"/></g><circle r="2.4" fill="#e0662a"/></svg>COLD LIGHT</span>
   <span id="hdr-info"></span>
   <span class="sp"></span>
-  <button id="btn-undo" class="hidden">Annuler</button>
-  <button id="btn-log">Journal</button>
-  <button id="btn-home">Accueil</button>
+  <button id="btn-undo" class="hidden" data-t="Annuler">Annuler</button>
+  <button id="btn-log" data-t="Journal">Journal</button>
+  <button id="btn-home" data-t="Accueil">Accueil</button>
 </header>
 
 <style>
@@ -75,6 +75,8 @@
   .seat input, .seat select, .opts-row select { font: 500 16px Barlow, sans-serif; padding: 8px 10px; border: 1.5px solid #8f7d5d; border-radius: 3px; background: #fff; color: var(--ink); width: 100%; }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .opts-row { display: grid; gap: 10px; margin-top: 12px; } .opts-row label { display: flex; gap: 8px; align-items: center; }
+  .langrow { display: flex; justify-content: flex-end; } .langrow label { display: flex; gap: 8px; align-items: center; font: 600 15px "Barlow Condensed", sans-serif; }
+  .langrow select { font: 500 15px Barlow, sans-serif; padding: 6px 8px; border: 2px solid #0c2428; border-radius: 4px; background: #fffaf0; box-shadow: 2px 2px 0 #0c2428; }
   .reel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
   .reel img { width: 96px; border-radius: 5px; scroll-snap-align: start; box-shadow: 2px 2px 0 #0003; flex: none; }
   @media (max-width: 900px) { #setup { grid-template-columns: 1fr; } .poster { min-height: 460px; } }
@@ -113,27 +115,29 @@
     <div class="title">
       <div class="kicker">1950 · 1960 · 1970</div>
       <h1>COLD<br>LIGHT</h1>
-      <div class="by">Un jeu de Guillaume Montiage &amp; Matthieu Verdier</div>
-      <div class="facts"><span>2 à 4 joueurs</span><span>30 min par joueur</span><span>3 décennies</span></div>
+      <div class="by" data-t="Un jeu de Guillaume Montiage & Matthieu Verdier">Un jeu de Guillaume Montiage &amp; Matthieu Verdier</div>
+      <div class="facts"><span data-t="2 à 4 joueurs">2 à 4 joueurs</span><span data-t="30 min par joueur">30 min par joueur</span><span data-t="3 décennies">3 décennies</span></div>
     </div>
   </div>
 
   <div class="desk">
+    <div class="langrow"><label><span data-t="Langue">Langue</span>
+      <select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option></select></label></div>
     <div>
-      <h2>Ouvrir le dossier</h2>
-      <p class="lead">Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des découvertes, capturez des espions et formez vos professeurs.</p>
+      <h2 data-t="Ouvrir le dossier">Ouvrir le dossier</h2>
+      <p class="lead" data-t="Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des découvertes, capturez des espions et formez vos professeurs.">Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des découvertes, capturez des espions et formez vos professeurs.</p>
     </div>
     <div class="file">
-      <div class="tab">Nouvelle partie</div>
+      <div class="tab" data-t="Nouvelle partie">Nouvelle partie</div>
       <div id="seats"></div>
-      <div class="row"><button id="add-seat">+ Ajouter un joueur</button><button id="rem-seat">− Retirer</button></div>
+      <div class="row"><button id="add-seat" data-t="+ Ajouter un joueur">+ Ajouter un joueur</button><button id="rem-seat" data-t="− Retirer">− Retirer</button></div>
       <div class="opts-row">
-        <label>5ᵉ type de Découvertes <select id="fifth" style="width:auto"><option value="">Au hasard</option><option value="income">Revenu</option><option value="instant">Instantané</option></select></label>
-        <label><input type="checkbox" id="first-game" style="width:18px;height:18px"> Première partie (universités recommandées)</label>
+        <label><span data-t="5ᵉ type de Découvertes">5ᵉ type de Découvertes</span> <select id="fifth" style="width:auto"><option value="" data-t="Au hasard">Au hasard</option><option value="income" data-t="Revenu">Revenu</option><option value="instant" data-t="Instantané">Instantané</option></select></label>
+        <label><input type="checkbox" id="first-game" style="width:18px;height:18px"> <span data-t="Première partie (universités recommandées)">Première partie (universités recommandées)</span></label>
       </div>
-      <div class="row" style="margin-top:16px"><button class="primary" id="start">Lancer la partie</button><button id="resume" class="hidden">Reprendre la partie en cours</button></div>
+      <div class="row" style="margin-top:16px"><button class="primary" id="start" data-t="Lancer la partie">Lancer la partie</button><button id="resume" class="hidden" data-t="Reprendre la partie en cours">Reprendre la partie en cours</button></div>
     </div>
-    <p class="muted" style="margin:0">Bots : <b>Hasard</b> joue au hasard, <b>Stratège</b> évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.</p>
+    <p class="muted" style="margin:0" data-t="Bots : Hasard joue au hasard, Stratège évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.">Bots : Hasard joue au hasard, Stratège évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.</p>
     <div class="reel" aria-label="Quelques Découvertes du jeu">
       <img src="img/disco/16.webp" alt="Particle Accelerator"><img src="img/disco/33.webp" alt="Microscope"><img src="img/disco/36.webp" alt="Reentry Capsule"><img src="img/disco/2.webp" alt="Laser"><img src="img/disco/7.webp" alt="Liquid Fuel Rocket"><img src="img/disco/17.webp" alt="Transatlantic Radio Transmission">
     </div>
@@ -141,7 +145,7 @@
 </section>
 
 <style>
-  #game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; padding-bottom: 260px; max-width: 1500px; margin: 0 auto; }
+  #game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; padding-bottom: 200px; max-width: 1500px; margin: 0 auto; }
   .panel { background: var(--paper) var(--grain); border-radius: 4px; padding: 12px; border: 2px solid #0c2428; box-shadow: 4px 4px 0 #0c2428; }
   .label { font: 700 14px "Barlow Condensed", sans-serif; color: var(--petrol2); margin-bottom: 5px; border-bottom: 1.5px solid var(--line); padding-bottom: 2px; }
   .rows3 { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: start; }
@@ -198,8 +202,10 @@
   .piece.cc { clip-path: polygon(0 45%, 35% 45%, 35% 15%, 65% 15%, 65% 45%, 100% 45%, 100% 100%, 0 100%); border: 0; } .piece.found { border-radius: 8px; }
   .pb .gone { position: absolute; transform: translate(-50%, -50%); background: rgba(246,238,221,.82); border-radius: 6px; }
   .pb .dslots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 2%; padding: 6px 1.5% 8px; background: #1f5c63; }
-  .ds { display: flex; justify-content: center; align-items: flex-start; min-height: 44px; } .ds img { width: 92%; border-radius: 4px; cursor: zoom-in; } .ds img.used { opacity: .45; }
-  .ds svg.ic { width: 34px; height: 34px; opacity: .8; }
+  .ds { position: relative; display: flex; justify-content: center; align-items: flex-start; min-height: 60px; background: #f6eedd14; border: 1.5px dashed #6d9a9f; border-radius: 4px; } .ds img { width: 92%; border-radius: 4px; cursor: zoom-in; } .ds img.used { opacity: .45; }
+  .ds .dcost { margin-top: 10px; } .ds .dcost svg.ic { width: 36px; height: 36px; }
+  .ds .link { position: absolute; right: -6%; top: 50%; transform: translate(50%, -50%); z-index: 2; background: #f6eedd; border: 1.5px solid #0c2428; border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; }
+  .ds .link svg { width: 24px; height: 24px; }
   .player { padding: 0; overflow: hidden; margin-bottom: 14px; }
   .player .head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 8px 14px; color: #fff; background: var(--pc); border-bottom: 2px solid #0c2428;
     background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 10px, transparent 10px 20px); }
@@ -283,21 +289,21 @@
   <div>
     <div class="panel">
       <div class="rows3">
-        <div><div class="label">Projets gouvernementaux</div><div class="rowcards" id="fund-row"></div></div>
-        <div><div class="label">Découvertes</div><div class="rowcards" id="disco-row"></div></div>
-        <div><div class="label">Distinctions</div><div class="rowcards" id="dist-row"></div></div>
+        <div><div class="label" data-t="Projets gouvernementaux">Projets gouvernementaux</div><div class="rowcards" id="fund-row"></div></div>
+        <div><div class="label" data-t="Découvertes">Découvertes</div><div class="rowcards" id="disco-row"></div></div>
+        <div><div class="label" data-t="Distinctions">Distinctions</div><div class="rowcards" id="dist-row"></div></div>
       </div>
       <div id="map"></div>
       <div class="tracks" id="tracks"></div>
     </div>
   </div>
-  <div class="panel hidden" id="log-panel"><div class="label">Journal</div><div id="log"></div></div>
+  <div class="panel hidden" id="log-panel"><div class="label" data-t="Journal">Journal</div><div id="log"></div></div>
   <div id="players"></div>
 </section>
 
 <style>
-  #decision { position: fixed; left: 0; right: 0; bottom: 0; background: var(--petrol); color: var(--paper); padding: 10px 16px 14px; max-height: 45vh; overflow-y: auto; border-top: 3px solid var(--orange); z-index: 5; }
-  #decision .q { font: 600 18px "Barlow Condensed", sans-serif; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+  #decision { position: fixed; left: 0; right: 0; bottom: 0; background: var(--petrol); color: var(--paper); padding: 6px 14px 10px; max-height: 45vh; overflow-y: auto; border-top: 3px solid var(--orange); z-index: 5; }
+  #decision .q { font: 600 16px "Barlow Condensed", sans-serif; margin-bottom: 5px; display: flex; gap: 8px; align-items: center; }
   #decision .opts { display: flex; flex-wrap: wrap; gap: 8px; }
   #decision .opts button { background: var(--paper); display: flex; flex-direction: column; align-items: center; gap: 5px; max-width: 240px; box-shadow: 3px 3px 0 var(--orange); line-height: 1.15; border-color: var(--paper); }
   #decision .opts button:hover { background: #fff; box-shadow: 4px 4px 0 var(--mustard); }
@@ -307,24 +313,24 @@
   #decision .opts button.combo img.tile { width: 110px; height: auto; object-fit: contain; align-self: center; }
   #decision .opts button.minor { background: transparent; color: var(--paper); border-color: #6d9a9f; box-shadow: 3px 3px 0 #0a1f22; }
   .turnpick { display: flex; gap: 14px; align-items: stretch; flex-wrap: wrap; }
-  .minimap { display: grid; grid-template-columns: repeat(2, 200px); gap: 6px; }
+  .minimap { display: grid; grid-template-columns: repeat(2, 150px); gap: 4px; }
   .turnpick .side { display: flex; }
-  #decision .turnpick button.act { flex-direction: row; justify-content: flex-start; gap: 8px; max-width: none; width: 100%; min-height: 54px; padding: 6px 8px; color: #0c2428; text-align: left; box-shadow: 3px 3px 0 #0a1f22; }
-  #decision .turnpick button.act img { width: 36px; border-radius: 5px; flex: none; }
+  #decision .turnpick button.act { flex-direction: row; justify-content: flex-start; gap: 6px; max-width: none; width: 100%; min-height: 34px; padding: 3px 6px; color: #0c2428; text-align: left; box-shadow: 3px 3px 0 #0a1f22; }
+  #decision .turnpick button.act img { width: 24px; border-radius: 4px; flex: none; }
   #decision .turnpick button.act svg { width: 40px; height: 40px; flex: none; }
-  .act .an { font: 800 18px "Big Shoulders Display", sans-serif; flex: 1; }
-  .act .aw { font: 600 12px "Barlow Condensed", sans-serif; white-space: nowrap; }
+  .act .an { font: 800 14px/1 "Big Shoulders Display", sans-serif; flex: 1; }
+  .act .aw { font: 600 11px "Barlow Condensed", sans-serif; white-space: nowrap; } .act .aw .dot { width: 10px; height: 10px; }
   #decision .turnpick .act.orange { background: var(--c-orange); } #decision .turnpick .act.red { background: var(--c-red); } #decision .turnpick .act.yellow { background: var(--c-yellow); }
   #decision .turnpick .act.purple { background: var(--c-purple); } #decision .turnpick .act.blue { background: var(--c-blue); } #decision .turnpick .act.green { background: var(--c-green); }
-  #decision .turnpick .act.board { background: var(--paper); flex-direction: column; justify-content: center; align-items: center; text-align: center; width: 150px; }
-  #decision .turnpick .act.board svg { width: 58px; height: 58px; }
+  #decision .turnpick .act.board { background: var(--paper); flex-direction: column; justify-content: center; align-items: center; text-align: center; width: 110px; }
+  #decision .turnpick .act.board svg { width: 38px; height: 38px; }
   #decision .turnpick .act.on { outline: 3px solid var(--mustard); outline-offset: 1px; }
   #decision .turnpick .act.on:hover { box-shadow: 5px 5px 0 var(--orange); }
   #decision .turnpick .act.off { opacity: .35; cursor: not-allowed; filter: grayscale(.6); box-shadow: none; transform: none; }
   .frees { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
   .frees .fl { font: 700 14px "Barlow Condensed", sans-serif; color: var(--mustard); }
-  #decision .turnpick button.free { flex-direction: row; gap: 8px; justify-content: flex-start; max-width: 300px; text-align: left; padding: 6px 10px; }
-  #decision .turnpick button.free svg, #decision .turnpick button.free img { width: 30px; height: auto; flex: none; border-radius: 3px; }
+  #decision .turnpick button.free { flex-direction: row; gap: 6px; justify-content: flex-start; max-width: 260px; text-align: left; padding: 4px 8px; min-height: 32px; font-size: 14px; }
+  #decision .turnpick button.free svg, #decision .turnpick button.free img { width: 22px; height: auto; flex: none; border-radius: 3px; }
   #decision .turnpick button.endturn { background: var(--orange); color: #fff; border-color: #0c2428; }
   @media (max-width: 640px) { .minimap { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } .turnpick .side { width: 100%; } #decision .turnpick .act.board { width: 100%; flex-direction: row; } }
   #hover { position: fixed; z-index: 30; pointer-events: none; background: #0c2428; padding: 6px; border-radius: 8px; box-shadow: 6px 6px 0 #0007; }
@@ -336,6 +342,7 @@
 <div id="zoom" class="hidden"></div>
 
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script src="engine.js"></script>
 <script src="bots.js"></script>
 <script src="app.js"></script>

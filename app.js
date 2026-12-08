@@ -1,6 +1,8 @@
 /* Cold Light — interface (sur cet écran, solo contre bots). */
 (function () {
   const $ = s => document.querySelector(s);
+  const t = s => CL.t(s);
+  const decadeLabel = d => CL_I18N.lang === 'fr' ? 'Années ' + d : t('décennie').replace('{d}', d);
   const COLORS = ['blue', 'green', 'red', 'yellow'], COLOR_NAMES = { blue: 'Bleu', green: 'Vert', red: 'Rouge', yellow: 'Jaune' };
   const SAVE = 'coldlight-save';
   let G = null, botTimer = null;
@@ -9,11 +11,18 @@
   const dot = c => '<span class="dot ' + c + '"></span>';
 
   // ---------- Accueil ----------
+  const LANG = 'coldlight-lang';
+  function applyLang(l) {
+    CL.setLang(l); store.set(LANG, l); document.documentElement.lang = l; $('#lang').value = l;
+    document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+    seats.forEach((s, i) => { if (/^(Joueur|Player|Spieler) \d$/.test(s.name)) s.name = t('Joueur') + ' ' + (i + 1); });
+    renderSeats();
+  }
   let seats = [{ name: 'Joueur 1', bot: '' }, { name: 'Bot', bot: 'stratege' }];
   function renderSeats() {
     $('#seats').innerHTML = seats.map((s, i) => '<div class="seat">' + dot(COLORS[i]) +
-      '<input type="text" aria-label="Nom du joueur ' + (i + 1) + '" data-i="' + i + '" value="' + esc(s.name) + '"><select aria-label="Type du joueur ' + (i + 1) + '" data-i="' + i + '"><option value="">Humain</option>' +
-      Object.entries(CLBots.LEVELS).map(([k, v]) => '<option value="' + k + '"' + (s.bot === k ? ' selected' : '') + '>Bot ' + v + '</option>').join('') + '</select></div>').join('');
+      '<input type="text" aria-label="Nom du joueur ' + (i + 1) + '" data-i="' + i + '" value="' + esc(s.name) + '"><select aria-label="Type du joueur ' + (i + 1) + '" data-i="' + i + '"><option value="">' + t('Humain') + '</option>' +
+      Object.entries(CLBots.LEVELS).map(([k, v]) => '<option value="' + k + '"' + (s.bot === k ? ' selected' : '') + '>' + t('Bot ' + v) + '</option>').join('') + '</select></div>').join('');
     $('#seats').querySelectorAll('input').forEach(el => el.oninput = () => seats[el.dataset.i].name = el.value);
     $('#seats').querySelectorAll('select').forEach(el => el.onchange = () => seats[el.dataset.i].bot = el.value);
   }
@@ -49,7 +58,7 @@
   // ---------- Partie ----------
   function startGame(cfg, moves) {
     clearTimeout(botTimer);
-    try { G = new CL.Game(cfg, moves); } catch (e) { alert('Sauvegarde illisible : ' + e.message); store.del(SAVE); return showSetup(); }
+    try { G = new CL.Game(cfg, moves); } catch (e) { alert(t('Sauvegarde illisible : ') + e.message); store.del(SAVE); return showSetup(); }
     document.body.classList.remove('home');
     $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); $('#btn-undo').classList.remove('hidden');
     render();
@@ -85,10 +94,10 @@
   function render() {
     const S = G.S, ask = G.ask;
     const pc = pid => S.players[pid].color;
-    $('#hdr-info').innerHTML = '<span class="pill">Années ' + CL.DECADES[Math.min(S.decade, 2)] + '</span> <span class="pill">Ordre : ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
+    $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> <span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
     // Rangées
-    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">pioche ' + S.fundDeck.length + '</div>';
-    $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '</div>').join('') + '<div class="muted small">pioche ' + S.discoDeck.length + '</div>';
+    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
+    $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
     $('#dist-row').innerHTML = S.distRow.map(id => '<div class="slot">' + I(img.dist(id), 'dist', CL.DIST[id].text) + '</div>').join('');
     // Plateau redessiné
     $('#map').innerHTML = mapHtml(S);
@@ -103,17 +112,18 @@
   // Icônes du jeu (SVG) avec nombre
   const ICN = {
     ap: n => '<svg class="ic ap" viewBox="0 0 30 40" aria-label="' + n + ' point' + (n > 1 ? 's' : '') + ' d\'action"><path d="M4 8v24c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V8" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><ellipse cx="15" cy="8" rx="11" ry="4.5" fill="#3a4441" stroke="#f6eedd" stroke-width="1.5"/><text x="15" y="29" text-anchor="middle" class="r">' + n + '</text></svg>',
-    k: n => '<svg class="ic" viewBox="0 0 40 40"><path d="M7 6h22a4 4 0 0 1 4 4v24H11a4 4 0 0 1-4-4z" fill="#2e9a78" stroke="#0c2428" stroke-width="2"/><path d="M11 30h22v4H11a2 2 0 0 1 0-4z" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><path d="M13 30v8l3-2 3 2v-8" fill="#2e9a78" stroke="#0c2428" stroke-width="1.5"/><text x="20" y="23" text-anchor="middle">' + n + '</text></svg>',
+    k: (n, cost) => '<svg class="ic" viewBox="0 0 40 40"><path d="M7 6h22a4 4 0 0 1 4 4v24H11a4 4 0 0 1-4-4z" fill="#2e9a78" stroke="#0c2428" stroke-width="2"/><path d="M11 30h22v4H11a2 2 0 0 1 0-4z" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><path d="M13 30v8l3-2 3 2v-8" fill="#2e9a78" stroke="#0c2428" stroke-width="1.5"/><text x="20" y="23" text-anchor="middle"' + (cost ? ' class="r"' : '') + '>' + n + '</text></svg>',
     b: n => '<svg class="ic" viewBox="0 0 40 40"><path d="M4 9l10-4 12 4 10-4v26l-10 4-12-4-10 4z" fill="#2f9be0" stroke="#0c2428" stroke-width="2"/><path d="M14 5v26M26 9v26" stroke="#bfe6ff" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle">' + n + '</text></svg>',
     c: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#e0a04a" stroke="#0c2428" stroke-width="2"/><circle cx="20" cy="20" r="12" fill="none" stroke="#f6d39b" stroke-width="2"/><text x="20" y="26" text-anchor="middle">' + n + '</text></svg>',
     inf: n => '<svg class="ic" viewBox="0 0 40 40"><path d="M15 36V8a3 3 0 0 1 6 0v12l2-1a3 3 0 0 1 4 1l1 1a3 3 0 0 1 5 2v7c0 4-3 6-6 6z" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><text x="23" y="32" text-anchor="middle" class="w">' + n + '</text></svg>',
     vp: n => '<svg class="ic star" viewBox="-20 -20 40 40"><polygon points="' + Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 13 : 19, a = i * Math.PI / 8; return (r * Math.sin(a)).toFixed(1) + ',' + (-r * Math.cos(a)).toFixed(1); }).join(' ') + '" fill="#e2a92b" stroke="#0c2428" stroke-width="1.6"/><text x="0" y="6" text-anchor="middle">' + n + '</text></svg>',
     w: n => '<svg class="ic" viewBox="0 0 40 40"><rect x="11" y="6" width="18" height="28" rx="9" ry="4" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle" class="w">' + n + '</text></svg>',
     s: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="11" r="6" fill="#1d2422"/><path d="M8 36c0-9 5-14 12-14s12 5 12 14z" fill="#1d2422"/><text x="20" y="34" text-anchor="middle" class="w">' + n + '</text></svg>',
+    not: n => '<svg class="ic" viewBox="0 0 40 40"><path d="M13 22l-4 15 6-3 4 5 3-14M27 22l4 15-6-3-4 5-3-14" fill="#1d2422"/><circle cx="20" cy="15" r="12" fill="#1d2422" stroke="#f6eedd" stroke-width="1.5"/><circle cx="20" cy="15" r="7" fill="none" stroke="#f6eedd" stroke-width="1.5"/><text x="20" y="20" text-anchor="middle" class="w">' + n + '</text></svg>',
     media: n => '<svg class="ic" viewBox="0 0 40 40"><rect x="13" y="3" width="14" height="22" rx="7" fill="#1d2422"/><path d="M9 19a11 11 0 0 0 22 0M20 30v6M13 36h14" fill="none" stroke="#1d2422" stroke-width="3"/><text x="20" y="18" text-anchor="middle" class="w">' + n + '</text></svg>',
   };
   // Positions sur le plateau perso (repère 1600 × 898)
-  const PB = { W: 1600, H: 898,
+  const PB = { W: 1600, H: 848,
     not: [[873, 766], [930, 766], [1035, 766], [1091, 766], [1196, 766], [1246, 766], [1347, 766], [1438, 766], [1530, 766]],
     inf: { x: 1482, y: [630, 577, 512, 450, 385, 325, 262] },
     cellX: [85, 217, 347, 478], cellY: [260, 407, 555], cellS: 116,
@@ -132,14 +142,14 @@
     build: (c, b) => '<svg class="pw bd" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ({ fs: 'M4 22V10q8-8 16 0v12z', iu: 'M3 22V11l9-8 9 8v11z', obs: 'M7 22V8q5-6 10 0v14z', cc: 'M2 22V12h6V6h8v6h6v10z', found: 'M3 22V9h18v13zM3 9l9-6 9 6' })[b] + '" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     train: c => '<svg class="pw tr" viewBox="0 0 34 22" aria-hidden="true"><path d="M3 15V7h4V3h6v4h9l6 4v4z" fill="' + PC[c] + '" stroke="#0c2428" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="17" r="3.2" fill="#0c2428"/><circle cx="18" cy="17" r="3.2" fill="#0c2428"/><circle cx="26" cy="17" r="2.6" fill="#0c2428"/></svg>',
   };
-  const resIcon = (k, n) => ({ k: ICN.k, b: ICN.b, c: ICN.c, inf: ICN.inf, vp: ICN.vp, media: ICN.media })[k] ? ({ k: ICN.k, b: ICN.b, c: ICN.c, inf: ICN.inf, vp: ICN.vp, media: ICN.media })[k](n) : '';
-  const BLD_SHORT = { iu: 'Intelligence Unit', obs: 'Observatory', cc: 'Centre de conférence', found: 'Foundation' };
+  const resIcon = (k, n) => ICN[k] ? ICN[k](n) : '';
+  const BLD_SHORT = { get iu() { return CL.BUILD.iu.name; }, get obs() { return CL.BUILD.obs.name; }, get cc() { return CL.BUILD.cc.name; }, get found() { return CL.BUILD.found.name; } };
 
   function cityHtml(S, ci) {
-    const c = S.cities[ci], C = CL.CITIES[ci], u = S.univ[ci], ud = CL.UNIV[u.id], t = CL.IMPACT[c.impact], pc = pid => S.players[pid].color;
+    const c = S.cities[ci], C = CL.CITIES[ci], u = S.univ[ci], ud = CL.UNIV[u.id], tile = CL.IMPACT[c.impact], pc = pid => S.players[pid].color;
     const cap = S.n + 1;
-    const workers = Array.from({ length: cap }, (_, i) => c.workers[i] != null ? pawn.worker(pc(c.workers[i])) : '<span class="hole' + (i === cap - 1 ? ' pay' : '') + '"' + (i === cap - 1 ? ' title="1 crédit"' : '') + '></span>').join('');
-    const spies = C.spySlots.map(n => { const s = c.spies[n]; return s === 'X' ? '<span class="spy x" title="Emplacement bloqué">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="Espion niveau ' + CL.SPY[s].level + '" alt="">'; }).join('');
+    const workers = Array.from({ length: cap }, (_, i) => c.workers[i] != null ? pawn.worker(pc(c.workers[i])) : '<span class="hole' + (i === cap - 1 ? ' pay' : '') + '"' + (i === cap - 1 ? ' title="1 ' + t('crédit') + '"' : '') + '></span>').join('');
+    const spies = C.spySlots.map(n => { const s = c.spies[n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
     const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs" title="' + BLD_SHORT[b] + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<em>' + ({ iu: 'IU', obs: 'Obs', cc: 'CC', found: 'Fnd' })[b] + '</em>')) + '</span>').join('');
     const markers = Array.from({ length: S.n === 2 ? 1 : 2 }, (_, i) => c.markers[i] != null ? pawn.disc(pc(c.markers[i])) : '<span class="hole r"></span>').join('');
     const slot = (who, lab, cls) => '<span class="us ' + (cls || '') + '" title="' + lab + '">' + (who != null ? pawn.student(pc(who)) : '<b>' + lab + '</b>') + '</span>';
@@ -147,11 +157,11 @@
     return '<div class="city ' + C.color + '">' +
       '<div class="ch"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + '</span><span class="mk2">' + markers + '</span></div>' +
       '<div class="cgrid">' +
-        '<div class="zone wz"><div class="zl">Ouvriers</div><div class="wk">' + workers + '</div></div>' +
-        '<div class="zone sz"><div class="zl">Espions</div><div class="sp">' + spies + '</div></div>' +
-        '<div class="zone bz"><div class="zl">Bâtiments</div><div class="bl">' + blds + '</div></div>' +
-        '<div class="zone iz" title="' + t.decade + ' : Impact ' + t.threshold + '+ → Notoriété ×' + t.multiplier + ' · fin : ' + t.endgame.threshold + '+ → ' + t.endgame.vp + ' PV"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
-        '<div class="zone uz"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? '<span class="dean">Doyen</span>' : '') + '</div>' +
+        '<div class="zone wz"><div class="zl">' + t('Ouvriers') + '</div><div class="wk">' + workers + '</div></div>' +
+        '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
+        '<div class="zone bz"><div class="zl">' + t('Bâtiments') + '</div><div class="bl">' + blds + '</div></div>' +
+        '<div class="zone iz" title="' + tile.decade + ' : ' + CL.t('Impact ') + tile.threshold + '+ → ' + CL.t('Notoriété') + ' ×' + tile.multiplier + ' · ' + tile.endgame.threshold + '+ → ' + tile.endgame.vp + ' ' + CL.t('PV') + '"><img src="' + img.impact(c.impact, c.impactFlipped) + '" data-zoom="' + img.impact(c.impact, c.impactFlipped) + '" alt=""><div class="ivs">' + imp + '</div></div>' +
+        '<div class="zone uz"><div class="uh"><span class="un" data-zoom="' + img.univ(u.id) + '">' + esc(ud.name) + '</span>' + (S.dean === ci ? '<span class="dean">' + t('Doyen') + '</span>' : '') + '</div>' +
           '<div class="ur">' + slot(u.slots[4], '4') + slot(u.slots[5], '5') + slot(u.slots[6], '6') + '<span class="sep"></span>' + slot(u.prof, 'P×' + ud.professor.mult, 'pr') + slot(u.cc, 'CC×' + ud.conference.mult, 'pr') +
           '<img class="dt" src="' + img.dist(u.dist) + '" data-zoom="' + img.dist(u.dist) + '" title="' + esc(CL.DIST[u.dist].text) + '" alt=""></div></div>' +
       '</div></div>';
@@ -184,14 +194,14 @@
     // arrêts
     pts.forEach(([x, y], i) => { g += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#f6eedd" stroke="#0c2428" stroke-width="2.5"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" class="stn">' + (i + 1) + '</text>'; });
     // départ
-    g += '<path d="M120 930 L' + pts[0][0] + ' ' + (pts[0][1] + 14) + '" stroke="#0c2428" stroke-width="3" stroke-dasharray="5 5" fill="none"/><rect x="92" y="924" width="56" height="24" rx="4" fill="#0c2428"/><text x="120" y="941" text-anchor="middle" class="stw">Départ</text>';
+    g += '<path d="M120 930 L' + pts[0][0] + ' ' + (pts[0][1] + 14) + '" stroke="#0c2428" stroke-width="3" stroke-dasharray="5 5" fill="none"/><rect x="92" y="924" width="56" height="24" rx="4" fill="#0c2428"/><text x="120" y="941" text-anchor="middle" class="stw">' + t('Départ') + '</text>';
     // trains
     const at = {}; S.players.forEach(p => { const k = p.train.pos; (at[k] = at[k] || []).push(p); });
     for (const k in at) at[k].forEach((p, j) => {
       const n = at[k].length; let x, y;
       if (+k < 0) { x = 120 + (j - (n - 1) / 2) * 30; y = 905; }
       else { const [sx, sy] = stopXY(+k), west = CL.CITIES[CL.TRAIN[+k]].col === 0; x = sx + (west ? 34 : -34); y = sy + (j - (n - 1) / 2) * 22; }
-      g += '<foreignObject x="' + (x - 17) + '" y="' + (y - 11) + '" width="34" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="fo" title="Train de ' + esc(p.name) + ' (Impact ' + CL.trainImpact(p) + ')">' + pawn.train(p.color) + '</div></foreignObject>'; });
+      g += '<foreignObject x="' + (x - 17) + '" y="' + (y - 11) + '" width="34" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="fo" title="' + t('Train de ') + esc(p.name) + ' (Impact ' + CL.trainImpact(p) + ')">' + pawn.train(p.color) + '</div></foreignObject>'; });
     return '<svg class="railsvg" viewBox="0 0 240 960" aria-label="Voie ferrée">' + g + '</svg>';
   }
   function mapHtml(S) {
@@ -200,44 +210,46 @@
   }
   function tracksHtml(S) {
     const pc = pid => S.players[pid].color;
-    const media = [0, 1, 2, 3, 4, 5].map(i => '<div class="ms' + ([2, 3, 4].includes(i) ? ' dec' : '') + (i - 2 === S.decade ? ' now' : '') + '"><span>' + ['Départ', '1', '1950', '1960', '1970', '5'][i] + '</span><div>' + S.players.filter(p => p.media === i).sort((a, b) => a.mediaStamp - b.mediaStamp).map(p => pawn.disc(p.color)).join('') + '</div></div>').join('');
+    const media = [0, 1, 2, 3, 4, 5].map(i => '<div class="ms' + ([2, 3, 4].includes(i) ? ' dec' : '') + (i - 2 === S.decade ? ' now' : '') + '"><span>' + [t('Départ'), '1', '1950', '1960', '1970', '5'][i] + '</span><div>' + S.players.filter(p => p.media === i).sort((a, b) => a.mediaStamp - b.mediaStamp).map(p => pawn.disc(p.color)).join('') + '</div></div>').join('');
     const max = Math.max(100, ...S.players.map(p => p.vp + 5));
     const score = '<div class="score"><div class="bar">' + [0, 25, 50, 75, 100].filter(v => v <= max).map(v => '<span class="tick" style="left:' + (v / max * 100) + '%">' + v + '</span>').join('') +
-      S.players.map((p, i) => '<span class="sm" style="left:' + (Math.max(0, p.vp) / max * 100) + '%;top:' + (i * 7) + 'px" title="' + esc(p.name) + ' : ' + p.vp + ' PV">' + pawn.disc(p.color) + '</span>').join('') + '</div></div>';
+      S.players.map((p, i) => '<span class="sm" style="left:' + (Math.max(0, p.vp) / max * 100) + '%;top:' + (i * 7) + 'px" title="' + esc(p.name) + ' : ' + p.vp + ' ' + t('PV') + '">' + pawn.disc(p.color) + '</span>').join('') + '</div></div>';
     const order = S.order.map((pid, i) => '<span class="ord">' + (i + 1) + ' ' + pawn.disc(pc(pid)) + '</span>').join('');
-    return '<div class="trk"><div class="tl2">Ordre du tour</div><div class="ords">' + order + '</div></div>' +
-      '<div class="trk"><div class="tl2">Piste Média</div><div class="media">' + media + '</div></div>' +
-      '<div class="trk wide"><div class="tl2">Points de victoire</div>' + score + '</div>';
+    return '<div class="trk"><div class="tl2">' + t('Ordre du tour') + '</div><div class="ords">' + order + '</div></div>' +
+      '<div class="trk"><div class="tl2">' + t('Piste Média') + '</div><div class="media">' + media + '</div></div>' +
+      '<div class="trk wide"><div class="tl2">' + t('Points de victoire') + '</div>' + score + '</div>';
   }
 
   function playerHtml(S, p, active) {
     const tile = p.train.tile ? (p.train.level1 ? CL.TRAIN_L1 : CL.TRAIN_START)[p.train.tile] : null;
     let ov = '';
-    ov += '<span class="mk ' + p.color + '" style="' + at(...PB.not[p.notIdx]) + '" title="Notoriété niveau ' + CL.notLevel(p) + '"></span>';
-    ov += '<span class="mk ' + p.color + '" style="' + at(PB.inf.x, PB.inf.y[p.inf]) + '" title="Influence ' + p.inf + '"></span>';
+    ov += '<span class="mk ' + p.color + '" style="' + at(...PB.not[p.notIdx]) + '" title="' + t('Notoriété') + ' ' + CL.notLevel(p) + '"></span>';
+    ov += '<span class="mk ' + p.color + '" style="' + at(PB.inf.x, PB.inf.y[p.inf]) + '" title="' + t('Influence') + ' ' + p.inf + '"></span>';
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (p.cell[i][j] != null) ov += '<img class="ov spy" src="' + img.spy(p.cell[i][j]) + '" data-zoom="' + img.spy(p.cell[i][j]) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '" alt="">';
-    for (const b of CL.BUILD_KEYS) PB.build[b].forEach((xy, i) => { if (i >= p.built[b]) ov += '<span class="piece ' + p.color + ' ' + b + '" style="' + at(xy[0], xy[1], 62, 62) + '" title="' + CL.BUILD[b].name + ' (pas encore construit)"></span>'; });
+    for (const b of CL.BUILD_KEYS) PB.build[b].forEach((xy, i) => { if (i >= p.built[b]) ov += '<span class="piece ' + p.color + ' ' + b + '" style="' + at(xy[0], xy[1], 62, 62) + '" title="' + CL.BUILD[b].name + ' (' + t('pas encore construit') + ')"></span>'; });
     PB.students.forEach((xy, i) => { if (i < 6 - p.students) ov += '<span class="gone" style="' + at(xy[0], xy[1], 96, 110) + '"></span>'; });
     if (tile) ov += '<img class="ov" src="' + img.train(p.train.tile, p.train.level1) + '" data-zoom="' + img.train(p.train.tile, p.train.level1) + '" style="' + at(PB.train[0], PB.train[1], 175, 125) + '" alt="">';
     p.distinctions.forEach((d, i) => ov += '<img class="ov" src="' + img.dist(d) + '" data-zoom="' + img.dist(d) + '" style="' + at(PB.dist[0] + i * 26, PB.dist[1] + i * 22, 200, 104) + '" alt="">');
-    if (!p.fundMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.fundMarker) + '" title="Marqueur Financement"></span>';
-    if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="Marqueur Découverte"></span>';
+    if (!p.fundMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.fundMarker) + '" title="' + t('Marqueur Financement') + '"></span>';
+    if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="' + t('Marqueur Découverte') + '"></span>';
     const byType = {}; p.fundings.forEach(f => (byType[CL.FUND[f.id].type] = byType[CL.FUND[f.id].type] || []).push(f));
     const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => '<div class="fc">' + I(img.fund(f.id), '', CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>').join('') + '</div>').join('');
-    const discos = p.disco.map((id, i) => '<div class="ds">' + (id == null ? ICN.k(CL.DISCO_SLOT_COST[i]) : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))) + '</div>').join('');
+    const LINK = [null, ICN.inf(1), pawn.train(p.color).replace('class="pw tr"', 'class="ic lk"'), ICN.media(''), ICN.vp(3)];
+    const discos = p.disco.map((id, i) => '<div class="ds">' + (id == null ? '<span class="dcost" title="' + t('Coût : ') + CL.DISCO_SLOT_COST[i] + ' ' + t('savoir') + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '</span>' : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))) +
+      (i < 5 && LINK[i] ? '<span class="link" title="' + t('Bonus de connexion') + ' ' + (i + 1) + '–' + (i + 2) + '">' + LINK[i] + '</span>' : '') + '</div>').join('');
     return '<div class="pb ' + p.color + (active ? ' active' : '') + '">' +
-      '<div class="pbhead"><span class="nm">' + esc(p.name) + (p.bot ? ' <small>bot</small>' : '') + (active ? ' <small class="turn">à jouer</small>' : '') + '</span>' +
+      '<div class="pbhead"><span class="nm">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (active ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span>' +
       '<span class="icons">' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span></div>' +
       '<div class="tabs">' + tabs + '</div>' +
-      '<div class="board"><img src="img/pboard_' + p.color + '.webp" alt="Plateau de ' + esc(p.name) + '">' + ov + '</div>' +
+      '<div class="board"><img src="img/pboard_' + p.color + '.webp" alt="' + t('Plateau de ') + esc(p.name) + '">' + ov + '</div>' +
       '<div class="dslots">' + discos + '</div></div>';
   }
   function scoreHtml(S) {
     const rows = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements', 'total'];
-    const names = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Financements non validés', total: 'Total' };
-    return '<div class="panel"><div class="label">Score final</div><table class="score"><tr><th></th>' + S.players.map(p => '<th>' + dot(p.color) + '</th>').join('') + '</tr>' +
+    const names = { pendant: t('PV en cours de partie'), professeurs: t('Professeurs'), distinctions: t('Distinctions'), impact: t('Tuiles Impact'), ressources: t('Ressources'), financements: t('Financements non validés'), total: t('Total') };
+    return '<div class="panel"><div class="label">' + t('Score final') + '</div><table class="score"><tr><th></th>' + S.players.map(p => '<th>' + dot(p.color) + '</th>').join('') + '</tr>' +
       rows.map(r => '<tr><td>' + names[r] + '</td>' + S.scores.map(s => '<td>' + (r === 'total' ? '<b>' + s[r] + '</b>' : s[r]) + '</td>').join('') + '</tr>').join('') +
-      '</table><p><b>' + S.winners.map(w => esc(S.players[w].name)).join(' et ') + '</b> gagne' + (S.winners.length > 1 ? 'nt' : '') + ' !</p></div>';
+      '</table><p><b>' + S.winners.map(w => esc(S.players[w].name)).join(t(' et ')) + '</b> ' + (S.winners.length > 1 ? t('gagnent !') : t('gagne !')) + '</p></div>';
   }
   function optImage(ask, o) {
     const S = G.S;
@@ -266,24 +278,24 @@
       const c = S.cities[ci], C = CL.CITIES[ci], o = byKey['w' + ci], full = c.workers.length >= S.n + 1, pay = c.workers.length === S.n;
       return '<button class="act ' + C.color + (o ? ' on' : ' off') + '"' + (o ? ' data-k="' + o.key + '"' : ' disabled') + ' title="' + esc(o ? o.label : 'Indisponible') + '">' +
         '<img src="' + img.action(c.action) + '" alt=""><span class="an">' + CL.ACTION_NAMES[c.action] + '</span>' +
-        '<span class="aw">' + c.workers.map(w => dot(S.players[w].color)).join('') + (full ? ' complet' : pay ? ' · 1 crédit' : '') + '</span></button>';
+        '<span class="aw">' + c.workers.map(w => dot(S.players[w].color)).join('') + (full ? ' ' + t('complet') : pay ? ' · 1 ' + t('crédit') : '') + '</span></button>';
     };
     const grid = [0, 1, 2].map(r => cell(CL.CITIES.findIndex(c => c.row === r && c.col === 0)) + cell(CL.CITIES.findIndex(c => c.row === r && c.col === 1))).join('');
     const wb = byKey.wb;
-    const board = '<button class="act board' + (wb ? ' on' : ' off') + '"' + (wb ? ' data-k="wb"' : ' disabled') + ' title="1 crédit + 2 bonus différents">' + ICON.board + '<span class="an">Plateau perso</span><span class="aw">1 crédit + 2 bonus</span></button>';
+    const board = '<button class="act board' + (wb ? ' on' : ' off') + '"' + (wb ? ' data-k="wb"' : ' disabled') + ' title="' + t('1 crédit + 2 bonus') + '">' + ICON.board + '<span class="an">' + t('Plateau perso') + '</span><span class="aw">' + t('1 crédit + 2 bonus') + '</span></button>';
     const free = ask.options.filter(o => !o.key.startsWith('w') && o.key !== 'end').map(o => {
       const ic = o.key === 'fv' ? ICON.fv : o.key === 'fp' ? ICON.fp : '<img src="' + img.disco(o.id) + '" alt="">';
-      return '<button class="free" data-k="' + esc(o.key) + '" title="' + esc(o.label) + '">' + ic + '<span>' + esc(o.label.replace(/^Action gratuite : /, '')) + '</span></button>';
+      return '<button class="free" data-k="' + esc(o.key) + '" title="' + esc(o.label) + '">' + ic + '<span>' + esc(o.label.replace(/^[^:]*: /, '')) + '</span></button>';
     }).join('');
-    const end = byKey.end ? '<button class="free endturn" data-k="end">' + ICON.end + '<span>Fin du tour</span></button>' : '';
+    const end = byKey.end ? '<button class="free endturn" data-k="end">' + ICON.end + '<span>' + t('Fin du tour') + '</span></button>' : '';
     return '<div class="turnpick">' + (wb || ask.options.some(o => /^w\d/.test(o.key)) ? '<div class="minimap">' + grid + '</div><div class="side">' + board + '</div>' : '') +
-      (free || end ? '<div class="frees">' + (free ? '<div class="fl">Actions gratuites</div>' : '') + free + end + '</div>' : '') + '</div>';
+      (free || end ? '<div class="frees">' + (free ? '<div class="fl">' + t('Actions gratuites') + '</div>' : '') + free + end + '</div>' : '') + '</div>';
   }
   function renderDecision() {
     const S = G.S, ask = G.ask, el = $('#decision');
-    if (!ask) { el.innerHTML = '<div class="q">Partie terminée.</div><div class="opts"><button class="primary" id="again">Nouvelle partie</button></div>'; $('#again').onclick = () => { store.del(SAVE); showSetup(); }; return; }
+    if (!ask) { el.innerHTML = '<div class="q">' + t('Partie terminée.') + '</div><div class="opts"><button class="primary" id="again">' + t('Nouvelle partie') + '</button></div>'; $('#again').onclick = () => { store.del(SAVE); showSetup(); }; return; }
     const p = S.players[ask.pid];
-    if (p.bot) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' réfléchit…</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
+    if (p.bot) { el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' ' + t('réfléchit…') + '</div><div class="muted" style="color:#c9d4d6">' + esc(ask.text) + '</div>'; return; }
     el.innerHTML = '<div class="q">' + dot(p.color) + ' ' + esc(p.name) + ' — ' + esc(ask.text) + '</div><div class="opts">' +
       (ask.type === 'turn' ? turnPicker(S, ask) : ask.options.map((o, i) => {
         const minor = ['done', 'no', 'end'].includes(o.key);
@@ -297,5 +309,7 @@
     el.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => choose(b.dataset.k));
   }
 
+  $('#lang').onchange = e => applyLang(e.target.value);
+  applyLang(store.get(LANG) || ((navigator.language || 'fr').slice(0, 2) === 'de' ? 'de' : (navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr'));
   showSetup();
 })();

@@ -3,6 +3,8 @@
    new CL.Game(config, moves) rejoue les réponses ; game.ask donne la question en cours ; game.choose(key) répond. */
 (function (root) {
   const D = (typeof require !== 'undefined') ? require('./data.js') : root.CL_DATA;
+  const I18 = (typeof require !== 'undefined') ? require('./i18n.js') : root.CL_I18N;
+  const tr = s => (I18 && I18.lang !== 'fr' && I18.dict[I18.lang] && I18.dict[I18.lang][s]) || s;
 
   // ---------- Constantes du plateau ----------
   // Villes : grille 3 lignes (Nord/Centre/Sud) × 2 colonnes (Ouest/Est)
@@ -74,11 +76,11 @@
   // ---------- Questions ----------
   class Stop extends Error { }
   function* ask(S, pid, type, text, options, opts = {}) {
-    if (!options.length) throw new Error('Aucune option pour ' + type);
+    if (!options.length) throw new Error(tr('Aucune option pour ') + type);
     if (options.length === 1 && !opts.force) return options[0];
     const key = yield { pid, type, text, options };
     const o = options.find(x => x.key === key);
-    if (!o) throw new Error('Choix invalide ' + key + ' pour ' + type);
+    if (!o) throw new Error(tr('Choix invalide ') + key + tr(' pour ') + type);
     return o;
   }
   const opt = (key, label, extra) => Object.assign({ key, label }, extra || {});
@@ -112,37 +114,37 @@
   const canPay = (p, cost) => !!payPlan(p, cost);
   function pay(S, pid, cost) {
     const p = P(S, pid), plan = payPlan(p, cost);
-    if (!plan) throw new Error('Paiement impossible');
+    if (!plan) throw new Error(tr('Paiement impossible'));
     p.k -= plan.k; p.b -= plan.b; p.c -= plan.c; p.inf -= plan.inf; p.vp -= plan.vp;
   }
   const costText = c => Object.entries(c).filter(([, v]) => v).map(([k, v]) => v + ' ' + RES_NAMES[k]).join(', ') || 'rien';
 
   // ---------- Gains ----------
-  function addVp(S, pid, n, why) { P(S, pid).vp += n; if (why && n) log(S, pid, (n > 0 ? '+' : '') + n + ' PV (' + why + ')'); }
+  function addVp(S, pid, n, why) { P(S, pid).vp += n; if (why && n) log(S, pid, (n > 0 ? '+' : '') + n + tr(' PV (') + why + ')'); }
   function addInf(S, pid, n) {
     const p = P(S, pid); p.inf += n;
-    if (p.inf > 6) { const over = p.inf - 6; p.inf = 6; addVp(S, pid, over * (hasDisco(p, 2) ? 2 : 1), 'Influence au-delà de 6'); }
+    if (p.inf > 6) { const over = p.inf - 6; p.inf = 6; addVp(S, pid, over * (hasDisco(p, 2) ? 2 : 1), tr('Influence au-delà de 6')); }
   }
   function* addNot(S, pid, n) {
     const p = P(S, pid);
     for (let i = 0; i < n; i++) {
-      if (p.notIdx >= 8) { addVp(S, pid, hasDisco(p, 6) ? 2 : 1, 'Notoriété au maximum'); continue; }
+      if (p.notIdx >= 8) { addVp(S, pid, hasDisco(p, 6) ? 2 : 1, tr('Notoriété au maximum')); continue; }
       const next = p.notIdx + 1;
       if (NOT_GATE[next] && !hasDisco(p, 6)) {
-        if (!canPay(p, { k: 2 })) { log(S, pid, 'ne peut pas payer 2 savoir pour progresser en Notoriété'); continue; }
-        const o = yield* ask(S, pid, 'notGate', 'Payer 2 savoir pour passer au niveau ' + NOT_LEVEL[next] + ' de Notoriété ?', [opt('yes', 'Payer 2 savoir'), opt('no', 'Ne pas progresser')], { force: true });
+        if (!canPay(p, { k: 2 })) { log(S, pid, tr('ne peut pas payer 2 savoir pour progresser en Notoriété')); continue; }
+        const o = yield* ask(S, pid, 'notGate', tr('Payer 2 savoir pour passer au niveau ') + NOT_LEVEL[next] + tr(' de Notoriété ?'), [opt('yes', tr('Payer 2 savoir')), opt('no', tr('Ne pas progresser'))], { force: true });
         if (o.key === 'no') continue;
         pay(S, pid, { k: 2 });
       }
       p.notIdx = next;
-      if (next === 8) addVp(S, pid, 5, 'Notoriété niveau 6');
+      if (next === 8) addVp(S, pid, 5, tr('Notoriété niveau 6'));
     }
   }
   function addMedia(S, pid, n) {
     const p = P(S, pid);
     for (let i = 0; i < Math.abs(n); i++) {
-      if (n > 0) { if (p.media < 5) p.media++; else addVp(S, pid, 2, 'Média au maximum'); }
-      else { if (p.media > 0) p.media--; else addVp(S, pid, -2, 'Média au minimum'); }
+      if (n > 0) { if (p.media < 5) p.media++; else addVp(S, pid, 2, tr('Média au maximum')); }
+      else { if (p.media > 0) p.media--; else addVp(S, pid, -2, tr('Média au minimum')); }
     }
     p.mediaStamp = ++S.stamp; // dernier arrivé = au-dessus de la pile
   }
@@ -151,13 +153,13 @@
     if (!g) return;
     const p = P(S, pid);
     if (typeof g === 'string') return yield* special(S, pid, g, why);
-    if (g.vp) addVp(S, pid, g.vp, why || 'bonus');
+    if (g.vp) addVp(S, pid, g.vp, why || tr('bonus'));
     if (g.k) p.k += g.k; if (g.b) p.b += g.b; if (g.c) p.c += g.c;
     if (g.inf) addInf(S, pid, g.inf);
     if (g.media) addMedia(S, pid, g.media);
     if (g.not) yield* addNot(S, pid, g.not);
     const parts = ['k', 'b', 'c', 'inf', 'not', 'media'].filter(x => g[x]).map(x => g[x] + ' ' + RES_NAMES[x]);
-    if (parts.length) log(S, pid, 'gagne ' + parts.join(', ') + (why ? ' (' + why + ')' : ''));
+    if (parts.length) log(S, pid, tr('gagne ') + parts.join(', ') + (why ? ' (' + why + ')' : ''));
     if (g.any) for (let i = 0; i < g.any; i++) yield* anyBonus(S, pid, 1);
     if (g.train) yield* moveTrain(S, pid, g.train, true);
     if (g.distinction) yield* takeDistinction(S, pid);
@@ -165,10 +167,10 @@
   function* anyBonus(S, pid, n, distinct) {
     const got = [];
     for (let i = 0; i < n; i++) {
-      const o = yield* ask(S, pid, 'bonus6', 'Choisir un bonus' + (n > 1 ? ' (' + (i + 1) + '/' + n + ')' : ''),
+      const o = yield* ask(S, pid, 'bonus6', tr('Choisir un bonus') + (n > 1 ? ' (' + (i + 1) + '/' + n + ')' : ''),
         BONUS6.filter(b => !(distinct && got.includes(b))).map(b => opt(b, BONUS6_NAMES[b])), { force: true });
       got.push(o.key);
-      yield* gain(S, pid, { [o.key]: 1 }, 'bonus au choix');
+      yield* gain(S, pid, { [o.key]: 1 }, tr('bonus au choix'));
     }
     return got;
   }
@@ -179,7 +181,7 @@
       case 'anyBonus': return yield* anyBonus(S, pid, 1);
       case 'twoDifferentBonuses': return yield* anyBonus(S, pid, 2, true);
       case 'anyAction': return yield* anyAction(S, pid, +arg);
-      case 'takeBackWorker': p.workers++; log(S, pid, 'reprend un ouvrier'); return;
+      case 'takeBackWorker': p.workers++; log(S, pid, tr('reprend un ouvrier')); return;
       case 'captureSpyWithKnowledge': return yield* captureWithKnowledge(S, pid, 0);
       case 'deanUniversityBonus': {
         const u = S.univ[S.dean]; if (UNIV[u.id].activation === 'deanUniversityBonus') return;
@@ -188,36 +190,36 @@
       case 'sameBonusTwiceOpponentsOnce': {
         const got = yield* anyBonus(S, pid, 1);
         yield* gain(S, pid, { [got[0]]: 1 }, 'Toronto');
-        for (const q of S.players) if (q.id !== pid) yield* gain(S, q.id, { [got[0]]: 1 }, 'Toronto (adversaire)');
+        for (const q of S.players) if (q.id !== pid) yield* gain(S, q.id, { [got[0]]: 1 }, tr('Toronto (adversaire)'));
         return;
       }
       case 'loseVp2OrPayCredit1': {
-        const os = [opt('vp', 'Perdre 2 PV')]; if (p.c >= 1) os.push(opt('c', 'Payer 1 crédit'));
-        const o = yield* ask(S, pid, 'melbourne', 'Melbourne : perdre 2 PV ou payer 1 crédit', os, { force: true });
+        const os = [opt('vp', tr('Perdre 2 PV'))]; if (p.c >= 1) os.push(opt('c', tr('Payer 1 crédit')));
+        const o = yield* ask(S, pid, 'melbourne', tr('Melbourne : perdre 2 PV ou payer 1 crédit'), os, { force: true });
         if (o.key === 'vp') addVp(S, pid, -2, 'Melbourne'); else p.c -= 1; return;
       }
       case 'cairoToken': {
         const t = S.cairoPile.shift(); S.cairoPile.push(t);
-        return yield* gain(S, pid, CAIRO[t].bonus, 'jeton du Caire');
+        return yield* gain(S, pid, CAIRO[t].bonus, tr('jeton du Caire'));
       }
       case 'foundationTokenAtSetup': return;
       case 'freeStudent': return yield* placeStudent(S, pid, { free: true });
       case 'promoteFree': return yield* promote(S, pid, { free: true });
       case 'validateFree': return yield* validateFunding(S, pid, { free: true });
       case 'activateInfluence': return yield* activateInfluence(S, pid);
-      default: throw new Error('Effet inconnu ' + what);
+      default: throw new Error(tr('Effet inconnu ') + what);
     }
   }
 
   // ---------- Distinctions ----------
   function* takeDistinction(S, pid) {
     const p = P(S, pid);
-    if (p.distinctions.length >= 3) { log(S, pid, 'a déjà 3 Distinctions'); return; }
+    if (p.distinctions.length >= 3) { log(S, pid, tr('a déjà 3 Distinctions')); return; }
     if (!S.distRow.length) return;
-    const o = yield* ask(S, pid, 'distinction', 'Choisir une Distinction', S.distRow.map(id => opt('d' + id, DIST[id].text, { dist: id })), { force: true });
+    const o = yield* ask(S, pid, 'distinction', tr('Choisir une Distinction'), S.distRow.map(id => opt('d' + id, DIST[id].text, { dist: id })), { force: true });
     S.distRow = S.distRow.filter(x => x !== o.dist); p.distinctions.push(o.dist);
     if (S.distPile.length) S.distRow.push(S.distPile.shift());
-    log(S, pid, 'prend la Distinction « ' + DIST[o.dist].text + ' »');
+    log(S, pid, tr('prend la Distinction « ') + DIST[o.dist].text + ' »');
   }
 
   // ---------- Impact ----------
@@ -244,8 +246,8 @@
   function* moveTrain(S, pid, max, optional) {
     const p = P(S, pid);
     const steps = [];
-    for (let i = optional ? 0 : 1; i <= max; i++) steps.push(opt('s' + i, i === 0 ? 'Ne pas bouger' : 'Avancer de ' + i));
-    const o = yield* ask(S, pid, 'train', 'Déplacer ton train (jusqu\'à ' + max + ' case' + (max > 1 ? 's' : '') + ')', steps.reverse(), { force: steps.length > 1 });
+    for (let i = optional ? 0 : 1; i <= max; i++) steps.push(opt('s' + i, i === 0 ? tr('Ne pas bouger') : tr('Avancer de ') + i));
+    const o = yield* ask(S, pid, 'train', tr('Déplacer ton train (jusqu\'à ') + max + (max > 1 ? tr(' cases') : tr(' case')) + ')', steps.reverse(), { force: steps.length > 1 });
     const n = +o.key.slice(1);
     for (let i = 0; i < n; i++) {
       const from = p.train.pos, to = (from + 1) % 12;
@@ -253,33 +255,33 @@
       if (from >= 0 && TRAIN[from] === TRAIN[to]) yield* passSegment(S, pid, TRAIN[from]);
       p.train.pos = to;
     }
-    if (n) log(S, pid, 'avance son train de ' + n + ' (arrêt ' + CITIES[TRAIN[p.train.pos]].name + ')');
+    if (n) log(S, pid, tr('avance son train de ') + n + tr(' (arrêt ') + CITIES[TRAIN[p.train.pos]].name + ')');
   }
   function* passSegment(S, pid, ci) {
-    yield* gain(S, pid, CITIES[ci].seg, 'voie ferrée ' + CITIES[ci].name);
+    yield* gain(S, pid, CITIES[ci].seg, tr('voie ferrée ') + CITIES[ci].name);
     const fs = S.fs[CITIES[ci].row], side = CITIES[ci].col === 0 ? 'W' : 'E';
     const owners = fs.slots[side].filter(x => x != null);
     if (!owners.length) return;
     const tile = D.fieldstations.tiles.find(t => t.id === fs.tile);
     if (owners.includes(pid)) {
-      const o = yield* ask(S, pid, 'fsActivate', 'Activer ta Field Station (' + costText(tile.bonus) + ') ?', [opt('yes', 'Activer'), opt('no', 'Non')], { force: true });
-      if (o.key === 'yes') yield* gain(S, pid, tile.bonus, 'Field Station');
+      const o = yield* ask(S, pid, 'fsActivate', tr('Activer ta Field Station (') + costText(tile.bonus) + ') ?', [opt('yes', tr('Activer')), opt('no', tr('Non'))], { force: true });
+      if (o.key === 'yes') yield* gain(S, pid, tile.bonus, tr('Field Station'));
     } else {
-      const o = yield* ask(S, pid, 'fsActivate', 'Activer la Field Station adverse (' + costText(tile.bonus) + ') ? Son propriétaire gagne 1 PV.', [opt('yes', 'Activer'), opt('no', 'Non')], { force: true });
+      const o = yield* ask(S, pid, 'fsActivate', tr('Activer la Field Station adverse (') + costText(tile.bonus) + tr(') ? Son propriétaire gagne 1 PV.'), [opt('yes', tr('Activer')), opt('no', tr('Non'))], { force: true });
       if (o.key === 'yes') {
-        yield* gain(S, pid, tile.bonus, 'Field Station adverse');
-        for (const q of new Set(owners)) addVp(S, q, 1, 'Field Station activée par un adversaire');
+        yield* gain(S, pid, tile.bonus, tr('Field Station adverse'));
+        for (const q of new Set(owners)) addVp(S, q, 1, tr('Field Station activée par un adversaire'));
       }
     }
   }
   function* trainUpgrade(S, pid) {
     if (!S.trainL1.length) return;
-    const o = yield* ask(S, pid, 'trainUpgrade', 'Premier tour de train : choisir une amélioration',
-      S.trainL1.map(id => opt('t' + id, 'Impact ' + TRAIN_L1[id].impact + (TRAIN_L1[id].extraMove ? ', +' + TRAIN_L1[id].extraMove + ' déplacement' : '') + (TRAIN_L1[id].immediate ? ', immédiat ' + costText(TRAIN_L1[id].immediate) : ''), { t: id })), { force: true });
+    const o = yield* ask(S, pid, 'trainUpgrade', tr('Premier tour de train : choisir une amélioration'),
+      S.trainL1.map(id => opt('t' + id, tr('Impact ') + TRAIN_L1[id].impact + (TRAIN_L1[id].extraMove ? ', +' + TRAIN_L1[id].extraMove + tr(' déplacement') : '') + (TRAIN_L1[id].immediate ? tr(', immédiat ') + costText(TRAIN_L1[id].immediate) : ''), { t: id })), { force: true });
     const p = P(S, pid); S.trainL1 = S.trainL1.filter(x => x !== o.t);
     p.train.tile = o.t; p.train.level1 = true;
-    log(S, pid, 'améliore son train');
-    yield* gain(S, pid, TRAIN_L1[o.t].immediate, 'amélioration du train');
+    log(S, pid, tr('améliore son train'));
+    yield* gain(S, pid, TRAIN_L1[o.t].immediate, tr('amélioration du train'));
   }
 
   // ---------- Universités ----------
@@ -294,20 +296,20 @@
     if (p.students <= 0) return false;
     if (!o2.free && p.c < 1) return false;
     const os = [];
-    for (let ci = 0; ci < 6; ci++) for (const s of univFreeSlots(S, pid, ci)) os.push(opt('u' + ci + '_' + s, UNIV[S.univ[ci].id].name + ' — emplacement ' + s, { ci, s }));
+    for (let ci = 0; ci < 6; ci++) for (const s of univFreeSlots(S, pid, ci)) os.push(opt('u' + ci + '_' + s, UNIV[S.univ[ci].id].name + tr(' — emplacement ') + s, { ci, s }));
     if (!os.length) return false;
-    if (o2.optional) os.push(opt('no', 'Ne pas placer d\'étudiant'));
-    const o = yield* ask(S, pid, 'student', 'Placer un étudiant' + (o2.free ? ' (gratuit)' : ' (1 crédit)'), os, { force: true });
+    if (o2.optional) os.push(opt('no', tr('Ne pas placer d\'étudiant')));
+    const o = yield* ask(S, pid, 'student', tr('Placer un étudiant') + (o2.free ? tr(' (gratuit)') : tr(' (1 crédit)')), os, { force: true });
     if (o.key === 'no') return false;
     if (!o2.free) p.c -= 1;
     p.students--; S.univ[o.ci].slots[o.s] = pid;
-    log(S, pid, 'place un étudiant à ' + UNIV[S.univ[o.ci].id].name);
+    log(S, pid, tr('place un étudiant à ') + UNIV[S.univ[o.ci].id].name);
     const b = slotBonus(S, o.ci, o.s);
-    if (b) yield* gainFoundationOr(S, pid, b, 'emplacement d\'étudiant');
+    if (b) yield* gainFoundationOr(S, pid, b, tr('emplacement d\'étudiant'));
     return true;
   }
   function* gainFoundationOr(S, pid, b, why) {
-    if (b && b.bonus !== undefined && b.vp !== undefined && b.text) { addVp(S, pid, b.vp, 'jeton Foundation'); return yield* foundationBonus(S, pid, b.bonus); }
+    if (b && b.bonus !== undefined && b.vp !== undefined && b.text) { addVp(S, pid, b.vp, tr('jeton Foundation')); return yield* foundationBonus(S, pid, b.bonus); }
     return yield* gain(S, pid, b, why);
   }
   function promotable(S, pid) {
@@ -325,25 +327,25 @@
   function* promote(S, pid, o2 = {}) {
     const list = promotable(S, pid).filter(x => o2.free || x.ok);
     if (!list.length) return false;
-    const o = yield* ask(S, pid, 'promote', 'Promouvoir un étudiant en professeur', list.map(x => opt('p' + x.ci, UNIV[S.univ[x.ci].id].name, x)).concat(o2.optional ? [opt('no', 'Non')] : []), { force: true });
+    const o = yield* ask(S, pid, 'promote', tr('Promouvoir un étudiant en professeur'), list.map(x => opt('p' + x.ci, UNIV[S.univ[x.ci].id].name, x)).concat(o2.optional ? [opt('no', tr('Non'))] : []), { force: true });
     if (o.key === 'no') return false;
     const u = S.univ[o.ci], d = UNIV[u.id];
     u.slots[o.s] = null; u.prof = pid;
     if (d.professor.cost) pay(S, pid, d.professor.cost);
-    log(S, pid, 'devient professeur à ' + d.name);
+    log(S, pid, tr('devient professeur à ') + d.name);
     if (d.professor.bonus) yield* gain(S, pid, d.professor.bonus, 'professeur');
     return true;
   }
   function* activateUniv(S, pid, ci) {
     const d = UNIV[S.univ[ci].id];
-    log(S, pid, 'active ' + d.name);
+    log(S, pid, tr('active ') + d.name);
     yield* gain(S, pid, d.activation, d.name);
   }
 
   // ---------- Influence ----------
   function* activateInfluence(S, pid) {
     const p = P(S, pid), track = hasDisco(p, 2) ? INF_TRACK_LASER : INF_TRACK;
-    for (const lv of [6, 4, 2]) if (p.inf >= lv) yield* gain(S, pid, track[lv], 'piste d\'Influence');
+    for (const lv of [6, 4, 2]) if (p.inf >= lv) yield* gain(S, pid, track[lv], tr('piste d\'Influence'));
   }
 
   // ---------- Espions ----------
@@ -373,34 +375,34 @@
   function* captureSpy(S, pid, sp) {
     const p = P(S, pid);
     const slots = cellSlots(S, pid, sp.id);
-    const o = yield* ask(S, pid, 'cell', 'Placer l\'espion de niveau ' + SPY[sp.id].level + ' dans ta cellule',
-      slots.map(x => opt('c' + x.i + x.j, 'Ligne ' + (x.i + 1) + ', colonne ' + (x.j + 1) + (CELL[x.i][x.j].c ? ' (coût ' + costText(CELL[x.i][x.j].c) + ')' : '') + (CELL[x.i][x.j].g ? ' (bonus)' : ''), x)), { force: true });
+    const o = yield* ask(S, pid, 'cell', tr('Placer l\'espion de niveau ') + SPY[sp.id].level + tr(' dans ta cellule'),
+      slots.map(x => opt('c' + x.i + x.j, tr('Ligne ') + (x.i + 1) + tr(', colonne ') + (x.j + 1) + (CELL[x.i][x.j].c ? tr(' (coût ') + costText(CELL[x.i][x.j].c) + ')' : '') + (CELL[x.i][x.j].g ? tr(' (bonus)') : ''), x)), { force: true });
     const c = CELL[o.i][o.j];
     if (c.c) pay(S, pid, c.c);
     S.cities[sp.ci].spies[sp.n] = null;
     p.cell[o.i][o.j] = sp.id; p.spies.push(sp.id); p.spyDecade += SPY[sp.id].level;
-    log(S, pid, 'capture un espion de niveau ' + SPY[sp.id].level + ' à ' + CITIES[sp.ci].name);
+    log(S, pid, tr('capture un espion de niveau ') + SPY[sp.id].level + tr(' à ') + CITIES[sp.ci].name);
     const iu = S.cities[sp.ci].build.iu;
-    if (iu != null && iu !== pid) addVp(S, iu, 1, 'Intelligence Unit utilisée par un adversaire');
-    if (SPY[sp.id].vp) addVp(S, pid, SPY[sp.id].vp, 'espion de niveau ' + SPY[sp.id].level);
-    if (c.g) yield* gain(S, pid, c.g, 'cellule');
+    if (iu != null && iu !== pid) addVp(S, iu, 1, tr('Intelligence Unit utilisée par un adversaire'));
+    if (SPY[sp.id].vp) addVp(S, pid, SPY[sp.id].vp, tr('espion de niveau ') + SPY[sp.id].level);
+    if (c.g) yield* gain(S, pid, c.g, tr('cellule'));
     if ([0, 1, 2].every(i => p.cell[i][o.j] != null)) yield* columnBonus(S, pid, o.j);
   }
   function* columnBonus(S, pid, j) {
     const p = P(S, pid);
-    log(S, pid, 'complète la colonne ' + (j + 1) + ' de sa cellule');
+    log(S, pid, tr('complète la colonne ') + (j + 1) + tr(' de sa cellule'));
     if (j === 0) yield* placeStudent(S, pid, { free: true });
     if (j === 1) yield* validateFunding(S, pid, { free: true });
-    if (j === 2) { p.workers++; log(S, pid, 'reprend un ouvrier'); }
-    if (j === 3) { p.mediaVal = 2; log(S, pid, 'retourne son marqueur Média sur +2'); }
+    if (j === 2) { p.workers++; log(S, pid, tr('reprend un ouvrier')); }
+    if (j === 3) { p.mediaVal = 2; log(S, pid, tr('retourne son marqueur Média sur +2')); }
   }
   function* captureWithKnowledge(S, pid, discount) {
     const p = P(S, pid);
     const os = availableSpies(S).map(sp => ({ sp, cost: Math.max(0, spyCost(S, pid, sp.ci, sp.id) - discount) }))
-      .filter(x => cellSlots(S, pid, x.sp.id, { k: x.cost }).length).map(x => opt('s' + x.sp.n, 'Espion niv. ' + SPY[x.sp.id].level + ' à ' + CITIES[x.sp.ci].name + ' (' + x.cost + ' savoir)', x));
+      .filter(x => cellSlots(S, pid, x.sp.id, { k: x.cost }).length).map(x => opt('s' + x.sp.n, tr('Espion niv. ') + SPY[x.sp.id].level + tr(' à ') + CITIES[x.sp.ci].name + ' (' + x.cost + tr(' savoir)'), x));
     if (!os.length) return;
-    os.push(opt('no', 'Ne pas capturer'));
-    const o = yield* ask(S, pid, 'spyK', 'Capturer un espion en dépensant du savoir', os, { force: true });
+    os.push(opt('no', tr('Ne pas capturer')));
+    const o = yield* ask(S, pid, 'spyK', tr('Capturer un espion en dépensant du savoir'), os, { force: true });
     if (o.key === 'no') return;
     pay(S, pid, { k: o.cost });
     yield* captureSpy(S, pid, o.sp);
@@ -444,13 +446,13 @@
     const list = p.fundings.map((x, i) => ({ x, i })).filter(({ x }) => !x.v && (o2.free || fundCondition(S, pid, FUND[x.id])));
     if (!list.length) return false;
     const os = list.map(({ x, i }) => opt('v' + i, FUND[x.id].name + ' — ' + FUND[x.id].text, { i }));
-    if (o2.optional) os.push(opt('no', 'Non'));
-    const o = yield* ask(S, pid, 'validate', 'Valider un Financement' + (o2.free ? ' (sans condition)' : ''), os, { force: true });
+    if (o2.optional) os.push(opt('no', tr('Non')));
+    const o = yield* ask(S, pid, 'validate', tr('Valider un Financement') + (o2.free ? tr(' (sans condition)') : ''), os, { force: true });
     if (o.key === 'no') return false;
     const fx = p.fundings[o.i], f = FUND[fx.id];
     if (!o2.free && f.cost) pay(S, pid, f.cost);
     fx.v = true;
-    log(S, pid, 'valide « ' + f.name + ' »');
+    log(S, pid, tr('valide « ') + f.name + ' »');
     if (f.reward === 'distinction') yield* takeDistinction(S, pid);
     const same = p.fundings.filter(x => x.v && FUND[x.id].type === f.type).length;
     if (same >= 3 && !p.fundMarker) { p.fundMarker = true; yield* placeMarker(S, pid, 'Financement'); }
@@ -460,16 +462,16 @@
     const cap = S.n === 2 ? 1 : 2;
     const os = S.cities.map((c, ci) => ({ c, ci })).filter(({ c }) => c.markers.length < cap).map(({ ci }) => opt('m' + ci, CITIES[ci].name, { ci }));
     if (!os.length) return;
-    const o = yield* ask(S, pid, 'marker', 'Placer ton marqueur ' + what + ' (+1 Impact dans la ville)', os, { force: true });
+    const o = yield* ask(S, pid, 'marker', tr('Placer ton marqueur ') + what + tr(' (+1 Impact dans la ville)'), os, { force: true });
     S.cities[o.ci].markers.push(pid);
-    log(S, pid, 'place son marqueur ' + what + ' à ' + CITIES[o.ci].name);
+    log(S, pid, tr('place son marqueur ') + what + tr(' à ') + CITIES[o.ci].name);
   }
   function* takeFunding(S, pid, id) {
     const p = P(S, pid), f = FUND[id];
     const already = p.fundings.filter(x => x.v && FUND[x.id].type === f.type).length;
     p.fundings.push({ id, v: false });
-    log(S, pid, 'prend le Financement « ' + f.name + ' »');
-    yield* gain(S, pid, { [FUND_BONUS[f.type]]: 1 + already }, 'Financement ' + FUND_NAMES[f.type]);
+    log(S, pid, tr('prend le Financement « ') + f.name + ' »');
+    yield* gain(S, pid, { [FUND_BONUS[f.type]]: 1 + already }, tr('Financement ') + FUND_NAMES[f.type]);
   }
   function refillFundRow(S) { while (S.fundRow.length < 5 && S.fundDeck.length) S.fundRow.unshift(S.fundDeck.shift()); }
 
@@ -480,21 +482,21 @@
     let slot;
     if (o2.slot != null) slot = o2.slot;
     else {
-      const os = discoSlotsFree(p).filter(i => o2.free || canPay(p, { k: DISCO_SLOT_COST[i] })).map(i => opt('d' + i, 'Emplacement ' + (i + 1) + ' (' + DISCO_SLOT_COST[i] + ' savoir)', { i }));
-      slot = (yield* ask(S, pid, 'discoSlot', 'Où poser « ' + DISCO[id].name + ' » ?', os, { force: true })).i;
+      const os = discoSlotsFree(p).filter(i => o2.free || canPay(p, { k: DISCO_SLOT_COST[i] })).map(i => opt('d' + i, tr('Emplacement ') + (i + 1) + ' (' + DISCO_SLOT_COST[i] + tr(' savoir)'), { i }));
+      slot = (yield* ask(S, pid, 'discoSlot', tr('Où poser « ') + DISCO[id].name + ' » ?', os, { force: true })).i;
     }
     if (!o2.free) pay(S, pid, { k: DISCO_SLOT_COST[slot] });
     p.disco[slot] = id;
-    log(S, pid, 'dépose la Découverte « ' + DISCO[id].name + ' »');
+    log(S, pid, tr('dépose la Découverte « ') + DISCO[id].name + ' »');
     const mult = hasDisco(p, 20) && o2.action ? 2 : 1;
     for (const nb of [slot - 1, slot + 1]) {
       if (nb < 0 || nb > 5 || p.disco[nb] == null) continue;
       const link = DISCO_LINK[Math.min(slot, nb)];
-      if (link) for (let m = 0; m < mult; m++) yield* gain(S, pid, link, 'connexion de Découvertes');
+      if (link) for (let m = 0; m < mult; m++) yield* gain(S, pid, link, tr('connexion de Découvertes'));
     }
     yield* discoImmediate(S, pid, id);
-    if (discoCards(p).length === 4 && !p.patentMarker) { p.patentMarker = true; yield* placeMarker(S, pid, 'Découverte'); }
-    if (DISCO[id].type === 'instant' && id !== 33) p.pendingInstant.push(id);
+    if (discoCards(p).length === 4 && !p.patentMarker) { p.patentMarker = true; yield* placeMarker(S, pid, tr('Découverte')); }
+    if (DISCO[id].type === 'instant' && id !== 33) yield* doAction(S, pid, INSTANT_ACTION[id], discoCards(p).length, { fixed: true });
   }
   function* discoImmediate(S, pid, id) {
     const p = P(S, pid);
@@ -553,15 +555,15 @@
   function* doBuild(S, pid, b, o2 = {}) {
     const p = P(S, pid), i = p.built[b];
     const spots = buildSpots(S, pid, b);
-    const o = yield* ask(S, pid, 'buildSpot', 'Où construire ' + BUILD[b].name + ' ?', spots.map(s => opt(b === 'fs' ? 'f' + s.row + s.side : 'c' + s.ci, b === 'fs' ? 'Ligne ' + ROWS[s.row] + ', côté ' + (s.side === 'W' ? 'Ouest' : 'Est') : CITIES[s.ci].name, s)), { force: true });
+    const o = yield* ask(S, pid, 'buildSpot', tr('Où construire ') + BUILD[b].name + ' ?', spots.map(s => opt(b === 'fs' ? 'f' + s.row + s.side : 'c' + s.ci, b === 'fs' ? tr('Ligne ') + ROWS[s.row] + tr(', côté ') + (s.side === 'W' ? tr('Ouest') : tr('Est')) : CITIES[s.ci].name, s)), { force: true });
     pay(S, pid, o2.cost || buildCost(S, pid, b));
     p.built[b]++;
-    log(S, pid, 'construit ' + BUILD[b].name + ' (' + CITIES[o.ci].name + ')');
+    log(S, pid, tr('construit ') + BUILD[b].name + ' (' + CITIES[o.ci].name + ')');
     if (b === 'fs') {
       const sl = S.fs[o.row].slots[o.side]; sl[sl.indexOf(null)] = pid;
       const tile = D.fieldstations.tiles.find(t => t.id === S.fs[o.row].tile);
-      if (i === 1) yield* gain(S, pid, tile.bonus, '2e Field Station');
-      if (i === 2) { yield* gain(S, pid, tile.bonus, '3e Field Station'); yield* gain(S, pid, tile.bonus, '3e Field Station'); }
+      if (i === 1) yield* gain(S, pid, tile.bonus, tr('2e Field Station'));
+      if (i === 2) { yield* gain(S, pid, tile.bonus, tr('3e Field Station')); yield* gain(S, pid, tile.bonus, tr('3e Field Station')); }
       return;
     }
     S.cities[o.ci].build[b] = pid;
@@ -571,15 +573,15 @@
       const u = S.univ[o.ci], d = UNIV[u.id];
       const s = [4, 5, 6].find(x => u.slots[x] === pid);
       u.slots[s] = null; u.cc = pid;
-      log(S, pid, 'son étudiant devient professeur (Centre de conférence) à ' + d.name);
+      log(S, pid, tr('son étudiant devient professeur (Centre de conférence) à ') + d.name);
       if (d.conference.cost) { if (canPay(p, d.conference.cost)) pay(S, pid, d.conference.cost); }
-      if (d.conference.bonus) yield* gain(S, pid, d.conference.bonus, 'Centre de conférence');
+      if (d.conference.bonus) yield* gain(S, pid, d.conference.bonus, tr('Centre de conférence'));
       if (i === 0) yield* takeDistinction(S, pid);
       if (i === 1) yield* anyAction(S, pid, 3);
     }
     if (b === 'found') {
       const t = S.cities[o.ci].foundToken; S.cities[o.ci].foundToken = null;
-      if (t) { addVp(S, pid, FOUND[t].vp, 'jeton Foundation'); yield* foundationBonus(S, pid, FOUND[t].bonus); }
+      if (t) { addVp(S, pid, FOUND[t].vp, tr('jeton Foundation')); yield* foundationBonus(S, pid, FOUND[t].bonus); }
     }
   }
   function* foundationBonus(S, pid, bonus) {
@@ -595,12 +597,12 @@
 
   // ---------- Actions ----------
   function* anyAction(S, pid, ap) {
-    const o = yield* ask(S, pid, 'anyAction', 'Effectuer une action avec ' + ap + ' point' + (ap > 1 ? 's' : '') + ' d\'action', ACTIONS.map(a => opt(a, ACTION_NAMES[a])), { force: true });
+    const o = yield* ask(S, pid, 'anyAction', tr('Effectuer une action avec ') + ap + (ap > 1 ? tr(' points') : tr(' point')) + tr(' d\'action'), ACTIONS.map(a => opt(a, ACTION_NAMES[a])), { force: true });
     yield* doAction(S, pid, o.key, ap, { fixed: true });
   }
   function* doAction(S, pid, action, ap, o2 = {}) {
     const p = P(S, pid);
-    log(S, pid, ACTION_NAMES[action] + ' avec ' + ap + ' point' + (ap > 1 ? 's' : '') + ' d\'action');
+    log(S, pid, ACTION_NAMES[action] + tr(' avec ') + ap + (ap > 1 ? tr(' points') : tr(' point')) + tr(' d\'action'));
     if (action === 'logistics') {
       const max = ap + trainExtra(p) + (hasDisco(p, 19) ? 2 : 0);
       yield* moveTrain(S, pid, max, true);
@@ -609,27 +611,23 @@
       let left = ap;
       while (true) {
         const os = S.discoRow.map((id, i) => ({ id, i, cost: DISCO_ROW_COST[i] })).filter(x => x.cost <= left && discoSlotsFree(p).some(s => canPay(p, { k: DISCO_SLOT_COST[s] })))
-          .map(x => opt('d' + x.id, DISCO[x.id].name + ' (' + x.cost + ' pt)', x));
+          .map(x => opt('d' + x.id, DISCO[x.id].name + ' (' + x.cost + tr(' pt)'), x));
         if (!os.length) break;
-        os.push(opt('done', 'Terminer'));
-        const o = yield* ask(S, pid, 'pickDisco', 'Choisir une Découverte (' + left + ' point' + (left > 1 ? 's' : '') + ' restant' + (left > 1 ? 's' : '') + ')', os, { force: true });
+        os.push(opt('done', tr('Terminer')));
+        const o = yield* ask(S, pid, 'pickDisco', tr('Choisir une Découverte (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
         if (o.key === 'done') break;
         left -= o.cost; S.discoRow.splice(o.i, 1); refillDiscoRow(S);
         yield* fileDisco(S, pid, o.id, { action: true });
-      }
-      while (p.pendingInstant.length) {
-        const id = p.pendingInstant.shift();
-        yield* doAction(S, pid, INSTANT_ACTION[id], discoCards(p).length, { fixed: true });
       }
     }
     if (action === 'espionage') {
       let left = ap;
       while (true) {
         const os = availableSpies(S).map(sp => ({ sp, cost: spyCost(S, pid, sp.ci, sp.id) })).filter(x => x.cost <= left && cellSlots(S, pid, x.sp.id).length)
-          .map(x => opt('s' + x.sp.n, 'Espion niv. ' + SPY[x.sp.id].level + ' à ' + CITIES[x.sp.ci].name + ' (' + x.cost + ' pt)', x));
+          .map(x => opt('s' + x.sp.n, tr('Espion niv. ') + SPY[x.sp.id].level + tr(' à ') + CITIES[x.sp.ci].name + ' (' + x.cost + tr(' pt)'), x));
         if (!os.length) break;
-        os.push(opt('done', 'Terminer'));
-        const o = yield* ask(S, pid, 'pickSpy', 'Capturer un espion (' + left + ' point' + (left > 1 ? 's' : '') + ' restant' + (left > 1 ? 's' : '') + ')', os, { force: true });
+        os.push(opt('done', tr('Terminer')));
+        const o = yield* ask(S, pid, 'pickSpy', tr('Capturer un espion (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
         if (o.key === 'done') break;
         left -= o.cost;
         yield* captureSpy(S, pid, o.sp);
@@ -640,11 +638,11 @@
       if (hasDisco(p, 22)) yield* anyBonus(S, pid, 1);
       while (true) {
         const os = S.fundRow.map((id, i) => ({ id, i, cost: FUND_ROW_COST[i + (5 - S.fundRow.length)] })).filter(x => x.cost <= left)
-          .map(x => opt('f' + x.id, FUND[x.id].name + ' [' + FUND_NAMES[FUND[x.id].type] + '] (' + x.cost + ' pt)', x));
-        if (left >= 3) for (const t of FUND_TYPES) if (S.fundDeck.some(id => FUND[id].type === t)) os.push(opt('t' + t, 'Chercher un Financement ' + FUND_NAMES[t] + ' dans la pioche (3 pts)', { type: t, cost: 3 }));
+          .map(x => opt('f' + x.id, FUND[x.id].name + ' [' + FUND_NAMES[FUND[x.id].type] + '] (' + x.cost + tr(' pt)'), x));
+        if (left >= 3) for (const t of FUND_TYPES) if (S.fundDeck.some(id => FUND[id].type === t)) os.push(opt('t' + t, tr('Chercher un Financement ') + FUND_NAMES[t] + tr(' dans la pioche (3 pts)'), { type: t, cost: 3 }));
         if (!os.length) break;
-        os.push(opt('done', 'Terminer'));
-        const o = yield* ask(S, pid, 'pickFunding', 'Prendre un Financement (' + left + ' point' + (left > 1 ? 's' : '') + ' restant' + (left > 1 ? 's' : '') + ')', os, { force: true });
+        os.push(opt('done', tr('Terminer')));
+        const o = yield* ask(S, pid, 'pickFunding', tr('Prendre un Financement (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
         if (o.key === 'done') break;
         left -= o.cost;
         if (o.type) {
@@ -660,10 +658,10 @@
     if (action === 'build') {
       let left = ap;
       while (true) {
-        const os = BUILD_KEYS.filter(b => buildable(S, pid, b, left)).map(b => opt(b, BUILD[b].name + ' (' + BUILD[b].levels[p.built[b]] + ' pt, ' + costText(buildCost(S, pid, b)) + ')', { b }));
+        const os = BUILD_KEYS.filter(b => buildable(S, pid, b, left)).map(b => opt(b, BUILD[b].name + ' (' + BUILD[b].levels[p.built[b]] + tr(' pt, ') + costText(buildCost(S, pid, b)) + ')', { b }));
         if (!os.length) break;
-        os.push(opt('done', 'Terminer'));
-        const o = yield* ask(S, pid, 'pickBuild', 'Construire (' + left + ' point' + (left > 1 ? 's' : '') + ' restant' + (left > 1 ? 's' : '') + ')', os, { force: true });
+        os.push(opt('done', tr('Terminer')));
+        const o = yield* ask(S, pid, 'pickBuild', tr('Construire (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
         if (o.key === 'done') break;
         left -= BUILD[o.b].levels[p.built[o.b]];
         yield* doBuild(S, pid, o.b);
@@ -679,17 +677,17 @@
         left--; yield* activateUniv(S, pid, ci);
       }
       S.dean = UNIV_ORDER[(k + 1) % 6];
-      log(S, pid, 'le Doyen va à ' + UNIV[S.univ[S.dean].id].name);
+      log(S, pid, tr('le Doyen va à ') + UNIV[S.univ[S.dean].id].name);
     }
   }
 
   // ---------- Tour d'un joueur ----------
   function freeActions(S, pid, used) {
     const p = P(S, pid), os = [];
-    if (!used.validate && p.fundings.some(x => !x.v && fundCondition(S, pid, FUND[x.id]))) os.push(opt('fv', 'Action gratuite : valider un Financement'));
-    if (!used.promote && promotable(S, pid).some(x => x.ok)) os.push(opt('fp', 'Action gratuite : promouvoir un étudiant'));
-    if (!used.once) for (const id of discoCards(p)) if (DISCO[id].type === 'oncePerGame' && !p.used[id] && onceOk(S, pid, id)) os.push(opt('fo' + id, 'Action gratuite : utiliser « ' + DISCO[id].name + ' »', { id }));
-    for (const id of discoCards(p)) if (DISCO[id].type === 'oncePerDecade' && id !== 14 && !p.tapped[id] && decadeOk(S, pid, id)) os.push(opt('fd' + id, 'Activer « ' + DISCO[id].name + ' » (1 fois par décennie)', { id }));
+    if (!used.validate && p.fundings.some(x => !x.v && fundCondition(S, pid, FUND[x.id]))) os.push(opt('fv', tr('Action gratuite : valider un Financement')));
+    if (!used.promote && promotable(S, pid).some(x => x.ok)) os.push(opt('fp', tr('Action gratuite : promouvoir un étudiant')));
+    if (!used.once) for (const id of discoCards(p)) if (DISCO[id].type === 'oncePerGame' && !p.used[id] && onceOk(S, pid, id)) os.push(opt('fo' + id, tr('Action gratuite : utiliser « ') + DISCO[id].name + ' »', { id }));
+    for (const id of discoCards(p)) if (DISCO[id].type === 'oncePerDecade' && id !== 14 && !p.tapped[id] && decadeOk(S, pid, id)) os.push(opt('fd' + id, tr('Activer « ') + DISCO[id].name + tr(' » (1 fois par décennie)'), { id }));
     return os;
   }
   function onceOk(S, pid, id) {
@@ -711,11 +709,11 @@
   }
   function* useOnce(S, pid, id) {
     const p = P(S, pid); p.used[id] = true;
-    log(S, pid, 'utilise « ' + DISCO[id].name + ' »');
+    log(S, pid, tr('utilise « ') + DISCO[id].name + ' »');
     if (id === 7) return yield* moveTrain(S, pid, 6, true);
     if (id === 8) {
       const os = ['cc', 'found'].filter(b => buildable(S, pid, b, 9, { ignoreLevel: true, cost: { k: 2 } })).map(b => opt(b, BUILD[b].name));
-      const o = yield* ask(S, pid, 'penicillin', 'Construire pour 2 savoir', os, { force: true });
+      const o = yield* ask(S, pid, 'penicillin', tr('Construire pour 2 savoir'), os, { force: true });
       return yield* doBuild(S, pid, o.key, { cost: { k: 2 } });
     }
     if (id === 9) { const n = new Set(p.spies.map(s => SPY[s].level)).size; return yield* gain(S, pid, { inf: n, b: n }, 'Radar'); }
@@ -725,19 +723,19 @@
   }
   function* useDecade(S, pid, id) {
     const p = P(S, pid); p.tapped[id] = true;
-    log(S, pid, 'active « ' + DISCO[id].name + ' »');
+    log(S, pid, tr('active « ') + DISCO[id].name + ' »');
     if (id === 13) {
       const os = S.univ.map((u, ci) => ({ u, ci })).filter(({ u }) => [4, 5, 6].some(s => u.slots[s] === pid) || u.prof === pid || u.cc === pid).map(({ ci }) => opt('u' + ci, UNIV[S.univ[ci].id].name, { ci }));
-      const o = yield* ask(S, pid, 'spaceSuit', 'Gagner le bonus d\'une de tes universités', os, { force: true });
+      const o = yield* ask(S, pid, 'spaceSuit', tr('Gagner le bonus d\'une de tes universités'), os, { force: true });
       return yield* activateUniv(S, pid, o.ci);
     }
     if (id === 15) return yield* activateInfluence(S, pid);
-    if (id === 16) { p.c -= 1; return addVp(S, pid, 5, 'Particle Accelerator'); }
+    if (id === 16) { p.c -= 1; return addVp(S, pid, 5, tr('Particle Accelerator')); }
     if (id === 17) {
       const os = [];
-      for (let row = 0; row < 3; row++) for (const side of ['W', 'E']) if (S.fs[row].slots[side].includes(pid)) os.push(opt('f' + row, 'Field Station ligne ' + ROWS[row], { row }));
-      const o = yield* ask(S, pid, 'radio', 'Activer une de tes Field Stations', os, { force: true });
-      return yield* gain(S, pid, D.fieldstations.tiles.find(t => t.id === S.fs[o.row].tile).bonus, 'Field Station');
+      for (let row = 0; row < 3; row++) for (const side of ['W', 'E']) if (S.fs[row].slots[side].includes(pid)) os.push(opt('f' + row, tr('Field Station ligne ') + ROWS[row], { row }));
+      const o = yield* ask(S, pid, 'radio', tr('Activer une de tes Field Stations'), os, { force: true });
+      return yield* gain(S, pid, D.fieldstations.tiles.find(t => t.id === S.fs[o.row].tile).bonus, tr('Field Station'));
     }
     if (id === 18) return yield* captureWithKnowledge(S, pid, 0);
   }
@@ -746,11 +744,11 @@
     if (city.workers.length === cap - 1) p.c -= 1;
     city.workers.push(pid); p.workers--;
     const action = city.action;
-    log(S, pid, 'pose un ouvrier à ' + CITIES[ci].name + ' (' + ACTION_NAMES[action] + ')');
+    log(S, pid, tr('pose un ouvrier à ') + CITIES[ci].name + ' (' + ACTION_NAMES[action] + ')');
     // Observatory adverse
     const ob = city.build.obs;
     if (ob != null && ob !== pid && P(S, ob).inf >= 1) {
-      const o = yield* ask(S, ob, 'observatory', pname(S, pid) + ' pose dans ta ville avec Observatory : activer ta piste d\'Influence en dépensant 1 Influence ?', [opt('yes', 'Oui'), opt('no', 'Non')], { force: true });
+      const o = yield* ask(S, ob, 'observatory', pname(S, pid) + tr(' pose dans ta ville avec Observatory : activer ta piste d\'Influence en dépensant 1 Influence ?'), [opt('yes', tr('Oui')), opt('no', tr('Non'))], { force: true });
       if (o.key === 'yes') { yield* activateInfluence(S, ob); P(S, ob).inf -= 1; }
     }
     const row = CITIES[ci].row, col = CITIES[ci].col;
@@ -758,12 +756,12 @@
     const inCol = S.cities.reduce((n, c, i) => n + (CITIES[i].col === col ? c.workers.filter(x => x === pid).length : 0), 0);
     let ap = Math.max(inRow, inCol) + (city.build.cc != null ? 1 : 0);
     if (hasDisco(p, 14) && !p.tapped[14]) {
-      const o = yield* ask(S, pid, 'camera', 'Utiliser Instant Camera (+2 points d\'action, 1 fois par décennie) ?', [opt('yes', 'Oui'), opt('no', 'Non')], { force: true });
+      const o = yield* ask(S, pid, 'camera', tr('Utiliser Instant Camera (+2 points d\'action, 1 fois par décennie) ?'), [opt('yes', tr('Oui')), opt('no', tr('Non'))], { force: true });
       if (o.key === 'yes') { p.tapped[14] = true; ap += 2; }
     }
     if (p.inf > 0) {
-      const os = []; for (let i = 0; i <= p.inf; i++) os.push(opt('i' + i, i === 0 ? 'Aucune Influence' : 'Dépenser ' + i + ' Influence (' + (ap + i) + ' points)', { n: i }));
-      const o = yield* ask(S, pid, 'spendInf', 'Tu as ' + ap + ' point' + (ap > 1 ? 's' : '') + ' d\'action pour ' + ACTION_NAMES[action] + '. Dépenser de l\'Influence ?', os, { force: true });
+      const os = []; for (let i = 0; i <= p.inf; i++) os.push(opt('i' + i, i === 0 ? tr('Aucune Influence') : tr('Dépenser ') + i + tr(' Influence (') + (ap + i) + tr(' points)'), { n: i }));
+      const o = yield* ask(S, pid, 'spendInf', tr('Tu as ') + ap + (ap > 1 ? tr(' points') : tr(' point')) + tr(' d\'action pour ') + ACTION_NAMES[action] + tr('. Dépenser de l\'Influence ?'), os, { force: true });
       p.inf -= o.n; ap += o.n;
     }
     yield* doAction(S, pid, action, ap);
@@ -779,18 +777,18 @@
           const c = S.cities[ci], cap = S.n + 1;
           if (c.workers.length >= cap) continue;
           if (c.workers.length === cap - 1 && p.c < 1) continue;
-          os.push(opt('w' + ci, 'Poser un ouvrier : ' + ACTION_NAMES[c.action] + ' (' + CITIES[ci].name + ')' + (c.workers.length === cap - 1 ? ' — 1 crédit' : ''), { ci }));
+          os.push(opt('w' + ci, tr('Poser un ouvrier : ') + ACTION_NAMES[c.action] + ' (' + CITIES[ci].name + ')' + (c.workers.length === cap - 1 ? tr(' — 1 crédit') : ''), { ci }));
         }
-        os.push(opt('wb', 'Poser un ouvrier sur ton plateau (1 crédit + 2 bonus différents)'));
-      } else os.push(opt('end', 'Fin du tour'));
-      const o = yield* ask(S, pid, 'turn', 'Ton tour', os, { force: true });
+        os.push(opt('wb', tr('Poser un ouvrier sur ton plateau (1 crédit + 2 bonus différents)')));
+      } else os.push(opt('end', tr('Fin du tour')));
+      const o = yield* ask(S, pid, 'turn', tr('Ton tour'), os, { force: true });
       if (o.key === 'end') break;
       if (o.key === 'fv') { used.validate = true; yield* validateFunding(S, pid, { optional: true }); continue; }
       if (o.key === 'fp') { used.promote = true; yield* promote(S, pid, { optional: true }); continue; }
       if (o.key.startsWith('fo')) { used.once = true; yield* useOnce(S, pid, o.id); continue; }
       if (o.key.startsWith('fd')) { yield* useDecade(S, pid, o.id); continue; }
       if (o.key === 'wb') {
-        p.workers--; p.c += 1; log(S, pid, 'pose un ouvrier sur son plateau');
+        p.workers--; p.c += 1; log(S, pid, tr('pose un ouvrier sur son plateau'));
         yield* anyBonus(S, pid, 2, true); done = true; continue;
       }
       yield* placeWorker(S, pid, o.ci); done = true;
@@ -800,24 +798,24 @@
   // ---------- Fin de décennie ----------
   function* decadeEnd(S) {
     const d = S.decade;
-    log(S, null, '— Fin des années ' + DECADES[d] + ' —');
+    log(S, null, tr('— Fin des années ') + DECADES[d] + ' —');
     for (const pid of S.order) {
       const p = P(S, pid);
       yield* activateInfluence(S, pid);
       if (hasDisco(p, 2)) addInf(S, pid, 1);
       const types = new Set(p.fundings.filter(x => x.v).map(x => FUND[x.id].type)).size;
-      addVp(S, pid, (hasDisco(p, 3) ? FUND_VP_COMPOSITE : FUND_VP)[types], 'Financements validés');
-      p.cell.forEach((row, i) => { if (row.every(x => x != null)) addVp(S, pid, CELL_ROW_VP[i], 'ligne ' + (i + 1) + ' de la cellule'); });
+      addVp(S, pid, (hasDisco(p, 3) ? FUND_VP_COMPOSITE : FUND_VP)[types], tr('Financements validés'));
+      p.cell.forEach((row, i) => { if (row.every(x => x != null)) addVp(S, pid, CELL_ROW_VP[i], tr('ligne ') + (i + 1) + tr(' de la cellule')); });
       for (const id of discoCards(p)) if (DISCO[id].type === 'income') addVp(S, pid, incomeVp(S, pid, id), DISCO[id].name);
     }
     // Guerre froide
     const tot = S.players.map(p => p.spyDecade), lo = Math.min(...tot), hi = Math.max(...tot);
-    S.players.forEach(p => { if (p.spyDecade === lo) { if (p.media > 0) addMedia(S, p.id, -1); else addVp(S, p.id, -2, 'Guerre froide'); } });
-    S.players.forEach(p => { if (p.spyDecade === hi) { if (p.media < 5) addMedia(S, p.id, 1); else addVp(S, p.id, 2, 'Guerre froide'); } });
+    S.players.forEach(p => { if (p.spyDecade === lo) { if (p.media > 0) addMedia(S, p.id, -1); else addVp(S, p.id, -2, tr('Guerre froide')); } });
+    S.players.forEach(p => { if (p.spyDecade === hi) { if (p.media < 5) addMedia(S, p.id, 1); else addVp(S, p.id, 2, tr('Guerre froide')); } });
     // Impact scientifique
     S.cities.forEach((c, ci) => {
       const t = IMPACT[c.impact]; if (t.decade !== DECADES[d]) return;
-      for (const p of S.players) if (impact(S, p.id, ci, d) >= t.threshold) addVp(S, p.id, notLevel(p) * t.multiplier, 'Impact ' + CITIES[ci].name);
+      for (const p of S.players) if (impact(S, p.id, ci, d) >= t.threshold) addVp(S, p.id, notLevel(p) * t.multiplier, tr('Impact ') + CITIES[ci].name);
       c.impactFlipped = true;
     });
     S.players.forEach(p => { p.spyDecade = 0; p.tapped = {}; });
@@ -937,31 +935,31 @@
     return S;
   }
   function* startChoice(S, pid) {
-    const o = yield* ask(S, pid, 'combo', 'Choisir ta combinaison de départ', S.combos.map((c, i) => opt('c' + i, START[c.start].university + ' + ' + FUND[c.fund].name + ' + train ' + c.train, { i })), { force: true });
+    const o = yield* ask(S, pid, 'combo', tr('Choisir ta combinaison de départ'), S.combos.map((c, i) => opt('c' + i, START[c.start].university + ' + ' + FUND[c.fund].name + tr(' + train ') + c.train, { i })), { force: true });
     const c = S.combos.splice(o.i, 1)[0], p = P(S, pid), s = START[c.start];
     p.start = c;
-    log(S, pid, 'choisit ' + s.university);
+    log(S, pid, tr('choisit ') + s.university);
     const g = s.gain;
     p.k += g.knowledge || 0; p.b += g.blueprint || 0; p.c += g.credit || 0; addInf(S, pid, g.influence || 0);
-    if (g.vp) addVp(S, pid, g.vp, 'départ');
+    if (g.vp) addVp(S, pid, g.vp, tr('départ'));
     const ci = S.univ.findIndex(u => u.id === c.start);
     S.univ[ci].slots[4] = pid; p.students--;
     p.fundings.push({ id: c.fund, v: false });
-    yield* gain(S, pid, { [FUND_BONUS[FUND[c.fund].type]]: 1 }, 'Financement de départ');
+    yield* gain(S, pid, { [FUND_BONUS[FUND[c.fund].type]]: 1 }, tr('Financement de départ'));
     p.train.tile = c.train;
-    yield* gain(S, pid, TRAIN_START[c.train].immediate, 'tuile Train de départ');
+    yield* gain(S, pid, TRAIN_START[c.train].immediate, tr('tuile Train de départ'));
     if (s.extra === 'train:2') yield* moveTrain(S, pid, 2, true);
     if (s.extra === 'freeFieldStation') { if (buildSpots(S, pid, 'fs').length) yield* doBuild(S, pid, 'fs', { cost: {} }); }
     if (s.extra === 'discoveryChoose1of3') {
       const three = S.discoDeck.splice(0, 3);
-      const o2 = yield* ask(S, pid, 'startDisco', 'Choisir une Découverte (posée gratuitement sur l\'emplacement 1)', three.map(id => opt('d' + id, DISCO[id].name, { id })), { force: true });
+      const o2 = yield* ask(S, pid, 'startDisco', tr('Choisir une Découverte (posée gratuitement sur l\'emplacement 1)'), three.map(id => opt('d' + id, DISCO[id].name, { id })), { force: true });
       S.discoDeck.push(...three.filter(x => x !== o2.id));
       yield* fileDisco(S, pid, o2.id, { free: true, slot: 0 });
     }
     if (s.extra === 'foundationChoose1of3') {
       const three = S.unusedFound.splice(0, 3);
-      const o2 = yield* ask(S, pid, 'startFound', 'Choisir le bonus d\'un jeton Foundation', three.map(id => opt('f' + id, FOUND[id].text, { id })), { force: true });
-      addVp(S, pid, FOUND[o2.id].vp, 'jeton Foundation'); yield* foundationBonus(S, pid, FOUND[o2.id].bonus);
+      const o2 = yield* ask(S, pid, 'startFound', tr('Choisir le bonus d\'un jeton Foundation'), three.map(id => opt('f' + id, FOUND[id].text, { id })), { force: true });
+      addVp(S, pid, FOUND[o2.id].vp, tr('jeton Foundation')); yield* foundationBonus(S, pid, FOUND[o2.id].bonus);
     }
   }
 
@@ -969,14 +967,14 @@
   function* main(S) {
     for (const pid of S.order.slice().reverse()) yield* startChoice(S, pid);
     for (S.decade = 0; S.decade < 3; S.decade++) {
-      log(S, null, '— Années ' + DECADES[S.decade] + ' —');
+      log(S, null, tr('— Années ') + DECADES[S.decade] + ' —');
       while (S.players.some(p => p.workers > 0)) {
         for (const pid of S.order) if (P(S, pid).workers > 0) yield* turn(S, pid);
       }
       yield* decadeEnd(S);
     }
     S.decade = 2; finalScore(S); S.over = true;
-    log(S, null, 'Fin de la partie');
+    log(S, null, tr('Fin de la partie'));
   }
 
   class Game {
@@ -986,10 +984,25 @@
       for (const m of moves) this.choose(m);
     }
     _step(v) { const r = this.gen.next(v); this.ask = r.done ? null : r.value; }
-    choose(key) { if (!this.ask) throw new Error('Partie terminée'); this.moves.push(key); this._step(key); }
+    choose(key) { if (!this.ask) throw new Error(tr('Partie terminée')); this.moves.push(key); this._step(key); }
     get state() { return this.S; }
   }
 
-  const CL = { Game, D, CITIES, ROWS, COLS, UNIV_ORDER, TRAIN, DECADES, ACTIONS, ACTION_NAMES, RES_NAMES, BONUS6_NAMES, FUND_TYPES, FUND_NAMES, NOT_LEVEL, NOT_GATE, BUILD, BUILD_KEYS, CELL, CELL_ROW_VP, DISCO_SLOT_COST, DISCO_ROW_COST, FUND_ROW_COST, DISCO, FUND, SPY, DIST, FOUND, UNIV, START, IMPACT, CAIRO, TRAIN_START, TRAIN_L1, impact, trainImpact, notLevel, distValue, fundCondition };
+  // Langue : traduit les constantes et les textes des données (les noms de cartes restent en anglais)
+  const ORIG = { actions: Object.assign({}, ACTION_NAMES), res: Object.assign({}, RES_NAMES), b6: Object.assign({}, BONUS6_NAMES), fund: Object.assign({}, FUND_NAMES),
+    cities: CITIES.map(c => c.name), rows: ROWS.slice(), cols: COLS.slice(), build: Object.fromEntries(BUILD_KEYS.map(b => [b, BUILD[b].name])),
+    dist: D.distinctions.tiles.map(x => x.text), found: D.foundations.tokens.map(x => x.text), fundt: D.fundings.cards.concat(D.fundings.startingCards).map(x => x.text), disco: D.patents.cards.map(x => x.effect) };
+  function setLang(lang) {
+    if (!I18) return; I18.lang = lang;
+    const C = (lang !== 'fr' && I18.consts[lang]) || null, X = (lang !== 'fr' && I18.data[lang]) || null;
+    Object.assign(ACTION_NAMES, C ? C.actions : ORIG.actions); Object.assign(RES_NAMES, C ? C.res : ORIG.res); Object.assign(BONUS6_NAMES, C ? C.b6 : ORIG.b6); Object.assign(FUND_NAMES, C ? C.fund : ORIG.fund);
+    CITIES.forEach((c, i) => c.name = C ? C.cities[i] : ORIG.cities[i]); (C ? C.rows : ORIG.rows).forEach((r, i) => ROWS[i] = r); (C ? C.cols : ORIG.cols).forEach((r, i) => COLS[i] = r);
+    BUILD_KEYS.forEach(b => BUILD[b].name = C ? C.build[b] : ORIG.build[b]);
+    D.distinctions.tiles.forEach((x, i) => x.text = X ? X.dist[x.id] : ORIG.dist[i]);
+    D.foundations.tokens.forEach((x, i) => x.text = X ? X.found[x.id] : ORIG.found[i]);
+    D.fundings.cards.concat(D.fundings.startingCards).forEach((x, i) => x.text = X ? X.fund[x.id] : ORIG.fundt[i]);
+    D.patents.cards.forEach((x, i) => x.effect = X ? X.disco[x.id] : ORIG.disco[i]);
+  }
+  const CL = { Game, setLang, t: tr, D, CITIES, ROWS, COLS, UNIV_ORDER, TRAIN, DECADES, ACTIONS, ACTION_NAMES, RES_NAMES, BONUS6_NAMES, FUND_TYPES, FUND_NAMES, NOT_LEVEL, NOT_GATE, BUILD, BUILD_KEYS, CELL, CELL_ROW_VP, DISCO_SLOT_COST, DISCO_ROW_COST, FUND_ROW_COST, DISCO, FUND, SPY, DIST, FOUND, UNIV, START, IMPACT, CAIRO, TRAIN_START, TRAIN_L1, impact, trainImpact, notLevel, distValue, fundCondition };
   if (typeof module !== 'undefined') module.exports = CL; else root.CL = CL;
 })(typeof self !== 'undefined' ? self : this);
