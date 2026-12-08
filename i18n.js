@@ -170,7 +170,7 @@
     ['+ Ajouter un joueur', '+ Add a player', '+ Spieler hinzufügen'], ['− Retirer', '− Remove', '− Entfernen'],
     ['5ᵉ type de Brevets', '5th Patent type', '5. Patenttyp'], ['Au hasard', 'Random', 'Zufällig'], ['Revenu', 'Income', 'Einkommen'], ['Instantané', 'Instant', 'Sofort'],
     ['Première partie (universités recommandées)', 'First game (recommended universities)', 'Erstes Spiel (empfohlene Universitäten)'],
-    ['Lancer la partie', 'Start the game', 'Spiel starten'], ['Reprendre la partie en cours', 'Resume current game', 'Laufendes Spiel fortsetzen'],
+    ['Lancer la partie', 'Start the game', 'Spiel starten'], ['Reprendre la partie', 'Resume game', 'Spiel fortsetzen'],
     ['Bots : Hasard joue au hasard, Stratège évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.', 'Bots: Random plays at random, Strategist weighs every choice. The game is saved on this device. Online play between players: coming soon.', 'Bots: Zufall spielt zufällig, Stratege bewertet jede Wahl. Das Spiel wird auf diesem Gerät gespeichert. Online-Spiel: demnächst.'],
     ['Langue', 'Language', 'Sprache'], ['Joueurs', 'Players', 'Spieler'],
     ['Humain', 'Human', 'Mensch'], ['Bot Hasard', 'Random bot', 'Bot Zufall'], ['Bot Stratège', 'Strategist bot', 'Bot Stratege'], ['Joueur', 'Player', 'Spieler'],

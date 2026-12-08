@@ -66,14 +66,15 @@
   .poster .by { font: 500 18px "Barlow Condensed", sans-serif; color: #cfe0dc; }
   .poster .facts { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
   .poster .facts span { border: 1.5px solid #6d9a9f; padding: 4px 10px; border-radius: 3px; font: 600 15px "Barlow Condensed", sans-serif; }
-  .desk { background: var(--paper) var(--grain); padding: clamp(22px, 3.5vw, 48px); display: flex; flex-direction: column; gap: 18px; }
-  .desk h2 { font-size: 40px; color: var(--petrol); }
+  .desk { background: var(--paper) var(--grain); padding: clamp(12px, 2vw, 28px) clamp(18px, 3vw, 40px); display: flex; flex-direction: column; gap: 10px; }
+  .desk h2 { font-size: 34px; margin-bottom: 4px; } .desk .lead { font-size: 16px; line-height: 1.4; }
+  .desk h2 { color: var(--petrol); }
   .desk .lead { font-size: 17px; max-width: 46ch; margin: 0; }
-  .file { position: relative; max-width: 440px; background: #fffaf0; border: 2px solid var(--ink); border-radius: 0 6px 6px 6px; padding: 22px 18px 18px; margin-top: 20px; box-shadow: 6px 6px 0 var(--petrol2);
+  .file { position: relative; max-width: 440px; background: #fffaf0; border: 2px solid var(--ink); border-radius: 6px; padding: 14px 18px 16px; margin-top: 4px; box-shadow: 6px 6px 0 var(--petrol2);
     background-image: linear-gradient(#1f5c6312 1px, transparent 1px), linear-gradient(90deg, #1f5c6312 1px, transparent 1px); background-size: 22px 22px; }
   .file .tab { position: absolute; top: -28px; left: -2px; background: var(--mustard); border: 2px solid var(--ink); border-bottom: 0; border-radius: 8px 8px 0 0; padding: 4px 16px 6px; font: 800 17px "Big Shoulders Display", sans-serif; color: #0c2428; }
-  .stamp { position: absolute; right: 16px; bottom: 22px; transform: rotate(-8deg); pointer-events: none; border: 3px solid #d2402acc; color: #d2402acc; font: 900 15px/1 "Big Shoulders Display", sans-serif; text-align: center; padding: 4px 8px; border-radius: 4px; letter-spacing: .06em; }
-  .sechead { display: flex; align-items: center; gap: 8px; font: 700 15px "Barlow Condensed", sans-serif; color: var(--petrol2); margin: 6px 0 6px; }
+  .stamp { position: absolute; right: 150px; top: -18px; transform: rotate(6deg); background: #fffaf0; pointer-events: none; border: 3px solid #d2402acc; color: #d2402acc; font: 900 15px/1 "Big Shoulders Display", sans-serif; text-align: center; padding: 4px 8px; border-radius: 4px; letter-spacing: .06em; }
+  .sechead { display: flex; align-items: center; gap: 8px; font: 700 15px "Barlow Condensed", sans-serif; color: var(--petrol2); margin: 4px 0 6px; }
   .sechead .cnt { font: 800 15px "Big Shoulders Display", sans-serif; color: #0c2428; background: #f3d79b; border: 1.5px solid #0c2428; border-radius: 3px; padding: 0 6px; }
   .sechead .pm { margin-left: auto; display: flex; gap: 6px; }
   button.round { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; font: 800 20px/1 "Big Shoulders Display", sans-serif; display: grid; place-items: center; box-shadow: 2px 2px 0 #0c2428; }
@@ -96,8 +97,9 @@
   .switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 1.5px solid #0c2428; transition: left .15s; }
   .switch input:checked + .knob { background: var(--orange); } .switch input:checked + .knob::after { left: 20px; }
   .switch input:focus-visible + .knob { outline: 3px solid var(--mustard); outline-offset: 2px; }
-  .go-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
-  button.launch { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; padding: 10px 18px; }
+  .go-row { display: flex; gap: 8px; flex-wrap: nowrap; margin-top: 14px; align-items: center; } .go-row button { white-space: nowrap; }
+  #resume { font-size: 15px; padding: 9px 12px; }
+  button.launch { display: inline-flex; align-items: center; gap: 7px; font-size: 18px; padding: 9px 14px; }
   button.launch svg { width: 24px; height: 24px; }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .opts-row { display: grid; gap: 10px; margin-top: 12px; } .opts-row label { display: flex; gap: 8px; align-items: center; }
@@ -159,7 +161,6 @@
       <p class="lead" data-t="Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des brevets, capturez des espions et formez vos professeurs.">Trois décennies de guerre froide pour faire avancer la science : posez vos ouvriers, déposez des brevets, capturez des espions et formez vos professeurs.</p>
     </div>
     <div class="file">
-      <div class="tab"><span data-t="Nouvelle partie">Nouvelle partie</span></div>
       <div class="stamp" aria-hidden="true">TOP<br>SECRET</div>
       <div class="sechead"><span data-t="Joueurs">Joueurs</span><span class="cnt" id="seat-count"></span>
         <span class="pm"><button id="rem-seat" class="round" aria-label="Retirer un joueur" data-tt="− Retirer">−</button><button id="add-seat" class="round" aria-label="Ajouter un joueur" data-tt="+ Ajouter un joueur">+</button></span></div>
@@ -171,7 +172,7 @@
       <select id="fifth" class="hidden"><option value=""></option><option value="income"></option><option value="instant"></option></select>
       <label class="switch"><input type="checkbox" id="first-game"><span class="knob" aria-hidden="true"></span><span data-t="Première partie (universités recommandées)">Première partie (universités recommandées)</span></label>
       <div class="go-row"><button class="primary launch" id="start"><svg viewBox="-13 -13 26 26" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.8"><ellipse rx="11" ry="4.2"/><ellipse rx="11" ry="4.2" transform="rotate(60)"/><ellipse rx="11" ry="4.2" transform="rotate(-60)"/></g><circle r="2.6" fill="#f3d79b"/></svg><span data-t="Lancer la partie">Lancer la partie</span></button>
-        <button id="resume" class="hidden" data-t="Reprendre la partie en cours">Reprendre la partie en cours</button></div>
+        <button id="resume" class="hidden" data-t="Reprendre la partie">Reprendre la partie</button></div>
     </div>
     <p class="muted" style="margin:0" data-t="Bots : Hasard joue au hasard, Stratège évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.">Bots : Hasard joue au hasard, Stratège évalue chaque choix. La partie est sauvegardée sur cet appareil. Jeu en ligne entre joueurs : bientôt.</p>
     <div class="reel" aria-label="Quelques Brevets du jeu">
