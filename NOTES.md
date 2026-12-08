@@ -117,3 +117,13 @@ Jeu de Guillaume Montiage & Matthieu Verdier. App : multijoueur en ligne + solo 
 | 2 | 2 | 40 (autres graines) | 42,5 % | 74,2 | 90,7 | 6,3 / 1,9 | 9,1 / 4,2 | 1,1 / 0,07 |
 | 3 | 2 | 40 (autres graines) | 30 % | 72,4 | 90,5 | 6,5 / 1,8 | 9,4 / 4,2 | 1,2 / 0,07 |
 Conclusion : un léger penchant espion (≈ +2 actions) est neutre ; le tout-espion (6-7 actions, ~9 espions, 1 ligne pleine) perd 5 à 16 PV. L'espionnage ne rapporte pas assez par action par rapport aux autres pistes.
+
+### Variantes de règles pour l'espionnage (bot espion m=2 e=2 vs standard, 40 parties, graines 2000)
+`tests/spy-rules.js <variante>` — hooks `CL.RULES.spyVp`, `CL.RULES.spyDiscount`, `CL.CELL_ROW_VP` (désactivés par défaut).
+| Variante | victoires espion | score espion / standard | écart | espions (esp./std) |
+|---|---|---|---|---|
+| Règle actuelle | 42,5 % | 74,2 / 90,7 | −16,5 | 9,1 / 4,2 |
+| Lignes de cellule 6/8/10 | 22,5 % | 74,8 / 87,4 | −12,6 | 8,7 / 4,7 |
+| +1 PV par espion capturé | 35 % | 83,4 / 89,8 | −6,4 | 8,8 / 4,9 |
+| Espions 1 niveau moins chers | 45 % | 99,5 / 102,4 | −2,9 | 10,5 / 7,1 |
+| Lignes 6/8/10 + 1 PV/espion | 37,5 % | 82,0 / 91,9 | −9,9 | 7,8 / 5,9 |

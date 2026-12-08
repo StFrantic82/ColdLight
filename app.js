@@ -130,8 +130,8 @@
     $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> ' + (S.round ? '<span class="pill" title="' + esc(t('Tour de la décennie')) + '">' + t('Tour') + ' ' + S.round + '/6</span> ' : '') + '<span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
     // Rangées
     const RP = picks(), rp = (kind, id) => G.ask && G.ask.type === kind && RP['card' + id] ? ' pick" data-k="' + RP['card' + id].key : '';
-    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot' + rp('pickFunding', id) + '"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].name + ' — ' + CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
-    $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot' + rp('pickDisco', id) + '"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
+    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot' + rp('pickFunding', id) + '"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
+    $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot' + rp('pickDisco', id) + '"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', DCAP(id)) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
     $('#dist-row').innerHTML = S.distRow.map(id => '<div class="slot' + rp('distinction', 'D' + id) + '">' + I(img.dist(id), 'dist', CL.DIST[id].text) + '</div>').join('');
     // Plateau redessiné
     $('#map').innerHTML = mapHtml(S);
@@ -141,7 +141,7 @@
     $('#hrecap').innerHTML = S.order.map(pid => { const p = S.players[pid]; return '<span class="hr' + (ask && ask.pid === pid ? ' on' : '') + '" style="--pc:' + PC[p.color] + '"><b>' + esc(p.name) + '</b>' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span>'; }).join('');
     { const me = viewerPid(S), act = pid => ask && ask.pid === pid;
       $('#players').innerHTML = (S.over ? scoreHtml(S) : '') + '<div class="pmine">' + playerHtml(S, S.players[me], act(me)) + '</div><div class="popps"><div class="zl2">' + t('Adversaires') + '</div>' +
-        S.order.filter(pid => pid !== me).map(pid => { const p = S.players[pid]; return '<button class="oppc' + (act(pid) ? ' on' : '') + '" data-opp="' + pid + '" style="--pc:' + PC[p.color] + '"><span class="on2">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (act(pid) ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span><span class="oi">' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span><span class="ov2">' + t('Voir le plateau') + ' ›</span></button>'; }).join('') + '</div>';
+        S.order.filter(pid => pid !== me).map(pid => { const p = S.players[pid]; return '<button class="oppc' + (act(pid) ? ' on' : '') + '" data-opp="' + pid + '" style="--pc:' + PC[p.color] + '"><span class="on2">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (act(pid) ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span><span class="ov2">' + t('Voir le plateau') + ' ›</span></button>'; }).join('') + '</div>';
       if (oppView != null && oppView !== me) { $('#oppbody').innerHTML = playerHtml(S, S.players[oppView], act(oppView)); $('#oppmodal').classList.remove('hidden'); } else { oppView = null; $('#oppmodal').classList.add('hidden'); } }
     { const c = $('#players .pb .cpick') || $('#players .dpick'); if (c) { const r = c.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight - 160) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
     // Journal
@@ -390,15 +390,15 @@
     if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="' + t('Marqueur Brevet') + '"></span>';
     const VP = G.ask && G.ask.type === 'validate' && G.ask.pid === p.id ? picks() : {};
     const byType = {}; p.fundings.forEach(f => (byType[CL.FUND[f.id].type] = byType[CL.FUND[f.id].type] || []).push(f));
-    const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => { const vk = G.ask && G.ask.pid === p.id && VP['v' + p.fundings.indexOf(f)]; return '<div class="fc' + (vk ? ' vpick" data-k="' + vk.key : '') + '">' + I(img.fund(f.id), '', CL.FUND[f.id].name + ' — ' + CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>'; }).join('') + '</div>').join('');
+    const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => { const vk = G.ask && G.ask.pid === p.id && VP['v' + p.fundings.indexOf(f)]; return '<div class="fc' + (vk ? ' vpick" data-k="' + vk.key : '') + '">' + I(img.fund(f.id), '', CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>'; }).join('') + '</div>').join('');
     const LINK = [null, ICN.inf(1), '<svg class="ic lk tr2" viewBox="0 0 52 24" aria-label="' + t('Avancer le train de 1') + '"><path d="M2 17V9h5V4h7v5h10l7 5v3z" fill="' + PC[p.color] + '" stroke="#0c2428" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="19" r="3.2" fill="#0c2428"/><circle cx="19" cy="19" r="3.2" fill="#0c2428"/><circle cx="27" cy="19" r="2.6" fill="#0c2428"/><path d="M34 5l7 7-7 7M42 5l7 7-7 7" fill="none" stroke="#2fb04a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>', ICN.media(''), ICN.vp(3)];
     const act = {}; if (G.ask && G.ask.type === 'turn' && G.ask.pid === p.id && !p.bot) G.ask.options.forEach(o => { if (/^f[do]\d/.test(o.key)) act[o.id] = o.key; });
     const DP = G.ask && G.ask.type === 'discoSlot' && G.ask.pid === p.id ? picks() : {};
-    const discos = p.disco.map((id, i) => '<div class="ds">' + (id != null && act[id] ? '<button class="cardbtn" data-k="' + act[id] + '" title="' + esc(t('Activer « ') + CL.DISCO[id].name + (CL_I18N.lang === 'fr' ? ' »' : CL_I18N.lang === 'de' ? '“' : '”')) + '"><img src="' + img.disco(id) + '" data-zoom="' + img.disco(id) + '" data-cap="' + esc(CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || '')) + '" alt=""><span class="go">' + ICON.tap + '</span></button>' : id == null ? (DP['d' + i] ? '<button class="dpick" data-k="' + DP['d' + i].key + '" title="' + esc(DP['d' + i].label) + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '<span>' + t('Poser ici') + '</span></button>' : '<span class="dcost" title="' + t('Coût : ') + CL.DISCO_SLOT_COST[i] + ' ' + t('savoir') + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '</span>') : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))) +
+    const discos = p.disco.map((id, i) => '<div class="ds">' + (id != null && act[id] ? '<button class="cardbtn" data-k="' + act[id] + '" title="' + esc(t('Activer « ') + CL.DISCO[id].name + (CL_I18N.lang === 'fr' ? ' »' : CL_I18N.lang === 'de' ? '“' : '”')) + '"><img src="' + img.disco(id) + '" data-zoom="' + img.disco(id) + '" data-cap="' + esc(DCAP(id)) + '" alt=""><span class="go">' + ICON.tap + '</span></button>' : id == null ? (DP['d' + i] ? '<button class="dpick" data-k="' + DP['d' + i].key + '" title="' + esc(DP['d' + i].label) + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '<span>' + t('Poser ici') + '</span></button>' : '<span class="dcost" title="' + t('Coût : ') + CL.DISCO_SLOT_COST[i] + ' ' + t('savoir') + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '</span>') : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', DCAP(id))) +
       (i < 5 && LINK[i] ? '<span class="link' + (i === 2 ? ' wide' : '') + '" title="' + esc(t('Bonus de connexion') + ' ' + (i + 1) + '–' + (i + 2) + ' : ' + [t('aucun'), '+1 Influence', t('avancer le train de 1'), t('Média +1'), '+3 ' + t('PV')][i]) + '">' + LINK[i] + '</span>' : '') + '</div>').join('');
     return '<div class="pb ' + p.color + (active ? ' active' : '') + '">' +
       '<div class="pbhead"><span class="nm">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (active ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span>' +
-      '<span class="icons">' + ICN.vp(p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span></div>' +
+      '</div>' +
       '<div class="tabs">' + tabs + '</div>' +
       (() => { const PB2 = picks().board, mine = PB2 && G.ask.pid === p.id; return '<div class="board' + (mine ? ' pick" data-k="wb" title="' + esc(t('1 crédit + 2 bonus')) : '') + '"><img src="img/pboard_' + p.color + '.webp" alt="' + t('Plateau de ') + esc(p.name) + '">' + ov + (mine ? '<span class="picklab">' + t('Poser un ouvrier ici') + ' · ' + t('1 crédit + 2 bonus') + '</span>' : '') + '</div>'; })() +
       '<div class="dslots">' + discos + '</div></div>';
@@ -410,14 +410,15 @@
       rows.map(r => '<tr><td>' + names[r] + '</td>' + S.scores.map(s => '<td>' + (r === 'total' ? '<b>' + s[r] + '</b>' : s[r]) + '</td>').join('') + '</tr>').join('') +
       '</table><p><b>' + S.winners.map(w => esc(S.players[w].name)).join(t(' et ')) + '</b> ' + (S.winners.length > 1 ? t('gagnent !') : t('gagne !')) + '</p></div>';
   }
+  function DCAP(id) { const d = CL.DISCO[id]; return (d.immediate ? '⚡ ' + d.immediate + ' · ' : '') + (d.effect || ''); }
   function optCap(ask, o) {
-    const D = id => { const d = CL.DISCO[id]; return d.name + ' — ' + (d.immediate ? '⚡ ' + d.immediate + ' · ' : '') + (d.effect || ''); };
+    const D = DCAP;
     switch (ask.type) {
       case 'pickDisco': case 'startDisco': return o.id ? D(o.id) : null;
-      case 'pickFunding': return o.id ? CL.FUND[o.id].name + ' — ' + CL.FUND[o.id].text : null;
+      case 'pickFunding': return o.id ? CL.FUND[o.id].text : null;
       case 'distinction': return CL.DIST[o.dist].text;
       case 'startFound': return CL.FOUND[o.id].text;
-      case 'validate': { const f = G.S.players[ask.pid].fundings[o.i]; return f ? CL.FUND[f.id].name + ' — ' + CL.FUND[f.id].text : null; }
+      case 'validate': { const f = G.S.players[ask.pid].fundings[o.i]; return f ? CL.FUND[f.id].text : null; }
     }
     return null;
   }

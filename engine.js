@@ -64,7 +64,7 @@
   D.fieldstations.tiles.forEach(t => t.bonus = norm(t.bonus));
   const byId = (arr) => { const m = {}; arr.forEach(x => m[x.id] = x); return m; };
   // Variantes de règles à l'essai (équilibrage) : toutes désactivées par défaut
-  const RULES = { impactPartial: false, lateCredit: 0 };
+  const RULES = { impactPartial: false, lateCredit: 0, spyVp: 0, spyDiscount: 0 }; // variantes de test (désactivées)
   const DISCO = byId(D.patents.cards), FUND = byId(D.fundings.cards.concat(D.fundings.startingCards));
   const SPY = byId(D.spies.spies), DIST = byId(D.distinctions.tiles), FOUND = byId(D.foundations.tokens);
   const UNIV = byId(D.universities.universities), START = byId(D.starting.cards);
@@ -355,7 +355,7 @@
     let lvl = SPY[spyId].level;
     const iu = S.cities[ci].build.iu;
     if (iu != null) lvl -= hasDisco(P(S, iu), 23) ? 2 : 1;
-    return Math.max(0, lvl);
+    return Math.max(0, lvl - RULES.spyDiscount);
   }
   const addCost = (a, b) => { const r = Object.assign({}, a || {}); for (const k in b || {}) r[k] = (r[k] || 0) + b[k]; return r; };
   function cellSlots(S, pid, spyId, extra) {
@@ -387,6 +387,7 @@
     const iu = S.cities[sp.ci].build.iu;
     if (iu != null && iu !== pid) addVp(S, iu, 1, tr('Intelligence Unit utilisée par un adversaire'));
     if (SPY[sp.id].vp) addVp(S, pid, SPY[sp.id].vp, tr('espion de niveau ') + SPY[sp.id].level);
+    if (RULES.spyVp) addVp(S, pid, RULES.spyVp, tr('espion capturé'));
     if (c.g) yield* gain(S, pid, c.g, tr('cellule'));
     if ([0, 1, 2].every(i => p.cell[i][o.j] != null)) yield* columnBonus(S, pid, o.j);
   }
