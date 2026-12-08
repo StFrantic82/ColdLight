@@ -85,6 +85,7 @@
   const I = (src, cls, title) => '<img src="' + src + '" class="' + (cls || '') + '" data-zoom="' + src + '"' + (title ? ' title="' + esc(title) + '"' : '') + ' alt="">';
   document.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z && !e.target.closest('#decision')) { $('#zoom').innerHTML = '<img src="' + z.dataset.zoom + '">'; $('#zoom').classList.remove('hidden'); } });
   $('#zoom').onclick = () => $('#zoom').classList.add('hidden');
+  document.addEventListener('click', e => { const b = e.target.closest('#players [data-k]'); if (b && G && G.ask) { e.stopPropagation(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   const hov = document.createElement('div'); hov.id = 'hover'; hov.className = 'hidden'; document.body.appendChild(hov);
   document.addEventListener('mouseover', e => { const z = e.target.closest('[data-zoom]'); if (!z || matchMedia('(hover: none)').matches) return; hov.innerHTML = '<img src="' + z.dataset.zoom + '" alt="">'; hov.classList.remove('hidden'); });
   document.addEventListener('mouseout', e => { if (e.target.closest('[data-zoom]')) hov.classList.add('hidden'); });
@@ -235,7 +236,8 @@
     const byType = {}; p.fundings.forEach(f => (byType[CL.FUND[f.id].type] = byType[CL.FUND[f.id].type] || []).push(f));
     const tabs = CL.FUND_TYPES.map(t => '<div class="tabcol">' + (byType[t] || []).map(f => '<div class="fc">' + I(img.fund(f.id), '', CL.FUND[f.id].text) + (f.v ? '<span class="ok">✓</span>' : '') + '</div>').join('') + '</div>').join('');
     const LINK = [null, ICN.inf(1), pawn.train(p.color).replace('class="pw tr"', 'class="ic lk"'), ICN.media(''), ICN.vp(3)];
-    const discos = p.disco.map((id, i) => '<div class="ds">' + (id == null ? '<span class="dcost" title="' + t('Coût : ') + CL.DISCO_SLOT_COST[i] + ' ' + t('savoir') + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '</span>' : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))) +
+    const act = {}; if (G.ask && G.ask.type === 'turn' && G.ask.pid === p.id && !p.bot) G.ask.options.forEach(o => { if (/^f[do]\d/.test(o.key)) act[o.id] = o.key; });
+    const discos = p.disco.map((id, i) => '<div class="ds">' + (id != null && act[id] ? '<button class="cardbtn" data-k="' + act[id] + '" title="' + esc(t('Activer « ') + CL.DISCO[id].name + (CL_I18N.lang === 'fr' ? ' »' : CL_I18N.lang === 'de' ? '“' : '”')) + '"><img src="' + img.disco(id) + '" data-zoom="' + img.disco(id) + '" alt=""><span class="go">' + ICON.tap + '</span></button>' : id == null ? '<span class="dcost" title="' + t('Coût : ') + CL.DISCO_SLOT_COST[i] + ' ' + t('savoir') + '">' + ICN.k(CL.DISCO_SLOT_COST[i], true) + '</span>' : I(img.disco(id), (p.used[id] || p.tapped[id]) ? 'used' : '', CL.DISCO[id].name + ' — ' + (CL.DISCO[id].effect || ''))) +
       (i < 5 && LINK[i] ? '<span class="link" title="' + t('Bonus de connexion') + ' ' + (i + 1) + '–' + (i + 2) + '">' + LINK[i] + '</span>' : '') + '</div>').join('');
     return '<div class="pb ' + p.color + (active ? ' active' : '') + '">' +
       '<div class="pbhead"><span class="nm">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (active ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span>' +
@@ -270,6 +272,7 @@
     board: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="9" width="32" height="22" rx="2" fill="#f6eedd" stroke="#0c2428" stroke-width="2.5"/><rect x="8" y="13" width="10" height="7" fill="#e0662a"/><rect x="22" y="13" width="10" height="7" fill="#1f5c63"/><rect x="8" y="23" width="24" height="4" fill="#e2a92b"/></svg>',
     fv: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="5" width="22" height="30" rx="3" fill="#7b5a44" stroke="#0c2428" stroke-width="2.5"/><path d="M14 21l5 5 9-11" fill="none" stroke="#7ee08a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     fp: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="6" fill="#0c2428"/><path d="M8 35c0-8 5-13 12-13s12 5 12 13z" fill="#0c2428"/><path d="M8 9l12-5 12 5-12 5z" fill="#e2a92b" stroke="#0c2428" stroke-width="1.5"/></svg>',
+    tap: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M30 12a12 12 0 1 0 3 10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M24 6l8 6-9 4z" fill="#fff"/></svg>',
     end: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 20h18M22 12l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
   function turnPicker(S, ask) {
@@ -311,5 +314,6 @@
 
   $('#lang').onchange = e => applyLang(e.target.value);
   applyLang(store.get(LANG) || ((navigator.language || 'fr').slice(0, 2) === 'de' ? 'de' : (navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr'));
+  window.CLDebug = { game: () => G, render: () => render() }; // outil de test
   showSetup();
 })();

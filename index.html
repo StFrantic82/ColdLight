@@ -203,6 +203,11 @@
   .pb .gone { position: absolute; transform: translate(-50%, -50%); background: rgba(246,238,221,.82); border-radius: 6px; }
   .pb .dslots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 2%; padding: 6px 1.5% 8px; background: #1f5c63; }
   .ds { position: relative; display: flex; justify-content: center; align-items: flex-start; min-height: 60px; background: #f6eedd14; border: 1.5px dashed #6d9a9f; border-radius: 4px; } .ds img { width: 92%; border-radius: 4px; cursor: zoom-in; } .ds img.used { opacity: .45; }
+  .cardbtn { all: unset; position: relative; width: 92%; cursor: pointer; border-radius: 5px; box-shadow: 0 0 0 3px var(--mustard), 0 0 14px 3px #e2a92bcc; animation: glow 1.6s ease-in-out infinite alternate; }
+  .cardbtn img { width: 100%; display: block; border-radius: 4px; } .cardbtn:hover { box-shadow: 0 0 0 3px var(--orange), 0 0 18px 4px #e0662acc; }
+  .cardbtn .go { position: absolute; right: -8px; top: -8px; width: 30px; height: 30px; background: var(--orange); border: 2px solid #0c2428; border-radius: 50%; display: grid; place-items: center; }
+  .cardbtn .go svg { width: 20px; height: 20px; }
+  @keyframes glow { from { box-shadow: 0 0 0 3px var(--mustard), 0 0 6px 1px #e2a92b88; } to { box-shadow: 0 0 0 3px var(--mustard), 0 0 16px 4px #e2a92bdd; } }
   .ds .dcost { margin-top: 10px; } .ds .dcost svg.ic { width: 36px; height: 36px; }
   .ds .link { position: absolute; right: -6%; top: 50%; transform: translate(50%, -50%); z-index: 2; background: #f6eedd; border: 1.5px solid #0c2428; border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; }
   .ds .link svg { width: 24px; height: 24px; }
