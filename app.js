@@ -113,7 +113,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('#players [data-k]'); if (b && G && G.ask) { e.stopPropagation(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   document.addEventListener('click', e => { const b = e.target.closest('#map .pick[data-k]'); if (b && G && G.ask) { e.stopPropagation(); e.preventDefault(); hov.classList.add('hidden'); choose(b.dataset.k); } }, true);
   const hov = document.createElement('div'); hov.id = 'hover'; hov.className = 'hidden'; document.body.appendChild(hov);
-  document.addEventListener('mouseover', e => { const z = e.target.closest('[data-zoom]'); if (!z || matchMedia('(hover: none)').matches) return; hov.innerHTML = (z.dataset.cap ? '<div class="cap">' + esc(z.dataset.cap) + '</div>' : '') + '<img src="' + z.dataset.zoom + '" alt="">'; hov.classList.remove('hidden'); });
+  document.addEventListener('mouseover', e => { const z = e.target.closest('[data-zoom]'); if (!z || matchMedia('(hover: none)').matches) return; hov.innerHTML = (z.dataset.cap ? '<div class="cap">' + esc(z.dataset.cap) + '</div>' : '') + '<img src="' + z.dataset.zoom + '" alt="">'; hov.classList.toggle('half', /img\/(fund|disco)\//.test(z.dataset.zoom)); hov.classList.remove('hidden'); });
   document.addEventListener('mouseout', e => { if (e.target.closest('[data-zoom]')) hov.classList.add('hidden'); });
   document.addEventListener('mousemove', e => { if (hov.classList.contains('hidden')) return; const w = hov.offsetWidth, h = hov.offsetHeight; let x = e.clientX + 18, y = e.clientY + 18; if (x + w > innerWidth - 8) x = e.clientX - w - 18; if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8); hov.style.left = x + 'px'; hov.style.top = y + 'px'; });
 
