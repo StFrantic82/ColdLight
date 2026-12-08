@@ -75,7 +75,7 @@
     return '<h4>' + esc(t('Comparaison par nombre de joueurs')) + '</h4><div class="scroll"><table class="st-t" data-id="count"><thead><tr><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Parties')) + '</th><th>' + esc(t('Score moyen')) + '</th><th>' + esc(t('Meilleur score')) + '</th>' + COMP.map(c => '<th>' + esc(t(COMPN[c])) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   const actName = k => k === 'board' ? t('Plateau perso') : root.CL.ACTION_NAMES[k];
-  const actIcon = k => k === 'board' ? '<span class="aico b" title="' + esc(actName(k)) + '">P</span>' : '<img class="aico" src="img/action/' + k + '.webp" title="' + esc(actName(k)) + '" alt="' + esc(actName(k)) + '">';
+  const actIcon = k => '<span class="tip" data-tip="' + esc(actName(k)) + '" tabindex="0" aria-label="' + esc(actName(k)) + '">' + (k === 'board' ? '<span class="aico b">P</span>' : '<img class="aico" src="img/action/' + k + '_sq.webp" alt="">') + '</span>';
   function actionsBlock(list) {
     const L = list.filter(r => r.acts);
     if (!L.length) return '';
