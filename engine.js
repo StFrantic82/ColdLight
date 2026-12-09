@@ -72,6 +72,9 @@
   const TRAIN_START = byId(D.train.starting), TRAIN_L1 = byId(D.train.level1);
 
   // ---------- Aléatoire déterministe ----------
+  // Générateur aléatoire dont l'état vit dans S (S.rngA) : l'état complet d'une partie se copie
+  function mkRnd(S) { return () => { S.rngA = (S.rngA + 0x6D2B79F5) >>> 0; let t = S.rngA; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function cloneState(S) { const { rnd, cfg, log, ...rest } = S; const c = structuredClone(rest); c.cfg = cfg; c.log = log.slice(); c.rnd = mkRnd(c); return c; }
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -915,8 +918,8 @@
 
   // ---------- Mise en place ----------
   function setup(cfg) {
-    const n = cfg.players.length, r = rng(cfg.seed >>> 0);
-    const S = { n, rnd: r, decade: 0, log: [], stamp: 0, over: false, cfg };
+    const n = cfg.players.length;
+    const S = { n, rngA: cfg.seed >>> 0, decade: 0, log: [], stamp: 0, over: false, cfg }; S.rnd = mkRnd(S); const r = S.rnd;
     S.players = cfg.players.map((pl, i) => ({
       id: i, name: pl.name, color: pl.color || ['blue', 'green', 'red', 'yellow'][i], bot: pl.bot || null,
       vp: 5, k: 0, b: 0, c: 0, inf: 0, notIdx: 0, media: 0, mediaVal: 1, mediaStamp: 0, workers: 6, students: 6,
@@ -990,15 +993,21 @@
 
   // ---------- Partie ----------
   function* main(S) {
-    if (RULES.lateCredit) S.order.forEach((pid, i) => { P(S, pid).c += RULES.lateCredit * i; });
-    for (const pid of S.order.slice().reverse()) yield* startChoice(S, pid);
-    for (S.decade = 0; S.decade < 3; S.decade++) {
-      log(S, null, tr('— Années ') + DECADES[S.decade] + ' —');
-      S.round = 0;
-      while (S.players.some(p => p.workers > 0)) {
-        S.round++;
-        for (const pid of S.order) if (P(S, pid).workers > 0) yield* turn(S, pid);
+    // Reprise possible depuis une copie de l'état prise au début d'un tour (S.started, S.inDecade, S.ti)
+    if (!S.started) {
+      if (RULES.lateCredit) S.order.forEach((pid, i) => { P(S, pid).c += RULES.lateCredit * i; });
+      for (const pid of S.order.slice().reverse()) yield* startChoice(S, pid);
+      S.started = true; S.decade = 0;
+    }
+    for (; S.decade < 3; S.decade++) {
+      if (!S.inDecade) { log(S, null, tr('— Années ') + DECADES[S.decade] + ' —'); S.round = 0; S.ti = S.order.length; S.inDecade = true; }
+      while (true) {
+        if (S.ti >= S.order.length) { if (!S.players.some(p => p.workers > 0)) break; S.round++; S.ti = 0; }
+        const pid = S.order[S.ti];
+        if (P(S, pid).workers > 0) { S.turnMark = true; yield* turn(S, pid); }
+        S.ti++;
       }
+      S.inDecade = false;
       yield* decadeEnd(S);
     }
     S.decade = 2; finalScore(S); S.over = true;
@@ -1011,8 +1020,22 @@
       this._step(undefined);
       for (const m of moves) this.choose(m);
     }
-    _step(v) { const r = this.gen.next(v); this.ask = r.done ? null : r.value; }
+    _step(v) {
+      const r = this.gen.next(v); this.ask = r.done ? null : r.value;
+      // Début d'un tour : on garde une copie de l'état pour pouvoir simuler la suite sans rejouer toute la partie
+      if (this.S.turnMark) { this.S.turnMark = false; if (!this.noSnap) this.snap = { S: cloneState(this.S), n: this.moves.length }; }
+    }
     choose(key) { if (!this.ask) throw new Error(tr('Partie terminée')); this.moves.push(key); this._step(key); }
+    // Copie de la partie, suivie des coups `keys` : repart de la copie du début du tour en cours (rapide)
+    fork(keys = []) {
+      const b = this.snap; if (!b) return new Game(this.cfg, this.moves.concat(keys));
+      const h = Object.create(Game.prototype);
+      h.cfg = this.cfg; h.S = cloneState(b.S); h.S.turnMark = false; h.gen = main(h.S); h.moves = this.moves.slice(0, b.n); h.snap = b;
+      h.noSnap = true; h._step(undefined); h.noSnap = false;
+      for (let i = b.n; i < this.moves.length; i++) h.choose(this.moves[i]);
+      for (const k of keys) h.choose(k);
+      return h;
+    }
     get state() { return this.S; }
   }
 

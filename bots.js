@@ -131,11 +131,11 @@
   function oneStep(h, pid, w, depth = 0) {
     const os = h.ask.options; if (os.length === 1) return os[0].key;
     const ob = obvious(h.ask); if (ob) return ob;
-    const look = !depth && LOOK[h.ask.type];
+    const look = !depth && (LOOK[h.ask.type] || (h.lookTurn && h.ask.type === 'turn'));
     let best = os[0].key, bv = -Infinity;
     for (const o of os) {
       let v; try {
-        const hh = new CL.Game(h.cfg, h.moves.concat([o.key]));
+        const hh = h.fork([o.key]);
         if (look) { let n = 0; while (hh.ask && hh.ask.pid === pid && hh.ask.type !== 'turn' && n++ < 15) hh.choose(oneStep(hh, pid, w, 1)); }
         v = value(hh.S, pid, w);
       } catch (e) { v = -Infinity; }
@@ -145,10 +145,33 @@
   }
   // Pour chaque option : on joue la suite de ses propres décisions (jusqu'à son prochain tour ou la main adverse), puis on évalue
   function rollout(g, key, pid, w, limit, throughTurn) {
-    const h = new CL.Game(g.cfg, g.moves.concat([key]));
+    const h = g.fork([key]);
     let n = 0;
     while (h.ask && h.ask.pid === pid && (throughTurn || h.ask.type !== 'turn') && n++ < limit) h.choose(oneStep(h, pid, w));
     return value(h.S, pid, w);
+  }
+  // Recherche longue : on joue la fin de son tour, les tours adverses (glouton, poids standard) et son propre tour suivant, puis on évalue
+  function rolloutLong(g, key, pid, w, limit) {
+    const h = g.fork([key]); h.lookTurn = true;
+    let n = 0, phase = 0; // 0 : fin de mon tour · 1 : tours adverses · 2 : mon tour suivant
+    while (h.ask && n++ < limit) {
+      const a = h.ask, mine = a.pid === pid;
+      if (phase === 0 && !mine) phase = 1;
+      else if (phase === 1 && mine && a.type === 'turn') phase = 2;
+      else if (phase === 2 && !mine) break;
+      h.choose(oneStep(h, a.pid, mine ? w : W));
+    }
+    return value(h.S, pid, w);
+  }
+  function pickLong(g, w) {
+    const pid = g.ask.pid, os = g.ask.options;
+    if (os.length === 1) return os[0].key;
+    const ob = obvious(g.ask); if (ob) return ob;
+    // pré-sélection rapide (recherche courte), puis recherche longue sur les 4 meilleures options
+    const sc = os.map(o => { let v; try { v = rollout(g, o.key, pid, w, 30, true); } catch (e) { v = -Infinity; } return { k: o.key, v }; }).sort((a, b) => b.v - a.v);
+    let best = sc[0].k, bv = -Infinity;
+    for (const { k } of sc.slice(0, 3)) { let v; try { v = rolloutLong(g, k, pid, w, 90); } catch (e) { v = -Infinity; } if (k === 'end' || k === 'done') v += 0.01; if (v > bv) { bv = v; best = k; } }
+    return best;
   }
   function pickGreedy(g, w, deep, noise) {
     const pid = g.ask.pid, os = g.ask.options;
@@ -175,7 +198,9 @@
   }
   function pick(g, level, w) {
     if (level === 'facile' || level === 'hasard') return pickEasy(g);
-    if (level === 'expert') return pickGreedy(g, w || W, true);
+    // Expert : recherche longue (fin du tour, tours adverses, tour suivant) pour le choix de l'action ; « expert-court » = ancienne version
+    if (level === 'expert' || level === 'maitre') return g.ask.type === 'turn' ? pickLong(g, w || W) : pickGreedy(g, w || W, true);
+    if (level === 'expert-court') return pickGreedy(g, w || W, true);
     return pickGreedy(g, w || W);
   }
   const LEVELS = { expert: 'Expert' }; // un seul niveau proposé ; facile/moyen restent pour les tests
