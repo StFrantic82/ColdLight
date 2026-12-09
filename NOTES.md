@@ -180,3 +180,123 @@ Mesures niveau 1 (joueurs qui l'ont prise, moyenne ≈ 62 % de victoires car il 
 Visuels régénérés par `python3 tools/train-tiles.py` (recompose les éléments des tuiles d'origine ; HD dans assets/train/generated). Google Sheet mis à jour (onglets Train starting / Train level 1).
 Contrôle avec A = +3 crédits (240 parties) : départ A 44 % · B 53 · C 40 (30 prises) · D 50 · E 56 ; niveau 1 : A 64 · B 67 · C 72 (29) · D 56 · E 38 (21) — écarts dans le bruit sauf peut-être E niveau 1, un peu faible et peu choisie.
 Visuels officiels des tuiles niveau 1 intégrés (9 déc.) ; E niveau 1 = +1 blueprint (et non +1 savoir).
+
+### Déséquilibres par élément (9 déc., Expert, 140 parties à 2 j. + 100 à 3 j., Revenu, Première partie, tuiles Train à jour) — `tests/elements.js`
+```
+joueurs 580 2j 280 3j 300
+
+## Brevets (Discovery) possédés
+26 Inertial Navigation System (income)   n= 116 vict=  59% att= 42% écart=  +17 score=106.2  <<
+29 Artificial Satellite (income)         n= 126 vict=  55% att= 42% écart=  +13 score=102.2  <<
+8 Penicillin (oncePerGame)               n=  65 vict=  51% att= 40% écart=  +11 score=110.6
+21 Super Conductivity (upgradedAction)   n=  56 vict=  52% att= 41% écart=  +10 score=103.6
+19 Long-Distance Telemetry (upgradedActi n=  83 vict=  51% att= 41% écart=  +10 score=107.4
+18 Automated Telephone Switchboard (once n=  58 vict=  50% att= 41% écart=   +9 score= 96.6
+6 Color Television (ongoing)             n=  52 vict=  50% att= 42% écart=   +8 score=102.8
+24 Genetic Code (upgradedAction)         n=  81 vict=  46% att= 40% écart=   +6 score= 97.8
+28 Birth Control Pill (income)           n=  93 vict=  45% att= 40% écart=   +5 score= 99.4
+7 Liquid Fuel Rocket (oncePerGame)       n=  73 vict=  45% att= 40% écart=   +5 score=105.7
+2 Laser (ongoing)                        n=  79 vict=  44% att= 40% écart=   +4 score=103.2
+15 Fortran Programming Language (oncePer n= 105 vict=  45% att= 41% écart=   +4 score=101.4
+11 Controlled Fission (oncePerGame)      n=  73 vict=  45% att= 42% écart=   +4 score=100.5
+17 Transatlantic Radio Transmission (onc n=  84 vict=  45% att= 42% écart=   +3 score= 99.2
+10 Organ Transplant (oncePerGame)        n=  81 vict=  43% att= 40% écart=   +3 score=101.7
+13 Space Suit (oncePerDecade)            n= 118 vict=  45% att= 42% écart=   +3 score=101.1
+30 Magnetic Resonance (income)           n= 105 vict=  44% att= 42% écart=   +2 score= 97.9
+20 Heat-Resistant Plastic (upgradedActio n=  99 vict=  43% att= 42% écart=   +2 score= 98.4
+9 Radar (oncePerGame)                    n=  69 vict=  42% att= 41% écart=   +1 score= 96.2
+22 Optical Fibers (upgradedAction)       n=  84 vict=  42% att= 40% écart=   +1 score= 99.1
+5 Punch Card System (ongoing)            n=  92 vict=  42% att= 42% écart=   +1 score= 95.0
+4 Magnetic Memory (ongoing)              n=  65 vict=  42% att= 41% écart=   +0 score= 94.6
+14 Instant Camera (oncePerDecade)        n=  53 vict=  40% att= 40% écart=   -0 score=101.0
+25 Multilayer Safety Glass (income)      n= 105 vict=  39% att= 42% écart=   -3 score= 98.7
+12 Prestressed Concrete (oncePerGame)    n=  54 vict=  33% att= 39% écart=   -6 score= 95.7
+23 Pulsed X-Ray (upgradedAction)         n=  96 vict=  35% att= 41% écart=   -6 score= 98.0
+3 Composite Materials (ongoing)          n= 137 vict=  36% att= 42% écart=   -6 score= 99.2
+16 Particle Accelerator (oncePerDecade)  n=  85 vict=  35% att= 42% écart=   -6 score= 93.4
+27 Photovoltaic Solar Power (income)     n= 100 vict=  35% att= 42% écart=   -7 score= 97.1
+1 Microprocessor (ongoing)               n=  56 vict=  32% att= 41% écart=   -9 score= 93.2
+
+## Projets gouv. validés
+7 Intercepted Transmission [red]         n=  37 vict=  62% att= 41% écart=  +22 score=113.1  <<
+33 Citation Index Milestone [ochre]      n=  77 vict=  57% att= 41% écart=  +16 score=113.5  <<
+9 Undercover Lab Inspection [red]        n=  38 vict=  58% att= 42% écart=  +16 score=102.6  <<
+14 Shipping Route Optimization [purple]  n=  40 vict=  57% att= 43% écart=  +15 score=102.6
+19 Regional Data Center [green]          n=  85 vict=  54% att= 41% écart=  +13 score=104.2  <<
+35 Scientific Fellowship Award [ochre]   n=  87 vict=  54% att= 41% écart=  +13 score=110.2  <<
+34 Patent Filing [ochre]                 n=  84 vict=  54% att= 41% écart=  +12 score=106.0  <<
+2 Faculty Exchange Program [brown]       n= 126 vict=  53% att= 41% écart=  +12 score=103.3  <<
+17 International Procurement License [pu n=  50 vict=  54% att= 42% écart=  +12 score=105.3
+5 Doctoral School Funding [brown]        n=  76 vict=  51% att= 41% écart=  +11 score= 99.6
+32 Ethics Review Approval [ochre]        n=  87 vict=  52% att= 42% écart=  +10 score=107.9
+31 International Award Nomination [ochre n=  83 vict=  51% att= 41% écart=  +10 score=103.1
+3 Sabbatical Research Leave [brown]      n= 115 vict=  51% att= 42% écart=  +10 score=102.6  <<
+36 Interdisciplinary Symposium Speaker [ n= 124 vict=  51% att= 42% écart=   +9 score=103.8  <<
+25 Survey Mission [teal]                 n=  65 vict=  51% att= 42% écart=   +9 score=106.2
+23 Research Base Reinforcement [green]   n=  39 vict=  49% att= 40% écart=   +9 score=112.0
+22 Energy Efficiency Upgrade [green]     n= 121 vict=  50% att= 42% écart=   +8 score=101.7
+15 Freight Subsidy Agreement [purple]    n=  45 vict=  49% att= 41% écart=   +7 score= 98.5
+27 Biodiversity Mapping [teal]           n=  61 vict=  48% att= 40% écart=   +7 score=104.7
+24 Cold Storage Unit Build [green]       n=  69 vict=  46% att= 40% écart=   +7 score=101.8
+16 Cross-Border Equipment Deal [purple]  n=  67 vict=  46% att= 41% écart=   +6 score= 98.2
+12 Access Credentials Acquisition [red]  n= 127 vict=  46% att= 42% écart=   +5 score=100.7
+20 Weather Station Setup [green]         n=  68 vict=  46% att= 42% écart=   +4 score=101.1
+29 Sample Preservation Protocol [teal]   n=  65 vict=  42% att= 39% écart=   +3 score=106.1
+26 Prototype Lab Equipment [teal]        n=  83 vict=  45% att= 42% écart=   +2 score= 98.6
+28 Archaeological Excavation [teal]      n=  66 vict=  42% att= 41% écart=   +2 score=102.8
+13 Private Supply Contract [purple]      n=  63 vict=  41% att= 41% écart=   +0 score= 98.8
+1 Graduate Thesis Defense [brown]        n= 117 vict=  41% att= 41% écart=   -0 score= 98.4
+11 Surveillance Report Filing [red]      n= 110 vict=  39% att= 40% écart=   -1 score= 96.1
+30 Mineral Composition Study [teal]      n=  68 vict=  40% att= 41% écart=   -1 score= 99.9
+10 Codebreaking Operation [red]          n=  98 vict=  38% att= 40% écart=   -3 score= 99.1
+21 Mobile Laboratory Deployment [green]  n=  71 vict=  38% att= 41% écart=   -3 score=101.7
+6 University Charter Renewal [brown]     n=  80 vict=  38% att= 41% écart=   -3 score= 94.1
+4 Interdepartmental Round Table [brown]  n=  83 vict=  35% att= 41% écart=   -6 score= 94.5
+8 Data Leak Containment [red]            n=  45 vict=  31% att= 43% écart=  -12 score= 99.8
+18 Raw Material Importation [purple]     n=  50 vict=  24% att= 42% écart=  -18 score= 95.3  >>
+
+## Projet de départ (validé)
+S5+                                      n=  81 vict=  53% att= 40% écart=  +13 score=102.7  <<
+S1+                                      n=  96 vict=  42% att= 41% écart=   +1 score= 99.8
+S6+                                      n= 104 vict=  42% att= 42% écart=   -0 score= 99.4
+S4+                                      n= 121 vict=  40% att= 42% écart=   -1 score= 97.1
+S3+                                      n=  82 vict=  39% att= 42% écart=   -3 score= 90.8
+S2+                                      n=  85 vict=  35% att= 41% écart=   -6 score= 97.5
+
+## Carte de départ (université)
+4 Universität Heidelberg                 n=  91 vict=  48% att= 42% écart=   +7 score= 99.7
+5 Harvard University                     n= 138 vict=  45% att= 41% écart=   +4 score= 96.2
+1 Oxford University                      n=  92 vict=  43% att= 41% écart=   +3 score=100.8
+3 Leningradskiy Universitet              n=  91 vict=  42% att= 42% écart=   -0 score= 98.5
+2 Collège de France                      n= 117 vict=  38% att= 41% écart=   -4 score= 97.4
+6 Tokyo Daigaku                          n=  51 vict=  24% att= 41% écart=  -18 score= 91.5  >>
+
+## Distinctions
+13 3 PV par crédit (max 2)               n=  46 vict=  61% att= 41% écart=  +20 score=104.1  <<
+10 2 PV par grand bâtiment différent (Ob n=  18 vict=  61% att= 43% écart=  +19 score=109.2
+3 1 PV par paire d'espions capturés      n=  51 vict=  55% att= 42% écart=  +13 score=103.6
+17 2 PV par Financement validé du type q n=  57 vict=  47% att= 40% écart=   +8 score=102.4
+12 2 PV par blueprint (max 3)            n=  60 vict=  47% att= 39% écart=   +8 score=103.6
+15 2 PV par étudiant/professeur dans la  n=  89 vict=  49% att= 43% écart=   +6 score=102.0
+7 1 PV par Influence restante            n=  42 vict=  48% att= 43% écart=   +5 score=102.6
+4 1 PV par Brevet                        n=  81 vict=  46% att= 41% écart=   +5 score=101.0
+14 2 PV par étudiant/professeur dans la  n=  79 vict=  46% att= 42% écart=   +4 score= 99.2
+9 1 PV par type de bâtiment différent (F n=  26 vict=  42% att= 41% écart=   +1 score=101.2
+11 2 PV par savoir (max 3)               n=  75 vict=  40% att= 42% écart=   -2 score= 95.9
+5 2 PV par Brevet du type que tu possède n=  57 vict=  39% att= 41% écart=   -2 score= 98.3
+16 1 PV par ville où tu as 3 d'Impact ou n=  53 vict=  40% att= 42% écart=   -2 score= 98.6
+2 1 PV par espion différent capturé      n=  73 vict=  38% att= 41% écart=   -3 score= 99.5
+6 1 PV par niveau de Notoriété           n=  57 vict=  35% att= 39% écart=   -4 score= 96.9
+18 1 PV par type de Financement validé d n=  49 vict=  35% att= 39% écart=   -5 score=100.2
+8 1 PV par case atteinte sur la piste Mé n=  40 vict=  35% att= 40% écart=   -5 score= 95.5
+1 2 PV par tuile Distinction             n=  63 vict=  32% att= 40% écart=   -8 score= 95.5
+
+## Foundation (jeton)
+
+## Place dans l'ordre
+2j-1                                     n= 140 vict=  61% att= 50% écart=  +11 score=100.9  <<
+3j-2                                     n= 100 vict=  43% att= 33% écart=  +10 score=104.0  <<
+3j-1                                     n= 100 vict=  40% att= 33% écart=   +7 score=100.1
+2j-2                                     n= 140 vict=  39% att= 50% écart=  -11 score= 93.9  >>
+3j-3                                     n= 100 vict=  17% att= 33% écart=  -16 score= 89.9  >>
+```
