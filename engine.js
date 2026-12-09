@@ -633,7 +633,7 @@
         os.push(opt('done', tr('Terminer')));
         const o = yield* ask(S, pid, 'pickDisco', tr('Choisir un Brevet (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
         if (o.key === 'done') break;
-        left -= o.cost; S.discoRow.splice(o.i, 1); refillDiscoRow(S);
+        left -= o.cost; S.discoRow.splice(o.i, 1); // la rangée n'est complétée qu'à la fin du tour
         yield* fileDisco(S, pid, o.id, { action: true });
       }
     }
@@ -667,7 +667,7 @@
           const id = S.fundDeck.splice(idx, 1)[0]; shuffle(S.fundDeck, S.rnd);
           yield* takeFunding(S, pid, id);
         } else {
-          S.fundRow.splice(o.i, 1); refillFundRow(S);
+          S.fundRow.splice(o.i, 1); // complétée à la fin du tour
           yield* takeFunding(S, pid, o.id);
         }
       }
@@ -801,7 +801,7 @@
         os.push(opt('wb', tr('Poser un ouvrier sur ton plateau (1 crédit + 2 bonus différents)')));
       } else os.push(opt('end', tr('Fin du tour')));
       const o = yield* ask(S, pid, 'turn', tr('Ton tour'), os, { force: true });
-      if (o.key === 'end') break;
+      if (o.key === 'end') { refillDiscoRow(S); refillFundRow(S); break; } // les rangées se complètent à la fin du tour du joueur
       if (o.key === 'fv') { used.validate = true; yield* validateFunding(S, pid, { optional: true }); continue; }
       if (o.key === 'fp') { used.promote = true; yield* promote(S, pid, { optional: true }); continue; }
       if (o.key.startsWith('fo')) { used.once = true; yield* useOnce(S, pid, o.id); continue; }
