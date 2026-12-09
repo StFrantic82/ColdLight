@@ -257,9 +257,10 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && oppView != null) { oppView = null; $('#oppmodal').classList.add('hidden'); } });
   function picks() {
     const a = G && G.ask, P = {};
-    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK', 'discoSlot', 'pickDisco', 'pickFunding', 'student', 'train', 'validate', 'promote', 'distinction', 'marker', 'pickBuild', 'penicillin', 'anyAction', 'spaceSuit'].includes(a.type)) return P;
+    if (!a || !['buildSpot', 'turn', 'cell', 'pickSpy', 'spyK', 'discoSlot', 'pickDisco', 'pickFunding', 'student', 'takeBack', 'train', 'validate', 'promote', 'distinction', 'marker', 'pickBuild', 'penicillin', 'anyAction', 'spaceSuit'].includes(a.type)) return P;
     const p = G.cfg.players[a.pid]; if (p.bot || (G.online && !G.online.mine.includes(a.pid))) return P;
     if (a.type === 'train') { const pos = G.S.players[a.pid].train.pos; a.options.forEach(o => { const n = +o.key.slice(1); if (n > 0) P['t' + (((pos + n) % 12) + 12) % 12] = o; }); return P; }
+    if (a.type === 'takeBack') { a.options.forEach(o => { P['tb' + o.ci] = o; }); return P; }
     if (a.type === 'validate') { a.options.forEach(o => { if (o.i != null) P['v' + o.i] = o; }); return P; }
     if (a.type === 'promote') { a.options.forEach(o => { if (o.ci != null) P['pr' + o.ci] = o; }); return P; }
     if (a.type === 'distinction') { a.options.forEach(o => { P['card' + 'D' + o.dist] = o; }); return P; }
@@ -282,7 +283,7 @@
     const cap = S.n + 1;
     const pw = PK['w' + ci], me = pw && G.ask.pid, C0 = CL.CITIES[ci];
     const power = pw ? Math.max(...[x => x.row === C0.row, x => x.col === C0.col].map(f => S.cities.reduce((n, cc, i) => n + (f(CL.CITIES[i]) ? cc.workers.filter(w => w === me).length : 0), 1))) + (c.build.cc != null ? 1 : 0) : 0;
-    const workers = Array.from({ length: cap }, (_, i) => { if (c.workers[i] != null) return pawn.worker(pc(c.workers[i])); const pay = i === cap - 1, nxt = pw && i === c.workers.length;
+    const workers = Array.from({ length: cap }, (_, i) => { if (c.workers[i] != null) { const tb = PK['tb' + ci]; return tb && G.ask && c.workers[i] === G.ask.pid && i === c.workers.lastIndexOf(G.ask.pid) ? '<span class="wpick pick" data-k="' + tb.key + '" title="' + esc(tb.label) + '">' + pawn.worker(pc(c.workers[i])) + '</span>' : pawn.worker(pc(c.workers[i])); } const pay = i === cap - 1, nxt = pw && i === c.workers.length;
       return '<span class="ws' + (pay ? ' pay' : '') + (nxt ? ' pick" data-k="' + pw.key : '') + '" data-tip="' + esc(nxt ? pw.label + ' · ' + t('Puissance') + ' ' + power + (c.build.cc != null ? ' (' + t('dont +1 Centre de conférence') + ')' : '') + ' ' + t('avant Influence') : pay ? '1 ' + t('crédit') : t('Emplacement d\'ouvrier')) + '">' + (nxt ? '<b>' + power + '</b>' : '') + (pay ? '<i class="wcost">' + ICN.c(-1) + '</i>' : '') + '</span>'; }).join('');
     const spies = C.spySlots.map(n => { const s = c.spies[n], k = PK['s' + n]; return s === 'X' ? '<span class="spy x" title="' + t('Emplacement bloqué') + '">✕</span>' : s == null ? '<span class="spy e">' + n + '</span>' : k ? '<span class="spyw pick" data-k="' + k.key + '" title="' + esc(k.label) + '"><img class="spy" src="' + img.spy(s) + '" alt=""><small class="paytag">' + k.cost + '</small></span>' : '<img class="spy" src="' + img.spy(s) + '" data-zoom="' + img.spy(s) + '" title="' + t('Espion niveau ') + CL.SPY[s].level + '" alt="">'; }).join('');
     const blds = ['iu', 'obs', 'cc', 'found'].map(b => '<span class="bs' + (PK['c' + ci + '_' + b] ? ' pick" data-k="' + PK['c' + ci + '_' + b] : '') + '" data-tip="' + esc(BLD_SHORT[b] + ' — ' + (c.build[b] != null ? t('construit par') + ' ' + S.players[c.build[b]].name : b === 'found' && c.foundToken ? CL.FOUND[c.foundToken].text : t('libre'))) + '">' + (c.build[b] != null ? pawn.build(pc(c.build[b]), b) : (b === 'found' && c.foundToken ? '<img src="' + img.found(c.foundToken) + '" data-zoom="' + img.found(c.foundToken) + '" title="' + esc(CL.FOUND[c.foundToken].text) + '" alt="">' : '<img class="bghost" src="img/bld/' + b + '_black.webp" alt="">')) + '</span>').join('');
@@ -469,7 +470,7 @@
     student: 'Clique un emplacement d\'étudiant en surbrillance dans une université.', pickDisco: 'Clique un Brevet en surbrillance.', pickFunding: 'Clique un Projet gouvernemental en surbrillance.',
     discoSlot: 'Clique sous ton plateau l\'emplacement en surbrillance où poser le Brevet.', buildSpot: 'Clique un emplacement en surbrillance.', cell: 'Clique une case de ta cellule en surbrillance.',
     pickSpy: 'Clique un espion en surbrillance.', spyK: 'Clique un espion en surbrillance.', train: 'Clique l\'arrêt en surbrillance où amener ton train.', validate: 'Clique un Projet en surbrillance sur ton plateau.',
-    promote: 'Clique l\'étudiant en surbrillance à promouvoir.', distinction: 'Clique une Distinction en surbrillance.', marker: 'Clique un emplacement de marqueur en surbrillance.',
+    promote: 'Clique l\'étudiant en surbrillance à promouvoir.', takeBack: 'Clique l\'ouvrier en surbrillance à reprendre.', distinction: 'Clique une Distinction en surbrillance.', marker: 'Clique un emplacement de marqueur en surbrillance.',
     pickBuild: 'Clique sur ton plateau le bâtiment en surbrillance à construire.', penicillin: 'Clique sur ton plateau le bâtiment en surbrillance à construire.', anyAction: 'Clique une action en surbrillance.', spaceSuit: 'Clique une université en surbrillance.' };
   // Boutons-icônes (le texte n'apparaît qu'au survol)
   function iconBtn(ask, o, small) {

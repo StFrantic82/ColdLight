@@ -396,7 +396,15 @@
     log(S, pid, tr('complète la colonne ') + (j + 1) + tr(' de sa cellule'));
     if (j === 0) yield* placeStudent(S, pid, { free: true });
     if (j === 1) yield* validateFunding(S, pid, { free: true });
-    if (j === 2) { p.workers++; log(S, pid, tr('reprend un ouvrier')); }
+    if (j === 2) { // reprendre un de ses ouvriers posés en ville (il quitte la ville et pourra rejouer)
+      const os = S.cities.map((c, ci) => c.workers.includes(pid) ? opt('r' + ci, tr('Reprendre l\'ouvrier de ') + CITIES[ci].name, { ci }) : null).filter(Boolean);
+      if (os.length) {
+        const o = yield* ask(S, pid, 'takeBack', tr('Reprendre un de tes ouvriers'), os, { force: true });
+        const w = S.cities[o.ci].workers; w.splice(w.lastIndexOf(pid), 1);
+        log(S, pid, tr('reprend son ouvrier à ') + CITIES[o.ci].name);
+      } else log(S, pid, tr('reprend un ouvrier'));
+      p.workers++;
+    }
     if (j === 3) { p.mediaVal = 2; log(S, pid, tr('retourne son marqueur Média sur +2')); }
   }
   function* captureWithKnowledge(S, pid, discount) {

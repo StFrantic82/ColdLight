@@ -318,3 +318,6 @@ Diagnostic (12 parties) : les 3 conditions réunies dans 14 % des tours, mais ja
 Correctif : `oneStep` joue la fin de l'action avant d'évaluer les choix `spendInf` et `pickBuild` ; nouvelle feature `foundPlan` (avancement des 3 conditions) ; poids par défaut foundPlan 15, found 15 (bots-weights.js).
 Nouveau bot vs ancien (Expert, 2 × 40 parties) : correctif seul 47,5–55 % de victoires, 104,1/99,7 et 101,7/102,5 PV ; avec poids Foundation 42,5–52,5 %, 102,3/103,7 et 101,4/101,2 PV ; Foundation construite dans 23–28 % des parties (ancien : 5–15 %), sans perte de points (avant correctif, viser la Foundation coûtait 5 à 11 PV).
 Réglage du poids Foundation (bot poussé vs bot par défaut 15/15, 2 × 40 parties) : total 20/20 → 45–47,5 % de victoires, Foundation 17–30 %, ±3 PV ; total 30/30 → 35–40 %, Foundation 30–42 %, −5 à −7 PV ; total 45/45 → 35–40 %, −5 à −8,5 PV. 15/15 reste le meilleur compromis. Constructeurs de Foundation : +10 à +17 PV par rapport aux autres joueurs.
+
+### Bonus de colonne de la cellule (9 déc.)
+Colonne 1 : étudiant gratuit · 2 : valider un Projet sans condition · 3 : reprendre un ouvrier (corrigé : l'ouvrier quitte vraiment sa ville, au choix du joueur, puis rejoue ; avant, le jeu ajoutait seulement un ouvrier en main) · 4 : marqueur Média sur +2. Vérifié par `tests/columns.js` (114 contrôles, 0 échec).
