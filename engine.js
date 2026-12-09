@@ -183,7 +183,7 @@
       case 'anyBonus': return yield* anyBonus(S, pid, 1);
       case 'twoDifferentBonuses': return yield* anyBonus(S, pid, 2, true);
       case 'anyAction': return yield* anyAction(S, pid, +arg);
-      case 'takeBackWorker': p.workers++; log(S, pid, tr('reprend un ouvrier')); return;
+      case 'takeBackWorker': return yield* takeBackWorker(S, pid);
       case 'captureSpyWithKnowledge': return yield* captureWithKnowledge(S, pid, 0);
       case 'deanUniversityBonus': {
         const u = S.univ[S.dean]; if (UNIV[u.id].activation === 'deanUniversityBonus') return;
@@ -351,10 +351,11 @@
   }
 
   // ---------- Espions ----------
-  function spyCost(S, pid, ci, spyId) {
+  function spyCost(S, pid, ci, spyId, espAction) {
     let lvl = SPY[spyId].level;
     const iu = S.cities[ci].build.iu;
-    if (iu != null) lvl -= hasDisco(P(S, iu), 23) ? 2 : 1;
+    // Pulsed X-Ray : TES Intelligence Units réduisent de 2, seulement pendant TON action Contre-espionnage
+    if (iu != null) lvl -= iu === pid && espAction && hasDisco(P(S, pid), 23) ? 2 : 1;
     return Math.max(0, lvl - RULES.spyDiscount);
   }
   const addCost = (a, b) => { const r = Object.assign({}, a || {}); for (const k in b || {}) r[k] = (r[k] || 0) + b[k]; return r; };
@@ -396,16 +397,19 @@
     log(S, pid, tr('complète la colonne ') + (j + 1) + tr(' de sa cellule'));
     if (j === 0) yield* placeStudent(S, pid, { free: true });
     if (j === 1) yield* validateFunding(S, pid, { free: true });
-    if (j === 2) { // reprendre un de ses ouvriers posés en ville (il quitte la ville et pourra rejouer)
-      const os = S.cities.map((c, ci) => c.workers.includes(pid) ? opt('r' + ci, tr('Reprendre l\'ouvrier de ') + CITIES[ci].name, { ci }) : null).filter(Boolean);
-      if (os.length) {
-        const o = yield* ask(S, pid, 'takeBack', tr('Reprendre un de tes ouvriers'), os, { force: true });
-        const w = S.cities[o.ci].workers; w.splice(w.lastIndexOf(pid), 1);
-        log(S, pid, tr('reprend son ouvrier à ') + CITIES[o.ci].name);
-      } else log(S, pid, tr('reprend un ouvrier'));
-      p.workers++;
-    }
+    if (j === 2) yield* takeBackWorker(S, pid);
     if (j === 3) { p.mediaVal = 2; log(S, pid, tr('retourne son marqueur Média sur +2')); }
+  }
+  // Reprendre un de ses ouvriers posés en ville : il quitte la ville et pourra rejouer cette décennie
+  function* takeBackWorker(S, pid) {
+    const p = P(S, pid);
+    const os = S.cities.map((c, ci) => c.workers.includes(pid) ? opt('r' + ci, tr('Reprendre l\'ouvrier de ') + CITIES[ci].name, { ci }) : null).filter(Boolean);
+    if (os.length) {
+      const o = yield* ask(S, pid, 'takeBack', tr('Reprendre un de tes ouvriers'), os, { force: true });
+      const w = S.cities[o.ci].workers; w.splice(w.lastIndexOf(pid), 1);
+      log(S, pid, tr('reprend son ouvrier à ') + CITIES[o.ci].name);
+    } else log(S, pid, tr('reprend un ouvrier'));
+    p.workers++;
   }
   function* captureWithKnowledge(S, pid, discount) {
     const p = P(S, pid);
@@ -636,7 +640,7 @@
     if (action === 'espionage') {
       let left = ap;
       while (true) {
-        const os = availableSpies(S).map(sp => ({ sp, cost: spyCost(S, pid, sp.ci, sp.id) })).filter(x => x.cost <= left && cellSlots(S, pid, x.sp.id).length)
+        const os = availableSpies(S).map(sp => ({ sp, cost: spyCost(S, pid, sp.ci, sp.id, true) })).filter(x => x.cost <= left && cellSlots(S, pid, x.sp.id).length)
           .map(x => opt('s' + x.sp.n, tr('Espion niv. ') + SPY[x.sp.id].level + tr(' à ') + CITIES[x.sp.ci].name + ' (' + x.cost + tr(' pt)'), x));
         if (!os.length) break;
         os.push(opt('done', tr('Terminer')));
