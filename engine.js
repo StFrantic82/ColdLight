@@ -828,8 +828,10 @@
     }
     // Guerre froide
     const tot = S.players.map(p => p.spyDecade), lo = Math.min(...tot), hi = Math.max(...tot);
+    if (lo !== hi) { // égalité totale : rien ne se passe
     S.players.forEach(p => { if (p.spyDecade === lo) { if (p.media > 0) addMedia(S, p.id, -1); else addVp(S, p.id, -2, tr('Guerre froide')); } });
     S.players.forEach(p => { if (p.spyDecade === hi) { if (p.media < 5) addMedia(S, p.id, 1); else addVp(S, p.id, 2, tr('Guerre froide')); } });
+    }
     // Impact scientifique
     S.cities.forEach((c, ci) => {
       const t = IMPACT[c.impact]; if (t.decade !== DECADES[d]) return;
@@ -964,6 +966,7 @@
     if (g.vp) addVp(S, pid, g.vp, tr('départ'));
     const ci = S.univ.findIndex(u => u.id === c.start);
     S.univ[ci].slots[4] = pid; p.students--;
+    { const b = slotBonus(S, ci, 4); if (b) yield* gainFoundationOr(S, pid, b, tr('emplacement d\'étudiant')); } // bonus de l'emplacement 4 (La Sorbonne −2 PV, Melbourne +2 crédits)
     p.fundings.push({ id: c.fund, v: false });
     yield* gain(S, pid, { [FUND_BONUS[FUND[c.fund].type]]: 1 }, tr('Financement de départ'));
     p.train.tile = c.train;
