@@ -472,14 +472,14 @@
     log(S, pid, tr('valide « ') + f.name + ' »');
     if (f.reward === 'distinction') yield* takeDistinction(S, pid);
     const same = p.fundings.filter(x => x.v && FUND[x.id].type === f.type).length;
-    if (same >= 3 && !p.fundMarker) { p.fundMarker = true; yield* placeMarker(S, pid, 'Projet gouvernemental'); }
+    if (same >= 3 && !p.fundMarker) { p.fundMarker = true; yield* placeMarker(S, pid, tr('Projet gouvernemental'), tr('Tu as validé 3 Projets gouvernementaux du même type : tu places ton marqueur Projet gouvernemental dans une ville. Il te donne +1 d\'Impact dans cette ville jusqu\'à la fin de la partie.')); }
     return true;
   }
-  function* placeMarker(S, pid, what) {
+  function* placeMarker(S, pid, what, why) {
     const cap = S.n === 2 ? 1 : 2;
     const os = S.cities.map((c, ci) => ({ c, ci })).filter(({ c }) => c.markers.length < cap).map(({ ci }) => opt('m' + ci, CITIES[ci].name, { ci }));
     if (!os.length) return;
-    const o = yield* ask(S, pid, 'marker', tr('Placer ton marqueur ') + what + tr(' (+1 Impact dans la ville)'), os, { force: true });
+    const o = yield* ask(S, pid, 'marker', why || (tr('Placer ton marqueur ') + what + tr(' (+1 Impact dans la ville)')), os, { force: true });
     S.cities[o.ci].markers.push(pid);
     log(S, pid, tr('place son marqueur ') + what + tr(' à ') + CITIES[o.ci].name);
   }
@@ -512,7 +512,7 @@
       if (link) for (let m = 0; m < mult; m++) yield* gain(S, pid, link, tr('connexion de Brevets'));
     }
     yield* discoImmediate(S, pid, id);
-    if (discoCards(p).length === 4 && !p.patentMarker) { p.patentMarker = true; yield* placeMarker(S, pid, tr('Brevet')); }
+    if (discoCards(p).length === 4 && !p.patentMarker) { p.patentMarker = true; yield* placeMarker(S, pid, tr('Brevet'), tr('Tu as 4 Brevets : tu places ton marqueur Brevet dans une ville. Il te donne +1 d\'Impact dans cette ville jusqu\'à la fin de la partie.')); }
     if (DISCO[id].type === 'instant' && id !== 33) yield* doAction(S, pid, INSTANT_ACTION[id], discoCards(p).length, { fixed: true });
   }
   function* discoImmediate(S, pid, id) {

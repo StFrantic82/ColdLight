@@ -427,6 +427,10 @@
       (i < 5 && LINK[i] ? '<span class="link' + (i === 2 ? ' wide' : '') + '" title="' + esc(t('Bonus de connexion') + ' ' + (i + 1) + '–' + (i + 2) + ' : ' + [t('aucun'), '+1 Influence', t('avancer le train de 1'), t('Média +1'), '+3 ' + t('PV')][i]) + '">' + LINK[i] + '</span>' : '') + '</div>').join('');
     return '<div class="pb ' + p.color + (active ? ' active' : '') + '">' +
       '<div class="pbhead"><span class="nm">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (active ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span>' +
+      (() => { const same = Math.max(0, ...Object.values(p.fundings.filter(x => x.v).reduce((m, x) => (m[CL.FUND[x.id].type] = (m[CL.FUND[x.id].type] || 0) + 1, m), {}))), nd = p.disco.filter(x => x != null).length;
+        const chip = (done, n, max, lab, tip) => '<span class="mchip' + (done ? ' done' : '') + '" data-tip="' + esc(tip) + '" style="--pc:' + PC[p.color] + '"><i></i>' + lab + ' ' + (done ? '✓' : Math.min(n, max) + '/' + max) + '</span>';
+        return '<span class="mchips">' + chip(p.fundMarker, same, 3, t('Marqueur Projet'), t('Marqueur Projet gouvernemental : quand tu as validé 3 Projets gouvernementaux du même type (même couleur), tu le places dans une ville : +1 d\'Impact dans cette ville jusqu\'à la fin de la partie.')) +
+          chip(p.patentMarker, nd, 4, t('Marqueur Brevet'), t('Marqueur Brevet : quand tu as 4 Brevets, tu le places dans une ville : +1 d\'Impact dans cette ville jusqu\'à la fin de la partie. Il partage les emplacements avec le marqueur Projet gouvernemental.')) + '</span>'; })() +
       '</div>' +
       '<div class="tabs">' + tabs + '</div>' +
       (() => { const PB2 = picks().board, mine = PB2 && G.ask.pid === p.id; return '<div class="board' + (mine ? ' pick" data-k="wb" title="' + esc(t('1 crédit + 2 bonus')) : '') + '"><img src="img/pboard_' + p.color + '.webp" alt="' + t('Plateau de ') + esc(p.name) + '">' + ov + (mine ? '<span class="picklab">' + t('Poser un ouvrier ici') + ' · ' + t('1 crédit + 2 bonus') + '</span>' : '') + '</div>'; })() +
