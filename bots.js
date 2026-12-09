@@ -65,6 +65,16 @@
     f.res4 = (p.k + p.b + 2 * p.c) / 4;
     f.espAct = (p.acts && p.acts.espionage) || 0; // poids 0 par défaut (variante « espion »)
     f.found = p.built.found || 0; f.notHigh = CL.notLevel(p) >= 4 ? 1 : 0; f.foundRdy = p.built.found ? 0 : Math.min(p.b, 4) / 4 + (p.c >= 1 ? .25 : 0); // poids 0 par défaut (variante « Foundation »)
+    // Plan Foundation : 3 conditions (Notoriété 4, 4 blueprints + 1 crédit — les crédits remplacent les blueprints —, 4 points d'action sur la Construction)
+    f.foundPlan = 0;
+    if (!p.built.found && S.decade < 3) {
+      const bi = S.cities.findIndex(c => c.action === 'build'), C0 = CL.CITIES[bi], c0 = S.cities[bi];
+      const line = f2 => S.cities.reduce((n, c, i) => n + (f2(CL.CITIES[i]) ? c.workers.filter(w => w === pid).length : 0), 0);
+      const ap = 1 + Math.max(line(x => x.row === C0.row), line(x => x.col === C0.col)) + (c0.build.cc != null ? 1 : 0) + p.inf;
+      const freeSlot = c0.workers.length < S.n + 1 && S.cities.some(c => c.build.found == null);
+      const res = Math.min(1, (Math.min(p.b, 4) + Math.max(0, Math.min(p.c - 1, 4 - Math.min(p.b, 4)))) / 4) * (p.c >= 1 ? 1 : .7);
+      f.foundPlan = (Math.min(CL.notLevel(p), 4) / 4) * res * (freeSlot ? Math.min(1, ap / 4) : .5);
+    }
     return f;
   }
   function raw(S, pid, w) { if (w.byDecade) w = w.byDecade[Math.min(2, S.decade)]; const f = feats(S, pid); let v = 0; for (const k in f) if (w[k]) v += f[k] * w[k]; return v; }
@@ -89,12 +99,20 @@
     if (a.type === 'train') return os[0].key; // le plus loin
     return null;
   }
-  function oneStep(h, pid, w) {
+  // Décisions dont l'intérêt n'apparaît qu'à la fin de l'action (dépenser de l'Influence pour atteindre 4 points, choisir le bâtiment) :
+  // on joue la suite de l'action avant d'évaluer, sinon le bot ne « voit » jamais la Foundation.
+  const LOOK = { spendInf: 1, pickBuild: 1 };
+  function oneStep(h, pid, w, depth = 0) {
     const os = h.ask.options; if (os.length === 1) return os[0].key;
     const ob = obvious(h.ask); if (ob) return ob;
+    const look = !depth && LOOK[h.ask.type];
     let best = os[0].key, bv = -Infinity;
     for (const o of os) {
-      let v; try { v = value(new CL.Game(h.cfg, h.moves.concat([o.key])).S, pid, w); } catch (e) { v = -Infinity; }
+      let v; try {
+        const hh = new CL.Game(h.cfg, h.moves.concat([o.key]));
+        if (look) { let n = 0; while (hh.ask && hh.ask.pid === pid && hh.ask.type !== 'turn' && n++ < 15) hh.choose(oneStep(hh, pid, w, 1)); }
+        v = value(hh.S, pid, w);
+      } catch (e) { v = -Infinity; }
       if (v > bv) { bv = v; best = o.key; }
     }
     return best;

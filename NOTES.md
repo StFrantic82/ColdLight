@@ -312,3 +312,8 @@ Features ajoutées (poids 0 par défaut) : `found` (Foundation construite), `not
 | found 100, notHigh 15, foundRdy 10, inf 1 (2 séries) | 20–28 % | 35–42,5 % | 87–96 / 98–101 |
 Joueurs ayant construit la Foundation (23 cas, dernière ligne) : 104 PV en moyenne contre 94 pour les autres (+10). Le frein est l'accès (Notoriété 4 + 4 points d'action sur Construction + 4 blueprints + 1 crédit) : viser la Foundation coûte plus que ce qu'elle rapporte quand on échoue.
 Ordre de choix des combinaisons de départ : déjà en ordre inverse du tour (règle EN et moteur).
+
+### Bot : apprendre à construire la Foundation (9 déc.)
+Diagnostic (12 parties) : les 3 conditions réunies dans 14 % des tours, mais jamais construite. Cause : dans la simulation de la suite de l'action, chaque sous-choix était évalué à 1 coup ; dépenser de l'Influence paraissait une perte, donc les 4 points n'étaient jamais atteints.
+Correctif : `oneStep` joue la fin de l'action avant d'évaluer les choix `spendInf` et `pickBuild` ; nouvelle feature `foundPlan` (avancement des 3 conditions) ; poids par défaut foundPlan 15, found 15 (bots-weights.js).
+Nouveau bot vs ancien (Expert, 2 × 40 parties) : correctif seul 47,5–55 % de victoires, 104,1/99,7 et 101,7/102,5 PV ; avec poids Foundation 42,5–52,5 %, 102,3/103,7 et 101,4/101,2 PV ; Foundation construite dans 23–28 % des parties (ancien : 5–15 %), sans perte de points (avant correctif, viser la Foundation coûtait 5 à 11 PV).
