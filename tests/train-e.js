@@ -10,6 +10,15 @@ const SETS = {
   v3: { a: { impact: 2, extraMove: 0, immediate: { c: 2, inf: 2 } }, b: { impact: 3, extraMove: 0, immediate: { k: 2 } }, c: { impact: 2, extraMove: 1 },
         d: { impact: 1, extraMove: 1, immediate: { b: 2 } }, e: { impact: 1, extraMove: 1, immediate: { train: 2 } } },
 };
+const L1SETS = {
+  w1: { a: { impact: 3, extraMove: 0, immediate: { vp: 3 } }, b: { impact: 3, extraMove: 0, immediate: { c: 1 } }, c: { impact: 2, extraMove: 3 },
+        d: { impact: 2, extraMove: 2, immediate: { inf: 2 } }, e: { impact: 3, extraMove: 1 } },
+  w2: { a: { impact: 3, extraMove: 0, immediate: { vp: 3 } }, b: { impact: 3, extraMove: 0, immediate: { c: 1 } }, c: { impact: 2, extraMove: 3, immediate: { k: 2 } },
+        d: { impact: 2, extraMove: 2, immediate: { inf: 2 } }, e: { impact: 3, extraMove: 1, immediate: { k: 1 } } },
+  w3: { a: { impact: 3, extraMove: 0, immediate: { vp: 3 } }, b: { impact: 3, extraMove: 0, immediate: { c: 1 } }, c: { impact: 2, extraMove: 3, immediate: { k: 2 } },
+        d: { impact: 2, extraMove: 2, immediate: { inf: 2 } }, e: { impact: 3, extraMove: 1, immediate: { k: 2, inf: 1 } } },
+};
+if (process.env.TL) for (const [id, t] of Object.entries(L1SETS[process.env.TL])) { const x = CL.TRAIN_L1[id]; delete x.immediate; Object.assign(x, t); }
 if (process.env.TV) for (const [id, t] of Object.entries(SETS[process.env.TV])) { const x = CL.TRAIN_START[id]; delete x.immediate; Object.assign(x, t); }
 for (let k = 0; k < (n || 20); k++) {
   const g = new CL.Game({ seed: (s0 || 5000) + k, players: [0, 1].map(i => ({ name: 'P' + i, bot: LV })), fifthType: 'income', firstGame: true });

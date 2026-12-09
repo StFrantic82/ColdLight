@@ -139,7 +139,7 @@
       '</tbody></table></div>';
   }
   const trainLabel = (lvl1) => k => { const d = (lvl1 ? root.CL.TRAIN_L1 : root.CL.TRAIN_START)[k]; if (!d) return { text: k };
-    const im = d.immediate ? Object.entries(d.immediate).map(([r, v]) => '+' + v + ' ' + (r === 'vp' ? t('PV') : (root.CL.RES_NAMES[r] || r))).join(', ') : '';
+    const im = d.immediate ? Object.entries(d.immediate).map(([r, v]) => (r === 'train' ? t('train +') + v : '+' + v + ' ' + (r === 'vp' ? t('PV') : (root.CL.RES_NAMES[r] || r)))).join(', ') : '';
     return { text: k.toUpperCase() + ' · ' + t('Impact') + ' ×' + d.impact + (d.extraMove ? ' · +' + d.extraMove + ' ' + t('déplacement') : '') + (im ? ' · ' + im : ''), sort: k, img: 'img/train/' + (lvl1 ? 'l' : 's') + k + '.webp' }; };
   const fundLabel = k => ({ text: (String(k)[0] === 'S' ? k + ' · ' : '#' + k + ' · ') + (root.CL.FUND[k] ? root.CL.FUND[k].name : k), sort: String(k)[0] === 'S' ? 'S' + k : String(k).padStart(3, '0'), img: 'img/fund/' + k + '.webp' });
   const note2 = s => '<p class="muted small">' + esc(t(s)) + '</p>';

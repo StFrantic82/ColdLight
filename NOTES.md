@@ -172,3 +172,9 @@ Duels E contre une autre tuile : 60 % de victoires, +10,1 PV. E + Logistique ≥
 v3 : A Impact 2, +2 crédits +2 Influence · B Impact 3, +2 savoir · C Impact 2, +1 déplacement · D Impact 1, +1 déplacement, +2 blueprints · E Impact 1, +1 déplacement, avancer le train de 2 à la pose.
 Résultat sur 240 parties (480 joueurs) : A 47 % / 96,9 · B 50 % / 95,4 · C 50 % / 95,2 · D 51 % / 97,3 · E 53 % / 97,8 (actuel : A 45 · B 42 · C 59 · D 47 · E 60 %, E 104 PV).
 Essais intermédiaires : v1 (A +2c+1inf, D +2b+1c) → A 38 %, D 59 % ; v2 (E avance de 3) → E 65 %.
+
+### Tuiles Train appliquées (9 déc.)
+Départ (v3) : A Impact 2 +2 crédits +2 Influence · B Impact 3 +2 savoir · C Impact 2 +1 dépl. · D Impact 1 +1 dépl. +2 blueprints · E Impact 1 +1 dépl., avance le train de 2 à la pose.
+Niveau 1 (w2) : A Impact 3 +3 PV · B Impact 3 +1 crédit · C Impact 2 +3 dépl. +2 savoir · D Impact 2 +2 dépl. +2 Influence · E Impact 3 +1 dépl. +1 savoir.
+Mesures niveau 1 (joueurs qui l'ont prise, moyenne ≈ 62 % de victoires car il faut avoir bouclé un tour) — avant : A 58 · B 77 · C 25 (4 prises) · D 27 (11) · E 47 ; w2 : A 61 · B 65 · C 59 · D 63 · E 47 (19 prises). w3 (E +2 savoir +1 Inf.) : E 78 %, trop fort.
+Visuels régénérés par `python3 tools/train-tiles.py` (recompose les éléments des tuiles d'origine ; HD dans assets/train/generated). Google Sheet mis à jour (onglets Train starting / Train level 1).
