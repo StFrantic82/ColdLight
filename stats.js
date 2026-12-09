@@ -11,15 +11,15 @@
   const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Projets gouvernementaux non validés' };
   const META = ['tr', 'st', 'sf', 'l1', 'fu', 'fv', 'dist', 'prof', 'cc', 'stud', 'spies', 'rows', 'bld', 'laps', 'not', 'inf', 'dec', 'bt'];
   let sec = 'ov';
-  let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'expert', c: '30' }, view = { n: 'all', l: 'expert' };
+  let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'expert', c: '30' }, view = { n: 'all', l: 'expert', src: 'ia' };
   // Résultats du laboratoire gardés d'une session à l'autre (format compact, 3000 parties max)
   const LABK = 'coldlight-lab', LABMAX = 3000;
   function packOne(r, level) {
     const keys = []; const ki = k => { let i = keys.indexOf(k); if (i < 0) { keys.push(k); i = keys.length - 1; } return i; };
-    return { n: r.n, l: level, o: r.seat, w: r.winners, s: r.scores.map(x => COMP.map(c => x[c]).concat(x.total)), d: r.disco, k: keys, x: r.src.map(o => Object.entries(o).map(([k, v]) => [ki(k), v])), a: r.acts ? r.acts.map(o => ACTS.map(k => o[k] || 0)) : null, f: r.first ? r.first.map(l => l.map(k => ACTS.indexOf(k))) : null, m: r.meta ? r.meta.map(o => META.map(k => o[k])) : null, g: r.univ ? [r.fifth === 'income' ? 1 : 0, r.univ] : null };
+    return { n: r.n, l: level, o: r.seat, w: r.winners, s: r.scores.map(x => COMP.map(c => x[c]).concat(x.total)), d: r.disco, k: keys, x: r.src.map(o => Object.entries(o).map(([k, v]) => [ki(k), v])), a: r.acts ? r.acts.map(o => ACTS.map(k => o[k] || 0)) : null, f: r.first ? r.first.map(l => l.map(k => ACTS.indexOf(k))) : null, m: r.meta ? r.meta.map(o => META.map(k => o[k])) : null, g: r.univ ? [r.fifth === 'income' ? 1 : 0, r.univ] : null, h: r.hb || null };
   }
   function unpack(c) {
-    return { n: c.n, level: c.l, seat: c.o, winners: c.w, scores: c.s.map(a => { const o = { total: a[6] }; COMP.forEach((k, i) => o[k] = a[i]); return o; }), disco: c.d, src: c.x.map(arr => Object.fromEntries(arr.map(([i, v]) => [c.k[i], v]))), acts: c.a ? c.a.map(a => Object.fromEntries(ACTS.map((k, i) => [k, a[i]]))) : null, first: c.f ? c.f.map(l => l.map(i => ACTS[i])) : null, meta: c.m ? c.m.map(a => Object.fromEntries(META.map((k, i) => [k, a[i]]))) : null, fifth: c.g ? (c.g[0] ? 'income' : 'instant') : null, univ: c.g ? c.g[1] : null };
+    return { n: c.n, level: c.l, seat: c.o, winners: c.w, scores: c.s.map(a => { const o = { total: a[6] }; COMP.forEach((k, i) => o[k] = a[i]); return o; }), disco: c.d, src: c.x.map(arr => Object.fromEntries(arr.map(([i, v]) => [c.k[i], v]))), acts: c.a ? c.a.map(a => Object.fromEntries(ACTS.map((k, i) => [k, a[i]]))) : null, first: c.f ? c.f.map(l => l.map(i => ACTS[i])) : null, meta: c.m ? c.m.map(a => Object.fromEntries(META.map((k, i) => [k, a[i]]))) : null, fifth: c.g ? (c.g[0] ? 'income' : 'instant') : null, univ: c.g ? c.g[1] : null, hb: c.h || null };
   }
   function loadLab() { try { return (JSON.parse(localStorage.getItem(LABK)) || []).map(unpack); } catch (e) { return []; } }
   let saved = null;
@@ -33,6 +33,7 @@
 
   // ---------- Historique ----------
   function record(S, cfg) {
+    try { if (root.CLLab && root.CLLab.summarize) { const r = root.CLLab.summarize(S); r.hb = S.players.map(p => p.bot ? 0 : 1); persist([r], 'human'); } } catch (e) { }
     const h = store.get(HIST) || [];
     h.unshift({ at: Date.now(), n: S.n, players: S.players.map((p, i) => ({ name: p.name, color: p.color, bot: p.bot || null, s: S.scores[i] })), winners: S.winners });
     store.set(HIST, h.slice(0, 200));
@@ -63,13 +64,15 @@
       '<button class="primary" id="lab-go">' + esc(running ? t('Arrêter') : t('Lancer la simulation')) + '</button><span id="lab-p" class="muted"></span></div>';
     const all = savedAll();
     const filt = '<div class="labf labv"><span class="lablab">' + esc(t('Afficher')) + '</span><div class="seg sm" id="lv-n">' + ['all', '2', '3', '4'].map(v => '<button type="button" data-v="' + v + '" class="' + (view.n === v ? 'on' : '') + '">' + (v === 'all' ? esc(t('Tous')) : v + ' j.') + '</button>').join('') + '</div>' +
-      '<span class="muted">' + all.filter(r => r.level === 'expert').length + ' / ' + LABMAX + ' ' + esc(t('parties enregistrées')) + '</span>' + (all.length ? '<button id="lab-clear" class="minor2">' + esc(t('Effacer')) + '</button>' : '') + '</div>';
+      '<div class="seg sm" id="lv-src">' + [['ia', 'Parties IA'], ['human', 'Parties humaines'], ['all', 'Toutes']].map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (view.src === v ? 'on' : '') + '">' + esc(t(l)) + '</button>').join('') + '</div>' +
+      '<span class="muted">' + all.filter(r => r.level === 'expert').length + ' ' + esc(t('IA')) + ' · ' + all.filter(r => r.level === 'human').length + ' ' + esc(t('humaines')) + ' (' + LABMAX + ' max)</span>' + (all.length ? '<button id="lab-clear" class="minor2">' + esc(t('Effacer')) + '</button>' : '') + '</div>';
     return form + filt + '<div id="lab-r">' + labResults() + '</div>';
   }
   function bar(v, max, label, val, color) {
     return '<div class="br"><span class="bl2">' + esc(label) + '</span><span class="bt"><i style="width:' + Math.max(0, v / max * 100).toFixed(1) + '%;' + (color ? 'background:' + color : '') + '"></i></span><b>' + esc(val) + '</b></div>';
   }
-  function filtered() { return savedAll().concat(running ? results : []).filter(r => r.level === 'expert').filter(r => (view.n === 'all' || r.n === +view.n) && (view.l === 'all' || r.level === view.l)); }
+  const srcOk = r => view.src === 'all' ? (r.level === 'expert' || r.level === 'human') : view.src === 'human' ? r.level === 'human' : r.level === 'expert';
+  function filtered() { return savedAll().concat(running ? results : []).filter(srcOk).filter(r => (view.n === 'all' || r.n === +view.n) && (view.l === 'all' || r.level === view.l || r.level === 'human')); }
   function byCount(list) {
     const rows = [2, 3, 4].map(n => { const L = list.filter(r => r.n === n); if (!L.length) return ''; const A = root.CLLab.aggregate(L);
       return '<tr><td data-sort="' + n + '">' + n + ' ' + esc(t('joueurs')) + '</td><td>' + L.length + '</td><td>' + (A.total / A.players).toFixed(1) + '</td><td>' + A.best + '</td>' + COMP.map(c => '<td>' + ((A.comp[c] || 0) / A.players).toFixed(1) + '</td>').join('') + '</tr>'; }).join('');
@@ -259,7 +262,7 @@
     enhanceTables();
     if (tab === 'lab') {
       $('#lab-go').onclick = startLab;
-      ['n', 'l'].forEach(k => document.querySelectorAll('#lv-' + k + ' button').forEach(b => b.onclick = () => { view[k] = b.dataset.v; render(); }));
+      ['n', 'l', 'src'].forEach(k => document.querySelectorAll('#lv-' + k + ' button').forEach(b => b.onclick = () => { view[k] = b.dataset.v; render(); }));
       if ($('#lab-clear')) $('#lab-clear').onclick = () => { try { localStorage.removeItem(LABK); } catch (e) { } saved = []; render(); };
       ['n', 'l', 'c'].forEach(k => document.querySelectorAll('#lab-' + k + ' button').forEach(b => b.onclick = () => { if (running) return; prm[k] = b.dataset.v; render(); }));
       if (running) $('#lab-p').textContent = results.length + ' …';

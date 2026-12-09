@@ -6,7 +6,11 @@
   function playOne(n, level, seed) {
     const g = new CL.Game({ seed, players: Array.from({ length: n }, (_, i) => ({ name: 'B' + i, bot: level })) });
     while (g.ask) g.choose(B.pick(g, level));
-    const S = g.S, src = S.players.map(() => ({}));
+    return summarize(g.S);
+  }
+  // Résumé compact d'une partie terminée (simulée ou jouée)
+  function summarize(S) {
+    const n = S.n, src = S.players.map(() => ({}));
     S.log.forEach(l => { if (l.pid == null) return; const m = l.msg.match(/^([+-]?\d+) (?:PV|VP|SP) \((.*)\)$/); if (m) { const k = m[2].replace(/ (Nord|Sud|Centre)-(Ouest|Est)$/, ''); src[l.pid][k] = (src[l.pid][k] || 0) + +m[1]; } });
     // Profil détaillé de chaque joueur (départ, cartes, jeu)
     const dec = S.players.map(() => [0, 0, 0]);
@@ -42,6 +46,7 @@
     return A;
   }
   const LAB = { playOne, aggregate };
+  LAB.summarize = summarize;
   if (isNode) module.exports = LAB; else root.CLLab = LAB;
   // Mode Worker
   if (typeof importScripts !== 'undefined' && typeof document === 'undefined') {
