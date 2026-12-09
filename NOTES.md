@@ -300,3 +300,15 @@ S2+                                      n=  85 vict=  35% att= 41% écart=   -6
 2j-2                                     n= 140 vict=  39% att= 50% écart=  -11 score= 93.9  >>
 3j-3                                     n= 100 vict=  17% att= 33% écart=  -16 score= 89.9  >>
 ```
+
+### Foundation : bots poussés à la construire (`tests/bias-duel.js`, Expert, 2 j., 40 parties par ligne)
+Features ajoutées (poids 0 par défaut) : `found` (Foundation construite), `notHigh` (Notoriété ≥ 4), `foundRdy` (blueprints/crédit prêts).
+| Bonus de poids | Foundation construite (bot poussé) | victoires | score poussé / standard |
+|---|---|---|---|
+| found 20, notHigh 6, foundRdy 3 | 15 % | 37,5 % | 96,0 / 99,3 |
+| found 30, notHigh 10, foundRdy 5 | 7 % | 45 % | 95,0 / 99,6 |
+| found 40, notHigh 15, foundRdy 8 | 7 % | 42,5 % | 96,2 / 104,6 |
+| notHigh 10 seul | 5 % | 45 % | 100,1 / 101,0 |
+| found 100, notHigh 15, foundRdy 10, inf 1 (2 séries) | 20–28 % | 35–42,5 % | 87–96 / 98–101 |
+Joueurs ayant construit la Foundation (23 cas, dernière ligne) : 104 PV en moyenne contre 94 pour les autres (+10). Le frein est l'accès (Notoriété 4 + 4 points d'action sur Construction + 4 blueprints + 1 crédit) : viser la Foundation coûte plus que ce qu'elle rapporte quand on échoue.
+Ordre de choix des combinaisons de départ : déjà en ordre inverse du tour (règle EN et moteur).

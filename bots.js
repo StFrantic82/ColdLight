@@ -64,6 +64,7 @@
     f.distPot = p.distinctions.reduce((a, t) => a + Math.min(6, CL.distValue(S, pid, t)), 0);
     f.res4 = (p.k + p.b + 2 * p.c) / 4;
     f.espAct = (p.acts && p.acts.espionage) || 0; // poids 0 par défaut (variante « espion »)
+    f.found = p.built.found || 0; f.notHigh = CL.notLevel(p) >= 4 ? 1 : 0; f.foundRdy = p.built.found ? 0 : Math.min(p.b, 4) / 4 + (p.c >= 1 ? .25 : 0); // poids 0 par défaut (variante « Foundation »)
     return f;
   }
   function raw(S, pid, w) { if (w.byDecade) w = w.byDecade[Math.min(2, S.decade)]; const f = feats(S, pid); let v = 0; for (const k in f) if (w[k]) v += f[k] * w[k]; return v; }
