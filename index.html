@@ -335,6 +335,12 @@
   .slab { font: 700 10px/1.05 "Barlow Condensed", sans-serif; color: #0c2428aa; text-align: right; margin-right: 2px; cursor: help; align-self: center; }
   .us { position: relative; } .us .pbad { position: absolute; right: -6px; top: -7px; font: 800 10px/1 "Barlow Condensed", sans-serif; font-style: normal; background: #0c2428; color: #f1e8d4; border-radius: 6px; padding: 1px 3px; }
   .us .pbad.ok { background: #2a7a3a; font-size: 12px; }
+  .fscore { border-collapse: collapse; width: 100%; font: 600 17px "Barlow", sans-serif; }
+  .fscore th { font: 800 19px "Barlow Condensed", sans-serif; border-bottom: 4px solid var(--pc); padding: 6px 10px; text-align: center; } .fscore th.win { background: #fff3c4; }
+  .fscore td { padding: 6px 10px; text-align: center; border-bottom: 1px solid #0c242822; } .fscore td.fl { text-align: left; display: flex; align-items: center; gap: 8px; }
+  .fscore td.neg { color: #c8102e; } .fscore tr.tot td { font: 800 24px "Big Shoulders Display", sans-serif; border-top: 2px solid #0c2428; border-bottom: 0; } .fscore tr.tot td.best { color: #2a7a3a; }
+  .fic { display: inline-flex; align-items: center; min-width: 44px; } .fic svg.ic { width: 26px; height: 26px; } .fic img.fsi { height: 30px; border-radius: 3px; } .fic .fsi svg { width: 28px; height: 28px; }
+  .fwin { margin: 0; font: 700 20px "Barlow Condensed", sans-serif; }
   .ds .dpick { margin: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #ffe2c9; border: 3px solid var(--orange); border-radius: 6px; padding: 4px 6px; cursor: pointer; animation: pickpulse 1.1s ease-in-out infinite; font: 700 13px "Barlow Condensed", sans-serif; color: #0c2428; } .ds .dpick:hover { background: #ffc08f; } .ds .dpick svg.ic { width: 34px; height: 34px; }
   .ds .dcost { margin-top: 10px; } .ds .dcost svg.ic { width: 36px; height: 36px; }
   .ds .link { position: absolute; right: -6%; top: 50%; transform: translate(50%, -50%); z-index: 2; background: #f6eedd; border: 1.5px solid #0c2428; border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; }

@@ -78,7 +78,7 @@
     document.body.classList.remove('home'); document.body.classList.remove('sub'); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
     $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); 
     undoTrack();
-    G.decShown = G.S.log.filter(l => l.endDecade != null).length; G.seenPlace = G.S.lastPlace ? G.S.lastPlace.n : 0;
+    G.finalShown = !!G.S.over; G.decShown = G.S.log.filter(l => l.endDecade != null).length; G.seenPlace = G.S.lastPlace ? G.S.lastPlace.n : 0;
     render();
   }
   // Annuler : possible tant que le joueur humain n'a pas cliqué « Fin du tour »
@@ -148,7 +148,7 @@
     // Journal
     $('#log').innerHTML = S.log.slice(-150).reverse().map(l => '<div>' + (l.pid != null ? dot(pc(l.pid)) + ' ' : '') + esc(l.msg) + '</div>').join('');
     renderDecision();
-    decadeSummary(S); lastMoveFx(S);
+    decadeSummary(S); lastMoveFx(S); finalModal(S);
     scheduleBot();
   }
   // Résumé du décompte de fin de décennie (on clique pour continuer)
@@ -166,7 +166,7 @@
     $('#decnext').textContent = S.over ? t('Voir le score final') : t('Passer aux années ') + CL.DECADES[d + 1];
     $('#decmodal').classList.remove('hidden');
   }
-  $('#decnext').onclick = () => { $('#decmodal').classList.add('hidden'); if (G) { G.decShown = G.S.log.filter(l => l.endDecade != null).length; scheduleBot(); } };
+  $('#decnext').onclick = () => { $('#decmodal').classList.add('hidden'); if (G) { G.decShown = G.S.log.filter(l => l.endDecade != null).length; finalModal(G.S); scheduleBot(); } };
   // Action adverse : la ville jouée clignote aux couleurs du joueur + bandeau discret dans le récap
   function lastMoveFx(S) {
     const lp = S.lastPlace; if (!lp || lp.n === G.seenPlace) return;
@@ -446,6 +446,27 @@
     return '<div class="panel"><div class="label">' + t('Score final') + '</div><table class="score"><tr><th></th>' + S.players.map(p => '<th>' + dot(p.color) + '</th>').join('') + '</tr>' +
       rows.map(r => '<tr><td>' + names[r] + '</td>' + S.scores.map(s => '<td>' + (r === 'total' ? '<b>' + s[r] + '</b>' : s[r]) + '</td>').join('') + '</tr>').join('') +
       '</table><p><b>' + S.winners.map(w => esc(S.players[w].name)).join(t(' et ')) + '</b> ' + (S.winners.length > 1 ? t('gagnent !') : t('gagne !')) + '</p></div>';
+  }
+  // Score final : grande fenêtre avec les icônes du jeu
+  function finalModal(S) {
+    if (!S.over || G.finalShown || !$('#decmodal').classList.contains('hidden')) return;
+    G.finalShown = true;
+    const imgI = src => '<img class="fsi" src="' + src + '" alt="">';
+    const R = [
+      ['pendant', ICN.vp(''), t('PV en cours de partie')],
+      ['professeurs', '<span class="fsi">' + PROF_IC + '</span>', t('Professeurs')],
+      ['distinctions', imgI(img.dist(1)), t('Distinctions')],
+      ['impact', imgI(img.impact(1, true)), t('Tuiles Impact (fin de partie)')],
+      ['ressources', ICN.k('') + ICN.b('') + ICN.c(''), t('Ressources restantes (1 PV / 4 savoir)')],
+      ['financements', imgI('img/ico/funding.webp'), t('Projets gouvernementaux non validés (−2 PV chacun)')],
+    ];
+    const best = Math.max(...S.scores.map(x => x.total));
+    const head = '<tr><th></th>' + S.players.map((p, i) => '<th class="' + (S.winners.includes(i) ? 'win' : '') + '" style="--pc:' + PC[p.color] + '">' + (S.winners.includes(i) ? '🏆 ' : '') + esc(p.name) + '</th>').join('') + '</tr>';
+    const body = R.map(([k, ic, lab]) => '<tr><td class="fl"><span class="fic">' + ic + '</span>' + esc(lab) + '</td>' + S.scores.map(x => '<td class="' + (x[k] < 0 ? 'neg' : '') + '">' + (x[k] > 0 ? x[k] : x[k] < 0 ? x[k] : '–') + '</td>').join('') + '</tr>').join('');
+    const tot = '<tr class="tot"><td class="fl"><span class="fic">' + ICN.vp('') + '</span>' + t('Total') + '</td>' + S.scores.map(x => '<td class="' + (x.total === best ? 'best' : '') + '">' + x.total + '</td>').join('') + '</tr>';
+    $('#decbody').innerHTML = '<h3>' + t('Score final') + '</h3><p class="fwin">' + S.winners.map(w => '<b style="color:' + PC[S.players[w].color] + '">' + esc(S.players[w].name) + '</b>').join(t(' et ')) + ' ' + (S.winners.length > 1 ? t('gagnent !') : t('gagne !')) + '</p><table class="fscore">' + head + body + tot + '</table>';
+    $('#decnext').textContent = t('Voir le plateau');
+    $('#decmodal').classList.remove('hidden');
   }
   function DCAP(id) { const d = CL.DISCO[id]; return (d.immediate ? '⚡ ' + d.immediate + ' · ' : '') + (d.effect || ''); }
   function optCap(ask, o) {
