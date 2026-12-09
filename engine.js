@@ -298,7 +298,7 @@
     if (p.students <= 0) return false;
     if (!o2.free && p.c < 1) return false;
     const os = [];
-    for (let ci = 0; ci < 6; ci++) for (const s of univFreeSlots(S, pid, ci)) os.push(opt('u' + ci + '_' + s, UNIV[S.univ[ci].id].name + tr(' — emplacement ') + s, { ci, s }));
+    for (let ci = 0; ci < 6; ci++) for (const s of univFreeSlots(S, pid, ci)) os.push(opt('u' + ci + '_' + s, UNIV[S.univ[ci].id].name + tr(' — emplacement Impact ') + s + tr(' (professeur à ') + s + tr(' d\'Impact)'), { ci, s }));
     if (!os.length) return false;
     if (o2.optional) os.push(opt('no', tr('Ne pas placer d\'étudiant')));
     const o = yield* ask(S, pid, 'student', tr('Placer un étudiant') + (o2.free ? tr(' (gratuit)') : tr(' (1 crédit)')), os, { force: true });
@@ -329,7 +329,7 @@
   function* promote(S, pid, o2 = {}) {
     const list = promotable(S, pid).filter(x => o2.free || x.ok);
     if (!list.length) return false;
-    const o = yield* ask(S, pid, 'promote', tr('Promouvoir un étudiant en professeur'), list.map(x => opt('p' + x.ci, UNIV[S.univ[x.ci].id].name, x)).concat(o2.optional ? [opt('no', tr('Non'))] : []), { force: true });
+    const o = yield* ask(S, pid, 'promote', tr('Promouvoir un étudiant en professeur'), list.map(x => opt('p' + x.ci, UNIV[S.univ[x.ci].id].name + tr(' (Impact ') + impact(S, pid, x.ci) + '/' + x.s + ')', x)).concat(o2.optional ? [opt('no', tr('Non'))] : []), { force: true });
     if (o.key === 'no') return false;
     const u = S.univ[o.ci], d = UNIV[u.id];
     u.slots[o.s] = null; u.prof = pid;
