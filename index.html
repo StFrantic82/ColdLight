@@ -270,7 +270,8 @@
   .pb .cpick:hover { background: #ff8a2a99; }
   #map .spyw.pick { position: relative; display: inline-block; border-radius: 4px; background: transparent !important; }
   #map .spyw .paytag { position: absolute; right: -4px; bottom: -4px; font-size: 10px; background: var(--orange); color: #fff; border-radius: 6px; padding: 0 3px; }
-  .picklab { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: var(--orange); color: #fff; font: 700 15px "Barlow Condensed", sans-serif; padding: 3px 10px; border-radius: 4px; box-shadow: 2px 2px 0 #0c242866; white-space: nowrap; pointer-events: none; }
+  .board.pick .picklab { opacity: 0; transition: opacity .15s; } .board.pick:hover .picklab { opacity: 1; }
+  .picklab { position: absolute; left: 50%; top: auto; bottom: 6px; transform: translateX(-50%); background: var(--orange); color: #fff; font: 700 15px "Barlow Condensed", sans-serif; padding: 3px 10px; border-radius: 4px; box-shadow: 2px 2px 0 #0c242866; white-space: nowrap; pointer-events: none; }
   .pickhint { font: 600 15px "Barlow Condensed", sans-serif; color: var(--mustard); align-self: center; margin-right: 10px; }
   #map .hole.sq.pick { border-color: var(--orange); }
   @keyframes pickpulse { 0%, 100% { box-shadow: 0 0 0 0 #e0662a88; } 50% { box-shadow: 0 0 0 5px #e0662a00; } }
@@ -315,6 +316,19 @@
   .okx { font: 900 28px/1 "Barlow", sans-serif; } .okx.ok { color: #2fb04a; } .okx.ko { color: #c8102e; } .ib .arr { font-weight: 800; font-size: 20px; }
   .st-t img.bico { height: 20px; vertical-align: middle; }
   #map .wpick.pick { display: inline-flex; border-radius: 50%; outline: 3px solid var(--orange); outline-offset: 1px; cursor: pointer; }
+  #decmodal { position: fixed; inset: 0; z-index: 65; background: #0c2428cc; display: flex; align-items: center; justify-content: center; padding: 20px; } #decmodal.hidden { display: none; }
+  .decbox { background: #f1e8d4; border: 2px solid #0c2428; border-radius: 8px; box-shadow: 6px 6px 0 #0a1f22; padding: 16px 20px; width: min(920px, 100%); max-height: calc(100vh - 40px); overflow: auto; color: #0c2428; display: flex; flex-direction: column; gap: 12px; }
+  .decbox h3 { margin: 0; font: 800 26px "Big Shoulders Display", sans-serif; }
+  .dcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .dcol { border-left: 10px solid var(--pc); background: #fffaf0; border-radius: 6px; padding: 8px 10px; }
+  .dcol h4 { margin: 0 0 6px; font: 800 18px "Barlow Condensed", sans-serif; display: flex; justify-content: space-between; } .dcol h4 span { color: #1f5c63; }
+  .dcol ul { margin: 0; padding-left: 16px; font: 500 14px/1.4 "Barlow", sans-serif; } .dcol li b { color: #2a7a3a; } .dcol li b.neg { color: #c8102e; } .dcol li.muted { color: #6b6b6b; font-size: 13px; }
+  .dtot { margin-top: 6px; font: 700 14px "Barlow Condensed", sans-serif; }
+  #decnext { align-self: flex-end; font-size: 18px; padding: 8px 18px; }
+  #toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 55; background: #f1e8d4ee; color: #0c2428; border: 2px solid #0c2428; border-radius: 6px; padding: 6px 12px; font: 600 14px "Barlow", sans-serif; max-width: min(760px, 92vw); box-shadow: 3px 3px 0 #0a1f2266; pointer-events: none; }
+  #toast.hidden { display: none; }
+  #map .city.lastplay { animation: lastplay 1.2s ease-in-out 3; box-shadow: 0 0 0 4px var(--lc); }
+  @keyframes lastplay { 50% { box-shadow: 0 0 0 7px var(--lc), 0 0 18px var(--lc); } }
   .ds .dpick { margin: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #ffe2c9; border: 3px solid var(--orange); border-radius: 6px; padding: 4px 6px; cursor: pointer; animation: pickpulse 1.1s ease-in-out infinite; font: 700 13px "Barlow Condensed", sans-serif; color: #0c2428; } .ds .dpick:hover { background: #ffc08f; } .ds .dpick svg.ic { width: 34px; height: 34px; }
   .ds .dcost { margin-top: 10px; } .ds .dcost svg.ic { width: 36px; height: 36px; }
   .ds .link { position: absolute; right: -6%; top: 50%; transform: translate(50%, -50%); z-index: 2; background: #f6eedd; border: 1.5px solid #0c2428; border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; }
@@ -429,6 +443,8 @@
   <div class="panel hidden" id="log-panel"><div class="label" data-t="Journal">Journal</div><div id="log"></div></div>
   <div id="players"></div>
   <div id="univpop" class="hidden"><div class="upbox"><button id="univclose" aria-label="Fermer">✕</button><div id="univbody"></div></div></div>
+  <div id="decmodal" class="hidden"><div class="decbox"><div id="decbody"></div><button id="decnext" class="primary"></button></div></div>
+  <div id="toast" class="hidden"></div>
   <div id="oppmodal" class="hidden"><div class="oppbox"><button id="oppclose" aria-label="Fermer">✕</button><div id="oppbody"></div></div></div>
 </section>
 

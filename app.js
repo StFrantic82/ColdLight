@@ -78,6 +78,7 @@
     document.body.classList.remove('home'); document.body.classList.remove('sub'); $('#stats').classList.add('hidden'); $('#online').classList.add('hidden');
     $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#decision').classList.remove('hidden'); 
     undoTrack();
+    G.decShown = G.S.log.filter(l => l.endDecade != null).length; G.seenPlace = G.S.lastPlace ? G.S.lastPlace.n : 0;
     render();
   }
   // Annuler : possible tant que le joueur humain n'a pas cliqué « Fin du tour »
@@ -97,11 +98,11 @@
   }
   function scheduleBot() {
     clearTimeout(botTimer);
-    if (!G || !G.ask) return;
+    if (!G || !G.ask || !$('#decmodal').classList.contains('hidden')) return;
     const p = G.cfg.players[G.ask.pid];
     if (!p.bot) return;
     if (G.online && !G.online.host) return;
-    botTimer = setTimeout(() => { if (G && G.ask && G.cfg.players[G.ask.pid].bot) choose(CLBots.pick(G, p.bot)); }, G.ask.type === 'turn' ? 500 : 250);
+    botTimer = setTimeout(() => { if (G && G.ask && G.cfg.players[G.ask.pid].bot) choose(CLBots.pick(G, p.bot)); }, G.ask.type === 'turn' ? 900 : 300);
   }
 
   // ---------- Images ----------
@@ -147,7 +148,34 @@
     // Journal
     $('#log').innerHTML = S.log.slice(-150).reverse().map(l => '<div>' + (l.pid != null ? dot(pc(l.pid)) + ' ' : '') + esc(l.msg) + '</div>').join('');
     renderDecision();
+    decadeSummary(S); lastMoveFx(S);
     scheduleBot();
+  }
+  // Résumé du décompte de fin de décennie (on clique pour continuer)
+  function decadeSummary(S) {
+    const ends = S.log.map((l, i) => l.endDecade != null ? i : -1).filter(i => i >= 0);
+    if (G.online || ends.length <= (G.decShown || 0)) return;
+    const i0 = ends[ends.length - 1], d = S.log[i0].endDecade;
+    let i1 = S.log.findIndex((l, i) => i > i0 && l.pid == null);
+    if (i1 < 0) { if (!S.over) return; i1 = S.log.length; } // décompte pas encore terminé (choix de bonus en cours)
+    const L = S.log.slice(i0 + 1, i1);
+    const col = pid => { const p = S.players[pid], rows = L.filter(l => l.pid === pid); let tot = 0;
+      const li = rows.map(l => { const m = l.msg.match(/^([+-]?\d+) (?:PV|VP|SP) \((.*)\)$/); if (m) { tot += +m[1]; return '<li><b class="' + (+m[1] < 0 ? 'neg' : '') + '">' + (+m[1] > 0 ? '+' + (+m[1]) : m[1]) + '</b> ' + esc(m[2]) + '</li>'; } return '<li class="muted">' + esc(l.msg) + '</li>'; }).join('');
+      return '<div class="dcol" style="--pc:' + PC[p.color] + '"><h4>' + esc(p.name) + ' <span>' + (tot >= 0 ? '+' : '') + tot + ' ' + t('PV') + '</span></h4><ul>' + (li || '<li class="muted">—</li>') + '</ul><div class="dtot">' + t('Total') + ' : ' + S.players[pid].vp + ' ' + t('PV') + '</div></div>'; };
+    $('#decbody').innerHTML = '<h3>' + esc(t('Décompte des années ') + CL.DECADES[d]) + '</h3><div class="dcols">' + S.order.map(col).join('') + '</div>';
+    $('#decnext').textContent = S.over ? t('Voir le score final') : t('Passer aux années ') + CL.DECADES[d + 1];
+    $('#decmodal').classList.remove('hidden');
+  }
+  $('#decnext').onclick = () => { $('#decmodal').classList.add('hidden'); if (G) { G.decShown = G.S.log.filter(l => l.endDecade != null).length; scheduleBot(); } };
+  // Action adverse : la ville jouée clignote aux couleurs du joueur + bandeau discret dans le récap
+  function lastMoveFx(S) {
+    const lp = S.lastPlace; if (!lp || lp.n === G.seenPlace) return;
+    G.seenPlace = lp.n;
+    if (lp.pid === viewerPid(S)) return;
+    const city = $('#map .city[data-ci="' + lp.ci + '"]'); if (city) { city.style.setProperty('--lc', PC[S.players[lp.pid].color]); city.classList.add('lastplay'); }
+    const lines = []; for (let i = S.log.length - 1; i >= 0 && lines.length < 7; i--) { const l = S.log[i]; if (l.pid !== lp.pid) break; lines.unshift(l.msg); }
+    const tst = $('#toast'); tst.innerHTML = '<b style="color:' + PC[S.players[lp.pid].color] + '">' + esc(S.players[lp.pid].name) + '</b> ' + lines.map(esc).join(' · ');
+    tst.classList.remove('hidden'); clearTimeout(tst._t); tst._t = setTimeout(() => tst.classList.add('hidden'), 8000);
   }
   // Icônes du jeu (SVG) avec nombre
   const MEEPLE = 'M2.6 24.9 L2.6 25.5 L2.3 25.8 L2.3 26.5 L2.0 26.6 L2.0 28.9 L2.3 29.1 L2.3 29.8 L2.6 29.9 L2.6 30.3 L2.9 30.6 L2.9 31.0 L4.2 32.2 L4.5 32.2 L4.8 32.6 L5.5 32.6 L5.7 32.8 L6.3 32.8 L6.6 33.1 L11.2 33.1 L11.4 33.4 L13.8 33.4 L14.1 33.7 L14.5 33.7 L15.2 34.4 L15.2 36.0 L14.9 36.3 L14.9 37.0 L14.6 37.2 L14.6 37.5 L14.3 37.8 L14.3 38.2 L14.0 38.4 L14.0 38.8 L13.7 38.9 L13.7 39.3 L13.4 39.6 L13.4 40.0 L13.1 40.2 L13.1 40.5 L12.8 40.8 L12.8 41.2 L12.2 41.7 L12.2 42.0 L11.9 42.3 L11.9 42.7 L11.6 42.9 L11.6 43.2 L11.0 43.8 L11.0 44.2 L10.7 44.4 L10.7 44.8 L10.4 44.9 L10.4 45.3 L10.1 45.6 L10.1 46.0 L9.5 46.4 L9.5 46.8 L9.2 47.1 L9.2 47.5 L8.9 47.7 L8.9 48.0 L8.6 48.3 L8.6 48.7 L8.3 48.9 L8.3 49.2 L8.0 49.4 L8.0 49.8 L7.7 50.1 L7.7 50.5 L7.4 50.7 L7.4 51.0 L7.1 51.3 L7.1 51.7 L6.8 51.9 L6.8 52.2 L6.5 52.4 L6.5 52.8 L6.2 53.1 L6.2 53.8 L5.9 53.9 L5.9 54.3 L5.6 54.6 L5.6 55.2 L5.3 55.4 L5.3 56.2 L5.0 56.4 L5.0 57.3 L4.7 57.6 L4.7 61.0 L5.4 61.6 L5.8 61.6 L5.9 61.9 L22.9 61.9 L23.1 61.6 L23.5 61.6 L25.1 60.0 L25.1 59.7 L25.6 59.2 L25.6 58.8 L26.2 58.2 L26.2 57.9 L26.6 57.7 L26.6 57.3 L27.1 56.8 L27.1 56.4 L27.4 56.2 L27.4 55.8 L28.1 55.2 L28.1 54.9 L28.3 54.7 L28.3 54.3 L28.9 53.8 L28.9 53.4 L29.6 52.8 L29.6 52.4 L30.1 52.0 L30.1 51.6 L31.4 50.2 L32.5 50.2 L33.8 51.6 L33.8 52.0 L34.4 52.4 L34.4 52.8 L35.0 53.4 L35.0 53.8 L35.6 54.3 L35.6 54.7 L35.9 54.9 L35.9 55.2 L36.5 55.8 L36.5 56.2 L36.8 56.4 L36.8 56.8 L37.1 56.9 L37.1 57.3 L37.7 57.9 L37.7 58.2 L38.3 58.8 L38.3 59.2 L38.6 59.4 L38.6 59.8 L40.4 61.6 L40.8 61.6 L41.0 61.9 L58.1 61.9 L58.2 61.6 L58.5 61.6 L59.2 61.0 L59.2 57.9 L58.9 57.7 L58.9 56.7 L58.6 56.5 L58.6 55.4 L58.3 55.2 L58.3 54.9 L58.1 54.7 L58.1 53.9 L57.7 53.8 L57.7 53.1 L57.4 52.8 L57.4 52.4 L57.1 52.2 L57.1 51.9 L56.8 51.7 L56.8 51.3 L56.6 51.0 L56.6 50.7 L56.2 50.5 L56.2 50.1 L55.9 49.8 L55.9 49.4 L55.6 49.2 L55.6 48.9 L55.3 48.7 L55.3 48.3 L55.1 48.0 L55.1 47.7 L54.7 47.5 L54.7 47.1 L54.4 46.8 L54.4 46.4 L53.8 46.0 L53.8 45.6 L53.6 45.3 L53.6 44.9 L53.2 44.8 L53.2 44.4 L52.6 43.8 L52.6 43.4 L52.3 43.2 L52.3 42.9 L52.1 42.7 L52.1 42.3 L51.7 42.0 L51.7 41.7 L51.1 41.2 L51.1 40.8 L50.8 40.5 L50.8 40.2 L50.6 40.0 L50.6 39.6 L50.2 39.3 L50.2 38.9 L49.9 38.8 L49.9 38.4 L49.6 38.2 L49.6 37.8 L49.3 37.5 L49.3 37.2 L49.1 37.0 L49.1 36.3 L48.7 36.0 L48.7 34.4 L49.4 33.7 L49.8 33.7 L50.1 33.4 L52.5 33.4 L52.8 33.1 L57.3 33.1 L57.6 32.8 L58.2 32.8 L58.4 32.6 L59.2 32.6 L59.4 32.2 L59.8 32.2 L61.1 31.0 L61.1 30.6 L61.3 30.3 L61.3 29.9 L61.6 29.8 L61.6 29.1 L61.9 28.9 L61.9 26.3 L61.6 26.2 L61.6 25.4 L61.3 25.2 L61.3 24.9 L60.7 24.3 L60.7 23.9 L58.8 22.1 L58.4 22.1 L57.7 21.2 L57.3 21.2 L56.8 20.6 L56.4 20.6 L56.2 20.3 L55.8 20.3 L55.5 20.0 L55.2 20.0 L55.0 19.7 L54.6 19.7 L54.3 19.4 L53.9 19.4 L53.8 19.1 L53.4 19.1 L53.2 18.8 L52.8 18.8 L52.5 18.5 L52.2 18.5 L52.0 18.2 L51.3 18.2 L51.0 17.9 L50.7 17.9 L50.5 17.6 L49.8 17.6 L49.5 17.3 L49.2 17.3 L49.0 17.0 L48.3 17.0 L48.0 16.7 L47.4 16.7 L47.2 16.4 L46.4 16.4 L46.2 16.1 L45.6 16.1 L45.3 15.8 L44.7 15.8 L44.5 15.5 L43.8 15.5 L43.5 15.2 L42.9 15.2 L42.7 14.9 L41.9 14.9 L41.6 14.5 L41.6 11.7 L41.2 11.5 L41.2 9.9 L40.9 9.7 L40.9 8.7 L40.6 8.5 L40.6 7.8 L40.3 7.5 L40.3 6.9 L39.7 6.3 L39.7 5.9 L39.4 5.8 L39.4 5.4 L37.5 3.5 L37.2 3.5 L36.7 2.9 L35.9 2.9 L35.8 2.6 L35.4 2.6 L35.2 2.3 L33.9 2.3 L33.7 2.0 L30.2 2.0 L30.0 2.3 L28.8 2.3 L28.5 2.6 L28.2 2.6 L28.0 2.9 L27.3 2.9 L26.8 3.5 L26.4 3.5 L24.5 5.4 L24.5 5.8 L24.2 5.9 L24.2 6.3 L23.6 6.9 L23.6 7.5 L23.3 7.8 L23.3 8.5 L23.0 8.7 L23.0 9.7 L22.7 9.9 L22.7 11.5 L22.4 11.7 L22.4 14.5 L22.0 14.9 L21.3 14.9 L21.0 15.2 L20.4 15.2 L20.2 15.5 L19.4 15.5 L19.2 15.8 L18.6 15.8 L18.3 16.1 L17.7 16.1 L17.5 16.4 L16.8 16.4 L16.5 16.7 L15.9 16.7 L15.7 17.0 L14.9 17.0 L14.8 17.3 L14.4 17.3 L14.2 17.6 L13.4 17.6 L13.2 17.9 L12.9 17.9 L12.7 18.2 L11.9 18.2 L11.8 18.5 L11.4 18.5 L11.2 18.8 L10.8 18.8 L10.5 19.1 L10.2 19.1 L10.0 19.4 L9.6 19.4 L9.3 19.7 L8.9 19.7 L8.8 20.0 L8.4 20.0 L8.2 20.3 L7.8 20.3 L7.5 20.6 L7.2 20.6 L6.7 21.2 L6.3 21.2 L5.5 22.1 L5.1 22.1 L3.5 23.7 L3.5 24.0Z';
@@ -293,7 +321,7 @@
     const sTip = n => t('Emplacement') + ' ' + n + ' : ' + effText(ud.slots[n], u);
     const pTip = (lab, o) => lab + ' ×' + o.mult + (o.cost ? ' (' + t('coût') + ' ' + effText(o.cost).replace(/\+/g, '') + ')' : '') + (o.bonus ? ' : ' + effText(o.bonus, u) : '');
     const imp = S.players.map(p => '<span class="iv" style="--pc:' + PC[p.color] + '">' + CL.impact(S, p.id, ci) + '</span>').join('');
-    return '<div class="city ' + C.color + '">' +
+    return '<div class="city ' + C.color + '" data-ci="' + ci + '">' +
       '<div class="ch' + (pw ? ' can' : '') + (PK['act_' + c.action] ? ' pick" data-k="' + PK['act_' + c.action].key : '') + '"><img src="' + img.action(c.action) + '" alt=""><span class="cn">' + CL.ACTION_NAMES[c.action] + '</span><span class="wk" title="' + t('Ouvriers') + '">' + workers + '</span><span class="mk2">' + markers + '</span></div>' +
       '<div class="cgrid">' +
         '<div class="zone sz"><div class="zl">' + t('Espions') + '</div><div class="sp">' + spies + '</div></div>' +
@@ -387,7 +415,7 @@
     PB.students.forEach((xy, i) => { if (i < 6 - p.students) ov += '<span class="gone" style="' + at(xy[0], xy[1], 96, 110) + '"></span>'; });
     if (tile) ov += '<img class="ov" src="' + img.train(p.train.tile, p.train.level1) + '" data-zoom="' + img.train(p.train.tile, p.train.level1) + '" style="' + at(PB.train[0], PB.train[1], 175, 125) + '" alt="">';
     p.distinctions.forEach((d, i) => ov += '<img class="ov" src="' + img.dist(d) + '" data-zoom="' + img.dist(d) + '" data-cap="' + esc(CL.DIST[d].text) + '" style="' + at(PB.dist[0] + i * 26, PB.dist[1] + i * 22, 200, 104) + '" alt="">');
-    if (!p.fundMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.fundMarker) + '" title="' + t('Marqueur Financement') + '"></span>';
+    if (!p.fundMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.fundMarker) + '" title="' + t('Marqueur Projet gouvernemental') + '"></span>';
     if (!p.patentMarker) ov += '<span class="mk big ' + p.color + '" style="' + at(...PB.patentMarker) + '" title="' + t('Marqueur Brevet') + '"></span>';
     const VP = G.ask && G.ask.type === 'validate' && G.ask.pid === p.id ? picks() : {};
     const byType = {}; p.fundings.forEach(f => (byType[CL.FUND[f.id].type] = byType[CL.FUND[f.id].type] || []).push(f));
@@ -406,7 +434,7 @@
   }
   function scoreHtml(S) {
     const rows = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements', 'total'];
-    const names = { pendant: t('PV en cours de partie'), professeurs: t('Professeurs'), distinctions: t('Distinctions'), impact: t('Tuiles Impact'), ressources: t('Ressources'), financements: t('Financements non validés'), total: t('Total') };
+    const names = { pendant: t('PV en cours de partie'), professeurs: t('Professeurs'), distinctions: t('Distinctions'), impact: t('Tuiles Impact'), ressources: t('Ressources'), financements: t('Projets gouvernementaux non validés'), total: t('Total') };
     return '<div class="panel"><div class="label">' + t('Score final') + '</div><table class="score"><tr><th></th>' + S.players.map(p => '<th>' + dot(p.color) + '</th>').join('') + '</tr>' +
       rows.map(r => '<tr><td>' + names[r] + '</td>' + S.scores.map(s => '<td>' + (r === 'total' ? '<b>' + s[r] + '</b>' : s[r]) + '</td>').join('') + '</tr>').join('') +
       '</table><p><b>' + S.winners.map(w => esc(S.players[w].name)).join(t(' et ')) + '</b> ' + (S.winners.length > 1 ? t('gagnent !') : t('gagne !')) + '</p></div>';

@@ -8,7 +8,7 @@
   const PC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   const COMP = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements'];
   const ACTS = ['logistics', 'patent', 'espionage', 'funding', 'build', 'research', 'board'];
-  const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Financements non validés' };
+  const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Projets gouvernementaux non validés' };
   const META = ['tr', 'st', 'sf', 'l1', 'fu', 'fv', 'dist', 'prof', 'cc', 'stud', 'spies', 'rows', 'bld', 'laps', 'not', 'inf', 'dec', 'bt'];
   let sec = 'ov';
   let tab = 'mine', running = null, results = [], prm = { n: '2', l: 'expert', c: '30' }, view = { n: 'all', l: 'expert' };

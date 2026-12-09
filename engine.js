@@ -423,8 +423,8 @@
     yield* captureSpy(S, pid, o.sp);
   }
 
-  // ---------- Financements ----------
-  // Règle : on ne peut pas prendre un Financement d'un type dont on a déjà une carte non validée
+  // ---------- Projets gouvernementaux ----------
+  // Règle : on ne peut pas prendre un Projet gouvernemental d'un type dont on a déjà une carte non validée
   const fundTypeBlocked = (p, t) => p.fundings.some(x => !x.v && FUND[x.id].type === t);
   function fundCondition(S, pid, f) {
     const p = P(S, pid), c = f.condition || {};
@@ -464,7 +464,7 @@
     if (!list.length) return false;
     const os = list.map(({ x, i }) => opt('v' + i, FUND[x.id].name + ' — ' + FUND[x.id].text, { i }));
     if (o2.optional) os.push(opt('no', tr('Non')));
-    const o = yield* ask(S, pid, 'validate', tr('Valider un Financement') + (o2.free ? tr(' (sans condition)') : ''), os, { force: true });
+    const o = yield* ask(S, pid, 'validate', tr('Valider un Projet gouvernemental') + (o2.free ? tr(' (sans condition)') : ''), os, { force: true });
     if (o.key === 'no') return false;
     const fx = p.fundings[o.i], f = FUND[fx.id];
     if (!o2.free && f.cost) pay(S, pid, f.cost);
@@ -472,7 +472,7 @@
     log(S, pid, tr('valide « ') + f.name + ' »');
     if (f.reward === 'distinction') yield* takeDistinction(S, pid);
     const same = p.fundings.filter(x => x.v && FUND[x.id].type === f.type).length;
-    if (same >= 3 && !p.fundMarker) { p.fundMarker = true; yield* placeMarker(S, pid, 'Financement'); }
+    if (same >= 3 && !p.fundMarker) { p.fundMarker = true; yield* placeMarker(S, pid, 'Projet gouvernemental'); }
     return true;
   }
   function* placeMarker(S, pid, what) {
@@ -487,8 +487,8 @@
     const p = P(S, pid), f = FUND[id];
     const already = p.fundings.filter(x => x.v && FUND[x.id].type === f.type).length;
     p.fundings.push({ id, v: false });
-    log(S, pid, tr('prend le Financement « ') + f.name + ' »');
-    yield* gain(S, pid, { [FUND_BONUS[f.type]]: 1 + already }, tr('Financement ') + FUND_NAMES[f.type]);
+    log(S, pid, tr('prend le Projet gouvernemental « ') + f.name + ' »');
+    yield* gain(S, pid, { [FUND_BONUS[f.type]]: 1 + already }, tr('Projet gouvernemental ') + FUND_NAMES[f.type]);
   }
   function refillFundRow(S) { while (S.fundRow.length < 5 && S.fundDeck.length) S.fundRow.unshift(S.fundDeck.shift()); }
 
@@ -656,10 +656,10 @@
       while (true) {
         const os = S.fundRow.map((id, i) => ({ id, i, cost: FUND_ROW_COST[i + (5 - S.fundRow.length)] })).filter(x => x.cost <= left && !fundTypeBlocked(p, FUND[x.id].type))
           .map(x => opt('f' + x.id, FUND[x.id].name + ' [' + FUND_NAMES[FUND[x.id].type] + '] (' + x.cost + tr(' pt)'), x));
-        if (left >= 3) for (const t of FUND_TYPES) if (!fundTypeBlocked(p, t) && S.fundDeck.some(id => FUND[id].type === t)) os.push(opt('t' + t, tr('Chercher un Financement ') + FUND_NAMES[t] + tr(' dans la pioche (3 pts)'), { type: t, cost: 3 }));
+        if (left >= 3) for (const t of FUND_TYPES) if (!fundTypeBlocked(p, t) && S.fundDeck.some(id => FUND[id].type === t)) os.push(opt('t' + t, tr('Chercher un Projet gouvernemental ') + FUND_NAMES[t] + tr(' dans la pioche (3 pts)'), { type: t, cost: 3 }));
         if (!os.length) break;
         os.push(opt('done', tr('Terminer')));
-        const o = yield* ask(S, pid, 'pickFunding', tr('Prendre un Financement (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
+        const o = yield* ask(S, pid, 'pickFunding', tr('Prendre un Projet gouvernemental (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
         if (o.key === 'done') break;
         left -= o.cost;
         if (o.type) {
@@ -701,7 +701,7 @@
   // ---------- Tour d'un joueur ----------
   function freeActions(S, pid, used) {
     const p = P(S, pid), os = [];
-    if (!used.validate && p.fundings.some(x => !x.v && fundCondition(S, pid, FUND[x.id]))) os.push(opt('fv', tr('Action gratuite : valider un Financement')));
+    if (!used.validate && p.fundings.some(x => !x.v && fundCondition(S, pid, FUND[x.id]))) os.push(opt('fv', tr('Action gratuite : valider un Projet gouvernemental')));
     if (!used.promote && promotable(S, pid).some(x => x.ok)) os.push(opt('fp', tr('Action gratuite : promouvoir un étudiant')));
     if (!used.once) for (const id of discoCards(p)) if (DISCO[id].type === 'oncePerGame' && !p.used[id] && onceOk(S, pid, id)) os.push(opt('fo' + id, tr('Action gratuite : utiliser « ') + DISCO[id].name + ' »', { id }));
     for (const id of discoCards(p)) if (DISCO[id].type === 'oncePerDecade' && id !== 14 && !p.tapped[id] && decadeOk(S, pid, id)) os.push(opt('fd' + id, tr('Activer « ') + DISCO[id].name + tr(' » (1 fois par décennie)'), { id }));
@@ -760,6 +760,7 @@
     const p = P(S, pid), city = S.cities[ci], cap = S.n + 1;
     if (city.workers.length === cap - 1) p.c -= 1;
     city.workers.push(pid); p.workers--;
+    S.lastPlace = { pid, ci, n: (S.lastPlace ? S.lastPlace.n : 0) + 1 };
     const action = city.action;
     log(S, pid, tr('pose un ouvrier à ') + CITIES[ci].name + ' (' + ACTION_NAMES[action] + ')');
     // Observatory adverse
@@ -817,20 +818,21 @@
   function* decadeEnd(S) {
     const d = S.decade;
     log(S, null, tr('— Fin des années ') + DECADES[d] + ' —');
+    S.log[S.log.length - 1].endDecade = d;
     for (const pid of S.order) {
       const p = P(S, pid);
       yield* activateInfluence(S, pid);
       if (hasDisco(p, 2)) addInf(S, pid, 1);
       const types = new Set(p.fundings.filter(x => x.v).map(x => FUND[x.id].type)).size;
-      addVp(S, pid, (hasDisco(p, 3) ? FUND_VP_COMPOSITE : FUND_VP)[types], tr('Financements validés'));
+      addVp(S, pid, (hasDisco(p, 3) ? FUND_VP_COMPOSITE : FUND_VP)[types], tr('Projets gouvernementaux validés'));
       p.cell.forEach((row, i) => { if (row.every(x => x != null)) addVp(S, pid, CELL_ROW_VP[i], tr('ligne ') + (i + 1) + tr(' de la cellule')); });
       for (const id of discoCards(p)) if (DISCO[id].type === 'income') addVp(S, pid, incomeVp(S, pid, id), DISCO[id].name);
     }
     // Guerre froide
     const tot = S.players.map(p => p.spyDecade), lo = Math.min(...tot), hi = Math.max(...tot);
     if (lo !== hi) { // égalité totale : rien ne se passe
-    S.players.forEach(p => { if (p.spyDecade === lo) { if (p.media > 0) addMedia(S, p.id, -1); else addVp(S, p.id, -2, tr('Guerre froide')); } });
-    S.players.forEach(p => { if (p.spyDecade === hi) { if (p.media < 5) addMedia(S, p.id, 1); else addVp(S, p.id, 2, tr('Guerre froide')); } });
+    S.players.forEach(p => { if (p.spyDecade === lo) { if (p.media > 0) { addMedia(S, p.id, -1); log(S, p.id, tr('Guerre froide : recule d\'une case en Média')); } else addVp(S, p.id, -2, tr('Guerre froide')); } });
+    S.players.forEach(p => { if (p.spyDecade === hi) { if (p.media < 5) { addMedia(S, p.id, 1); log(S, p.id, tr('Guerre froide : avance d\'une case en Média')); } else addVp(S, p.id, 2, tr('Guerre froide')); } });
     }
     // Impact scientifique
     S.cities.forEach((c, ci) => {
@@ -850,7 +852,7 @@
     placeSpies(S, d + 1);
     // Brevets : 2 de gauche sous la pioche
     S.discoDeck.push(...S.discoRow.splice(0, 2)); refillDiscoRow(S);
-    // Financements : 2 de droite sous la pioche
+    // Projets gouvernementaux : 2 de droite sous la pioche
     S.fundDeck.push(...S.fundRow.splice(-2, 2)); refillFundRow(S);
     S.cities.forEach(c => c.workers = []);
     S.players.forEach(p => p.workers = 6);
@@ -968,7 +970,7 @@
     S.univ[ci].slots[4] = pid; p.students--;
     { const b = slotBonus(S, ci, 4); if (b) yield* gainFoundationOr(S, pid, b, tr('emplacement d\'étudiant')); } // bonus de l'emplacement 4 (La Sorbonne −2 PV, Melbourne +2 crédits)
     p.fundings.push({ id: c.fund, v: false });
-    yield* gain(S, pid, { [FUND_BONUS[FUND[c.fund].type]]: 1 }, tr('Financement de départ'));
+    yield* gain(S, pid, { [FUND_BONUS[FUND[c.fund].type]]: 1 }, tr('Projet gouvernemental de départ'));
     p.train.tile = c.train;
     yield* gain(S, pid, TRAIN_START[c.train].immediate, tr('tuile Train de départ'));
     if (s.extra === 'train:2') yield* moveTrain(S, pid, 2, true);
