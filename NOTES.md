@@ -334,3 +334,8 @@ Vocabulaire : « Financement » remplacé partout par « Projet gouvernemental �
 ### Bot : plan Impact de la décennie (9 déc.)
 Feature `impReach` : PV attendus des 2 villes décomptées en fin de décennie = Notoriété × multiplicateur si le seuil est atteint, sinon × (1 − écart/(ouvriers restants+1))^1,5 (0 si l'écart dépasse les ouvriers restants).
 Duels (Expert, 2 j., 40 parties) contre le bot précédent : poids 0,4 → 60 % et 57,5 % de victoires (+5,2 et +1,1 PV) ; 0,6 → 50 % (+0,2) ; 0,8 → 55 % et 55 % (+7,4 / −0,4) ; 1,2 → 52,5 % (+6,5). Retenu : 0,4 (bots-weights.js).
+
+### Stratégies des meilleurs scores (9 déc.)
+119 parties Expert vs Expert (2 j.), top 15 % (≥ 124 PV, moyenne 135) contre le reste (94) — `tests/top-scores.js` :
+Impact en cours de partie 40 vs 22 PV ; Notoriété plus haute (indice 7,0 vs 5,6, Notoriété max et niveau 6 souvent atteints) ; plus de bâtiments (5,3 vs 3,8), surtout Observatory (1,5 vs 0,9), Foundation (0,6 vs 0,2) et CC (0,6 vs 0,4) ; train plus loin (21 vs 15 cases, Logistique 3,9 vs 3,2) ; plus de professeurs (2,9 vs 2,1) et moins d'étudiants restants ; plus de Brevets (4,8 vs 4,0) et de Projets validés (6,3 vs 5,0) ; moins d'actions plateau perso (1,5 vs 2,3) et Contre-espionnage (2,8 vs 3,5) ; Influence au-delà de 6 et piste d'Influence rentables.
+Essais de poids (duels 40 parties contre le bot courant) : Notoriété/Construction/Professeurs/Train ×1,2–1,3 → 40 % (−3 PV) ; Notoriété et Construction ×1,5 → 45 % (−0,3) ; préférence Observatory (+3 par Observatory) → 52,5 % (+7,9) ; Observatory +6 et CC +3 → 57,5 / 47,5 / 47,5 % (+8,2 / +3,3 / +4,2 PV). Retenu : obsN 6, ccN 3 (score moyen +5 PV, victoires ≈ 51 %).

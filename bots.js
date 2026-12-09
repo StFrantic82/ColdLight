@@ -57,6 +57,7 @@
       if (t.decade === CL.DECADES[S.decade] && !c.impactFlipped) f.impNow += Math.min(im, t.threshold) / t.threshold * CL.notLevel(p) * t.multiplier;
       if (t.decade !== 1970) f.endImp += Math.min(im, t.endgame.threshold) / t.endgame.threshold * t.endgame.vp;
     });
+    f.obsN = p.built.obs || 0; f.ccN = p.built.cc || 0; // poids 0 par défaut (tests de stratégie)
     // Plan Impact de la décennie : PV attendus des 2 villes décomptées, selon l'écart au seuil et les ouvriers qui restent à poser
     f.impReach = 0;
     { const left = p.workers;

@@ -2,7 +2,7 @@
 // Usage : node tests/bias-duel.js '{"found":15,"notHigh":4}' parties graine
 const CL = require('../engine.js'), B = require('../bots.js');
 const extra = JSON.parse(process.argv[2] || '{}'), n = +process.argv[3] || 20, s0 = +process.argv[4] || 900, LV = process.env.LEVEL || 'expert';
-const tw = w => Object.assign({}, w, Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, (w[k] || 0) + v])));
+const tw = w => Object.assign({}, w, Object.fromEntries(Object.entries(extra).map(([k, v]) => k[0] === '*' ? [k.slice(1), (w[k.slice(1)] || 0) * v] : [k, (w[k] || 0) + v])));
 const wA = Object.assign({}, B.W); if (wA.byDecade) wA.byDecade = wA.byDecade.map(tw); else Object.assign(wA, tw(wA));
 const acc = { A: [], B: [], winA: 0 };
 const st = (g, pid) => { const p = g.S.players[pid]; return { score: g.S.scores[pid].total, found: p.built.found, not: CL.notLevel(p), b: p.built }; };
