@@ -530,6 +530,11 @@
   .labv { margin-top: -6px; } button.minor2 { min-height: 0; padding: 4px 10px; font-size: 14px; box-shadow: 2px 2px 0 #0c2428; }
   .lablab { font: 700 15px "Barlow Condensed", sans-serif; color: var(--petrol2); } .seg.sm button { padding: 5px 10px; font-size: 14px; }
   .labf select { font: 500 15px Barlow, sans-serif; padding: 6px 8px; border: 2px solid #0c2428; border-radius: 4px; background: #fffaf0; }
+  #tr-body .trc { width: 100%; max-width: 680px; height: auto; display: block; background: #fffaf0; border: 1.5px solid #0c242833; border-radius: 5px; } .trbar:hover rect { filter: brightness(1.15); }
+  .trch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; } .trch .chip { font: 600 14px "Barlow Condensed", sans-serif; padding: 3px 9px; border-radius: 12px; border: 1.5px solid #0c242844; background: #fffaf0; cursor: help; }
+  .trch .chip.up { border-color: #2f9a3e; color: #1f6e2b; } .trch .chip.dn { border-color: #d23b3b; color: #9c2424; } .trhelp { font-size: 14px; margin: 4px 0 12px; max-width: 680px; }
+  .trfin { border: 2px solid #0c2428; border-radius: 6px; padding: 6px 14px 12px; margin: 10px 0; max-width: 680px; background: #fffaf0; } .trfin.good { border-color: #2f9a3e; } .trfin.mid { border-color: #e0b21c; } .trfin.bad { border-color: #d23b3b; }
+  .trok { color: #2f9a3e; cursor: help; } #tr-body button[disabled] { opacity: .5; cursor: default; }
   .kpis.sm { gap: 6px; } .kpis.sm .kpi { min-width: 0; padding: 4px 10px; box-shadow: 2px 2px 0 var(--petrol2); border-width: 1.5px; } .kpis.sm .kpi b { font-size: 21px; } .kpis.sm .kpi span { font-size: 12.5px; }
   .corr { display: inline-block; min-width: 46px; padding: 1px 5px; border-radius: 3px; background: rgba(224, 102, 42, calc(var(--c) * .8)); font-variant-numeric: tabular-nums; }
   #lab-sec button { font-weight: 700; } #stats .st-t th { white-space: normal; vertical-align: bottom; }
@@ -570,7 +575,7 @@
 <script>
 /* Données du jeu : le Google Sheet (lecture par lien) prime sur data.js quand la page peut l'atteindre (GitHub Pages) ; sinon data.js seul */
 (function () {
-  const rest = ['engine.js', 'bots-weights.js', 'bots.js', 'lab.js', 'stats.js', 'online.js', 'tutorial.js', 'app.js'];
+  const rest = ['engine.js', 'bots-weights.js', 'bots.js', 'train.js', 'lab.js', 'stats.js', 'online.js', 'tutorial.js', 'app.js'];
   const go = () => rest.forEach(src => { const sc = document.createElement('script'); sc.src = src; sc.async = false; document.body.appendChild(sc); });
   const canReach = /^https?:$/.test(location.protocol) && !/claude\.(ai|site)|claudeusercontent|anthropic/.test(location.hostname);
   if (!canReach || !window.CL_SHEET) { window.CL_SHEET_STATUS = { ok: false, reason: 'offline' }; go(); return; }

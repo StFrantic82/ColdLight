@@ -9,6 +9,10 @@
     fundInc: .8, cellFull: .9, cellPart: .12, fundReady: 1.5, impNow: .6, cellConc: 0, discoInc: .4, fundPot: .3, cellPot: .5, profPot: .5, distPot: .5, endImp: .5, res4: .5, opp: .15 };
   const LEARNED = (typeof require !== 'undefined') ? (() => { try { return require('./bots-weights.js'); } catch (e) { return null; } })() : root.CL_BOT_WEIGHTS;
   const W = Object.assign({}, W0, LEARNED || {});
+  const BASE = JSON.parse(JSON.stringify(W)); // poids livrés avec le jeu
+  // Remplace les poids du bot (poids entraînés dans le labo) ; sans argument : revient aux poids livrés
+  function setWeights(nw) { for (const k in W) delete W[k]; Object.assign(W, JSON.parse(JSON.stringify(nw || BASE))); }
+  try { if (typeof localStorage !== 'undefined') { const s = JSON.parse(localStorage.getItem('coldlight-bot-w')); if (s && s.w && s.w.byDecade) setWeights(s.w); } } catch (e) { }
   const FUND_VP = [0, 0, 2, 4, 7, 10, 15], FUND_VP_COMPOSITE = [0, 1, 3, 6, 10, 15, 21];
   // Espions encore à venir (décennies suivantes), par niveau, selon le nombre de joueurs
   const futureCache = {};
@@ -204,6 +208,6 @@
     return pickGreedy(g, w || W);
   }
   const LEVELS = { expert: 'Expert' }; // un seul niveau proposé ; facile/moyen restent pour les tests
-  const B = { pick, value, feats, W, W0, LEVELS };
+  const B = { pick, value, feats, W, W0, LEVELS, BASE, setWeights };
   if (typeof module !== 'undefined') module.exports = B; else root.CLBots = B;
 })(typeof self !== 'undefined' ? self : this);

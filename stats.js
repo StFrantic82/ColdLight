@@ -220,7 +220,7 @@
     if (w) {
       w.onmessage = e => { if (e.data.type === 'game') { e.data.r.level = level; results.push(e.data.r); done++; if (done % 2 === 0 || done === count) progress(); } else { w.terminate(); finish(); } };
       w.onerror = () => { w.terminate(); w = null; local(); };
-      w.postMessage({ type: 'init', sheets: root.CL_SHEET_STATUS && root.CL_SHEET_STATUS.ok ? root.CL_SHEET_STATUS.sheets : null });
+      w.postMessage({ type: 'init', sheets: root.CL_SHEET_STATUS && root.CL_SHEET_STATUS.ok ? root.CL_SHEET_STATUS.sheets : null, botW: store.get('coldlight-bot-w') ? root.CLBots.W : null });
       w.postMessage({ n, level, count, seed });
       running = { stop: () => { if (w) w.terminate(); finish(); } };
     } else local();
@@ -230,6 +230,132 @@
       setTimeout(step, 0);
     }
     render();
+  }
+  // ---------- Entraînement du bot (générations) ----------
+  const BOTW = 'coldlight-bot-w';
+  const FEAT = { vp: 'PV acquis', k: 'Connaissance', b: 'Plans', c: 'Crédits', inf: 'Influence', not: 'Notoriété', media: 'Médias', spy: 'Espions', disco: 'Brevets', dist: 'Distinctions', fundV: 'Projets validés', fundU: 'Projets non validés', student: 'Étudiants', prof: 'Professeurs', build: 'Bâtiments', worker: 'Ouvriers', train: 'Train', fundInc: 'Revenu des projets', cellFull: 'Lignes de cellule complètes', cellPart: 'Cases de cellule', fundReady: 'Projets prêts à valider', impNow: 'Impact en cours', cellConc: 'Cellule concentrée', discoInc: 'Revenu des brevets', fundPot: 'Projets possibles', cellPot: 'Potentiel de cellule', profPot: 'Potentiel professeur', distPot: 'Potentiel distinctions', endImp: 'Impact de fin de partie', res4: 'Réserve de ressources', opp: 'Freiner le meilleur adversaire', foundPlan: 'Préparer la Fondation', found: 'Fondation', impReach: 'Impact atteignable', obsN: 'Observatoires', ccN: 'Centres de conférence' };
+  const DEC = ['1950', '1960', '1970'];
+  const SPEED = { 2: 3, 3: 4.7, 4: 7.2, mix: 5 }; // secondes par partie (ordre de grandeur)
+  const nWorkers = () => Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
+  const TR = { mode: '3', gens: '10', run: null, hist: [], champ: null, start: null, final: null, phase: '', gen: 0, done: 0, total: 0, t0: 0, jobs: 0, plan: 0 };
+  const fmt = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d).replace('.', ',');
+  const num = v => String(v).replace('.', ',');
+  const adoptedInfo = () => store.get(BOTW);
+  const trPlan = () => +TR.gens * (2 * 40 + 80) + 150;
+  function trEta() {
+    if (!TR.run || TR.jobs < 4) return '';
+    const left = Math.max(0, TR.plan - TR.jobs) * (Date.now() - TR.t0) / TR.jobs / 60000;
+    return ' · ≈ ' + (left < 1 ? '< 1' : Math.round(left)) + ' min';
+  }
+  const trStatus = () => (TR.phase === 'final' ? t('Contrôle final') : t('Génération') + ' ' + (TR.gen + 1) + '/' + TR.gens + (TR.phase === 'check' ? ' · ' + t('contre-épreuve') : '')) + ' · ' + TR.done + '/' + TR.total + trEta();
+  const chg = c => t(FEAT[c.k] || c.k) + ' ×' + num(c.f) + (c.d >= 0 ? ' (' + DEC[c.d] + ')' : '');
+  function trChart() {
+    const H = TR.hist; if (!H.length) return '';
+    const W = 640, Ht = 170, pad = 30, mx = Math.max(8, ...H.map(h => Math.abs(h.check) + h.se)), bw = Math.min(36, (W - pad - 10) / Math.max(H.length, 10) - 4);
+    const y = v => Ht / 2 - v / mx * (Ht / 2 - 16);
+    const bars = H.map((h, i) => {
+      const x = pad + 6 + i * (bw + 4), y0 = y(0), y1 = y(h.check);
+      const tip = t('Génération') + ' ' + h.gen + ' · ' + fmt(h.check) + ' PV ±' + num(h.se.toFixed(1)) + ' · ' + (h.ok ? t('adoptée') : t('rejetée')) + ' — ' + h.changes.map(chg).join(', ');
+      return '<g class="trbar"><title>' + esc(tip) + '</title><rect x="' + x + '" y="' + Math.min(y0, y1) + '" width="' + bw + '" height="' + Math.max(1, Math.abs(y1 - y0)) + '" rx="2" fill="' + (h.ok ? '#2f9a3e' : '#9aa7a9') + '"/>' +
+        '<line x1="' + (x + bw / 2) + '" x2="' + (x + bw / 2) + '" y1="' + y(h.check + h.se) + '" y2="' + y(h.check - h.se) + '" stroke="#0c2428" stroke-width="1.2"/>' +
+        (h.ok ? '<text x="' + (x + bw / 2) + '" y="' + (Ht - 2) + '" text-anchor="middle" font-size="12" fill="#2f9a3e">✓</text>' : '') + '</g>';
+    }).join('');
+    const tick = v => '<text x="' + (pad - 4) + '" y="' + (y(v) + 4) + '" font-size="11" text-anchor="end" fill="#0c2428aa">' + fmt(v, 0) + '</text>';
+    return '<svg class="trc" viewBox="0 0 ' + W + ' ' + Ht + '" role="img" aria-label="' + esc(t('Écart de chaque génération')) + '"><line x1="' + pad + '" x2="' + W + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#0c242866"/>' +
+      tick(Math.round(mx * .75)) + tick(0) + tick(-Math.round(mx * .75)) + bars + '</svg>';
+  }
+  function trChanges(a, b) {
+    const d = root.CLTrain.diff(a, b); if (!d.length) return '';
+    return '<div class="trch">' + d.slice(0, 16).map(x => {
+      const same = x.f.every(v => v === x.f[0]), up = Math.max(...x.f.map(v => Math.log(v))) > -Math.min(...x.f.map(v => Math.log(v)));
+      const txt = same ? '×' + num(x.f[0]) : x.f.map((v, i) => v !== 1 ? DEC[i] + ' ×' + num(v) : '').filter(Boolean).join(' · ');
+      return '<span class="chip ' + (up ? 'up' : 'dn') + '" title="' + esc(t('Importance donnée par le bot à') + ' « ' + t(FEAT[x.k] || x.k) + ' »') + '">' + (up ? '▲ ' : '▼ ') + esc(t(FEAT[x.k] || x.k)) + ' <b>' + esc(txt) + '</b></span>';
+    }).join('') + '</div>';
+  }
+  function trInner() {
+    const ad = adoptedInfo(), run = !!TR.run;
+    const cur = '<div class="labf"><span class="lablab">' + esc(t('Bot actuel')) + '</span>' +
+      (ad ? '<b class="trok" title="' + esc(t('Ces poids ne valent que dans ce navigateur.')) + '">' + esc(t('Entraîné')) + ' · ' + esc(new Date(ad.date).toLocaleDateString()) + (ad.margin != null ? ' · ' + fmt(ad.margin) + ' PV' : '') + '</b>' : '<b>' + esc(t('Poids d\'origine')) + '</b>') +
+      (ad && !run ? '<button id="tr-reset" class="minor2">↺ ' + esc(t('Revenir aux poids d\'origine')) + '</button>' : '') +
+      '<button id="tr-copy" class="minor2" title="' + esc(t('Copie les poids du bot actuel : envoie-les à Claude pour les intégrer au jeu pour tout le monde.')) + '">⧉ ' + esc(t('Copier les poids')) + '</button></div>';
+    const seg = (id, vals, cur, lab) => '<div class="seg sm" id="' + id + '">' + vals.map(v => '<button type="button" data-v="' + v + '" class="' + (cur === v ? 'on' : '') + '"' + (run ? ' disabled' : '') + '>' + (lab ? lab(v) : v) + '</button>').join('') + '</div>';
+    const form = '<div class="labf"><span class="lablab">' + esc(t('Joueurs')) + '</span>' + seg('tr-n', ['2', '3', '4', 'mix'], TR.mode, v => v === 'mix' ? '2-4' : v) +
+      '<span class="lablab">' + esc(t('Générations')) + '</span>' + seg('tr-g', ['5', '10', '20', '40'], TR.gens) +
+      '<button class="primary" id="tr-go">' + esc(run ? t('Arrêter') : t('Lancer l\'entraînement')) + '</button>' +
+      '<span id="tr-p" class="muted">' + (run ? esc(trStatus()) : '≈ ' + Math.round(trPlan() * SPEED[TR.mode] / nWorkers() / 60) + ' min') + '</span></div>' +
+      (run || TR.hist.length ? '' : '<p class="muted trhelp">' + esc(t('Le bot crée des variantes de lui-même, les fait jouer contre lui et garde celles qui gagnent plus. Laisse cet onglet ouvert pendant l\'entraînement.')) + '</p>');
+    const nOk = TR.hist.filter(h => h.ok).length;
+    const hist = TR.hist.length ? '<h4>' + esc(t('Générations')) + ' <span class="muted">· ' + nOk + ' / ' + TR.hist.length + ' ' + esc(t('adoptées')) + '</span></h4>' + trChart() +
+      '<p class="muted trhelp">' + esc(t('Barre : écart moyen de la meilleure variante face au champion, sur 80 parties neuves ; trait : marge d\'erreur. Vert : adoptée. Survole une barre pour voir les réglages essayés.')) + '</p>' : '';
+    const ch = TR.champ && TR.start ? trChanges(TR.start, TR.champ) : '';
+    let fin = '';
+    if (TR.final) {
+      const f = TR.final, sure = f.margin > 2 * f.se, maybe = f.margin > 0;
+      fin = '<div class="trfin ' + (sure ? 'good' : maybe ? 'mid' : 'bad') + '"><h4>' + esc(t('Contrôle final')) + ' <span class="muted">· ' + esc(t('champion contre bot de départ')) + '</span></h4>' +
+        '<div class="kpis sm"><div class="kpi"><b>' + fmt(f.margin) + '</b><span>' + esc(t('PV d\'écart moyen')) + ' (±' + num(f.se.toFixed(1)) + ')</span></div><div class="kpi"><b>' + Math.round(f.win * 100) + ' %</b><span>' + esc(t('victoires')) + ' (' + esc(t('part équitable')) + ' ' + Math.round(f.fair * 100) + ' %)</span></div><div class="kpi"><b>' + f.n + '</b><span>' + esc(t('parties')) + '</span></div></div>' +
+        '<p>' + esc(sure ? t('Le champion est nettement meilleur que le bot de départ.') : maybe ? t('Le champion est peut-être meilleur, mais l\'écart reste dans la marge du hasard.') : t('Le champion ne fait pas mieux que le bot de départ.')) + '</p>' +
+        (maybe ? '<button id="tr-adopt" class="' + (sure ? 'primary' : 'minor2') + '">✓ ' + esc(t('Adopter ce champion')) + '</button>' : '') + '</div>';
+    } else if (!run && TR.hist.length && !nOk) fin = '<p class="muted">' + esc(t('Aucune variante n\'a fait mieux : le bot actuel reste inchangé.')) + '</p>';
+    return cur + form + hist + (ch ? '<h4>' + esc(t('Ce qui a changé')) + '</h4>' + ch : '') + fin;
+  }
+  function trainTab() { return '<div id="tr-body">' + trInner() + '</div>'; }
+  function trRefresh() { const el = $('#tr-body'); if (!el) return; el.innerHTML = trInner(); trBind(); }
+  function trProgress() { const el = $('#tr-p'); if (el && TR.run) el.textContent = trStatus(); }
+  function trBind() {
+    const go = $('#tr-go'); if (!go) return;
+    go.onclick = () => TR.run ? TR.run.stop() : trStart();
+    document.querySelectorAll('#tr-n button').forEach(b => b.onclick = () => { TR.mode = b.dataset.v; trRefresh(); });
+    document.querySelectorAll('#tr-g button').forEach(b => b.onclick = () => { TR.gens = b.dataset.v; trRefresh(); });
+    if ($('#tr-reset')) $('#tr-reset').onclick = () => { try { localStorage.removeItem(BOTW); } catch (e) { } root.CLBots.setWeights(); trRefresh(); };
+    if ($('#tr-copy')) $('#tr-copy').onclick = () => {
+      const txt = JSON.stringify(root.CLBots.W), b = $('#tr-copy');
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = '✓ ' + t('Copié'); }, () => { window.prompt(t('Copier les poids'), txt); });
+    };
+    if ($('#tr-adopt')) $('#tr-adopt').onclick = () => {
+      store.set(BOTW, { w: TR.champ, date: new Date().toISOString(), margin: TR.final.margin, se: TR.final.se, n: TR.final.n, mode: TR.mode });
+      root.CLBots.setWeights(TR.champ); TR.final = null; TR.hist = []; TR.champ = null; TR.start = null; trRefresh();
+    };
+  }
+  // Parties réparties sur plusieurs Workers (une partie à la fois par Worker)
+  function trPool() {
+    const sheets = root.CL_SHEET_STATUS && root.CL_SHEET_STATUS.ok ? root.CL_SHEET_STATUS.sheets : null, botW = adoptedInfo() ? root.CLBots.W : null;
+    let ws = []; try { for (let i = 0; i < nWorkers(); i++) { const w = new Worker('lab-worker.js'); w.postMessage({ type: 'init', sheets, botW }); ws.push(w); } } catch (e) { ws.forEach(w => w.terminate()); ws = []; }
+    let stopped = false, pending = null;
+    const exec = jobs => new Promise(res => {
+      const out = new Array(jobs.length); let next = 0, done = 0;
+      const end = () => { pending = null; res(stopped ? out.filter(Boolean) : out); };
+      pending = end; TR.done = 0; TR.total = jobs.length; trProgress();
+      if (!jobs.length) return end();
+      const got = (id, r) => { out[id] = r; done++; TR.done = done; TR.jobs++; if (done % 2 === 0 || done === jobs.length) trProgress(); };
+      if (ws.length) {
+        const feed = w => { if (stopped || next >= jobs.length) return; const id = next++; w.onmessage = e => { if (e.data.type !== 'tres') return; got(e.data.id, e.data.r); if (done === jobs.length) end(); else feed(w); }; w.postMessage({ type: 'tjob', id, job: jobs[id] }); };
+        ws.forEach(feed);
+      } else {
+        const step = () => { if (stopped) return; if (next >= jobs.length) return end(); const id = next++; got(id, root.CLTrain.playJob(jobs[id])); setTimeout(step, 0); };
+        setTimeout(step, 0);
+      }
+    });
+    return { exec, stop: () => { if (stopped) return; stopped = true; ws.forEach(w => w.terminate()); if (pending) pending(); }, isStopped: () => stopped };
+  }
+  async function trStart() {
+    const start = JSON.parse(JSON.stringify(root.CLBots.W)), seed = 1 + Math.floor(Math.random() * 1e6);
+    let pool = trPool();
+    Object.assign(TR, { run: pool, hist: [], final: null, start, champ: start, gen: 0, phase: 'try', t0: Date.now(), jobs: 0, plan: trPlan() });
+    trRefresh();
+    try {
+      const r = await root.CLTrain.evolve({ start, gens: +TR.gens, mode: TR.mode, seed, exec: pool.exec, stop: pool.isStopped,
+        onPhase: p => { TR.gen = p.gen; TR.phase = p.phase; trProgress(); },
+        onGen: (h, champ) => { TR.hist.push(h); TR.champ = champ; trRefresh(); } });
+      TR.champ = r.champ;
+      // Contrôle final s'il y a un nouveau champion (même après « Arrêter » ; un second « Arrêter » l'interrompt)
+      if (TR.hist.some(h => h.ok)) {
+        if (pool.isStopped()) { pool = trPool(); TR.run = pool; }
+        TR.phase = 'final'; TR.plan = TR.jobs + 150; trRefresh();
+        const f = await root.CLTrain.validate({ cand: TR.champ, ref: start, games: 150, mode: TR.mode, seed, exec: pool.exec });
+        if (f.n >= 30) TR.final = f;
+      }
+    } catch (e) { console.error(e); }
+    pool.stop(); TR.run = null; trRefresh();
   }
   // Tri des tableaux : clic sur un en-tête (mémorisé par tableau)
   const sortState = {};
@@ -255,11 +381,12 @@
   }
   function render() {
     const el = $('#stats');
-    el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button></div></div>' +
-      '<div class="st-body">' + (tab === 'mine' ? mine() : lab()) + '</div>';
+    el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button><button data-v="train" class="' + (tab === 'train' ? 'on' : '') + '">' + esc(t('Entraînement')) + '</button></div></div>' +
+      '<div class="st-body">' + (tab === 'mine' ? mine() : tab === 'lab' ? lab() : trainTab()) + '</div>';
     el.onclick = e => { const b = e.target.closest('#lab-sec button'); if (b) { sec = b.dataset.v; $('#lab-r').innerHTML = labResults(); enhanceTables(); } };
     el.querySelectorAll('#st-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.v; render(); });
     enhanceTables();
+    if (tab === 'train') trBind();
     if (tab === 'lab') {
       $('#lab-go').onclick = startLab;
       ['n', 'l', 'src'].forEach(k => document.querySelectorAll('#lv-' + k + ' button').forEach(b => b.onclick = () => { view[k] = b.dataset.v; render(); }));

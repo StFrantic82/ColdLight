@@ -51,6 +51,7 @@
   // Mode Worker
   if (typeof importScripts !== 'undefined' && typeof document === 'undefined') {
     self.onmessage = e => {
+      if (e.data.type === 'tjob') { let r; try { r = root.CLTrain.playJob(e.data.job); } catch (err) { r = { scores: e.data.job.ws.map(() => 0), winners: [], err: String(err) }; } self.postMessage({ type: 'tres', id: e.data.id, r }); return; }
       const { n, level, count, seed } = e.data;
       for (let k = 0; k < count; k++) {
         const nn = n === 'mix' ? 2 + (k % 3) : n;
