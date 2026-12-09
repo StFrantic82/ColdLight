@@ -179,3 +179,4 @@ Niveau 1 (w2) : A Impact 3 +3 PV · B Impact 3 +1 crédit · C Impact 2 +3 dépl
 Mesures niveau 1 (joueurs qui l'ont prise, moyenne ≈ 62 % de victoires car il faut avoir bouclé un tour) — avant : A 58 · B 77 · C 25 (4 prises) · D 27 (11) · E 47 ; w2 : A 61 · B 65 · C 59 · D 63 · E 47 (19 prises). w3 (E +2 savoir +1 Inf.) : E 78 %, trop fort.
 Visuels régénérés par `python3 tools/train-tiles.py` (recompose les éléments des tuiles d'origine ; HD dans assets/train/generated). Google Sheet mis à jour (onglets Train starting / Train level 1).
 Contrôle avec A = +3 crédits (240 parties) : départ A 44 % · B 53 · C 40 (30 prises) · D 50 · E 56 ; niveau 1 : A 64 · B 67 · C 72 (29) · D 56 · E 38 (21) — écarts dans le bruit sauf peut-être E niveau 1, un peu faible et peu choisie.
+Visuels officiels des tuiles niveau 1 intégrés (9 déc.) ; E niveau 1 = +1 blueprint (et non +1 savoir).

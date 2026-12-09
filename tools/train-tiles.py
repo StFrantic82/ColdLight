@@ -90,7 +90,7 @@ def tile(t):
 src = open(os.path.join(R, 'data.js'), encoding='utf-8').read()
 D = json.loads(re.search(r'const D = (\{.*?\});\n', src, re.S).group(1))
 KM = {'credit': 'c', 'blueprint': 'b', 'knowledge': 'k', 'influence': 'inf', 'notoriety': 'not'}
-for lvl, pre in [('level1', 'l')]:  # tuiles de départ : visuels officiels (assets/train/start_*.png)
+for lvl, pre in []:  # toutes les tuiles ont maintenant leurs visuels officiels (assets/train) ; remettre [('starting', 's'), ('level1', 'l')] pour régénérer
     for t in D['train'][lvl]:
         t = dict(t); t['immediate'] = {KM.get(k, k): v for k, v in (t.get('immediate') or {}).items()}
         im = tile(t); OUT = os.environ.get('OUT') or os.path.join(R, 'img/train'); out = os.path.join(OUT, pre + t['id'] + '.webp')
