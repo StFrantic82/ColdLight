@@ -330,3 +330,7 @@ Questions tranchées par l'auteur (9 déc.) : 1) OUI, le 1er étudiant gagne le 
 ### Tuiles Train : retour aux tuiles d'origine (9 déc., demande des auteurs)
 Les tuiles rééquilibrées (départ : A +3 crédits, B +2 savoir, E +1 dépl. + avance de 2 ; niveau 1 : B +1 crédit, C Impact 2 +3 dépl. +2 savoir, D +2 Influence, E +1 blueprint) sont mises de côté jusqu'à ce que le bot soit assez entraîné pour trancher. Visuels de la proposition conservés dans assets/train/proposition-dec2026.
 Vocabulaire : « Financement » remplacé partout par « Projet gouvernemental » dans l'app (FR).
+
+### Bot : plan Impact de la décennie (9 déc.)
+Feature `impReach` : PV attendus des 2 villes décomptées en fin de décennie = Notoriété × multiplicateur si le seuil est atteint, sinon × (1 − écart/(ouvriers restants+1))^1,5 (0 si l'écart dépasse les ouvriers restants).
+Duels (Expert, 2 j., 40 parties) contre le bot précédent : poids 0,4 → 60 % et 57,5 % de victoires (+5,2 et +1,1 PV) ; 0,6 → 50 % (+0,2) ; 0,8 → 55 % et 55 % (+7,4 / −0,4) ; 1,2 → 52,5 % (+6,5). Retenu : 0,4 (bots-weights.js).

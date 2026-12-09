@@ -57,6 +57,12 @@
       if (t.decade === CL.DECADES[S.decade] && !c.impactFlipped) f.impNow += Math.min(im, t.threshold) / t.threshold * CL.notLevel(p) * t.multiplier;
       if (t.decade !== 1970) f.endImp += Math.min(im, t.endgame.threshold) / t.endgame.threshold * t.endgame.vp;
     });
+    // Plan Impact de la décennie : PV attendus des 2 villes décomptées, selon l'écart au seuil et les ouvriers qui restent à poser
+    f.impReach = 0;
+    { const left = p.workers;
+      S.cities.forEach((c, ci) => { const t = CL.IMPACT[c.impact]; if (t.decade !== CL.DECADES[S.decade] || c.impactFlipped) return;
+        const gap = t.threshold - CL.impact(S, pid, ci), vp = CL.notLevel(p) * t.multiplier;
+        f.impReach += gap <= 0 ? vp : gap > left ? 0 : vp * Math.pow(1 - gap / (left + 1), 1.5); }); }
     // Fin de partie : valeur actuelle des professeurs et Distinctions, ressources converties
     f.profPot = 0; S.univ.forEach(u => { const d = CL.UNIV[u.id];
       if (u.prof === pid) f.profPot += Math.min(6 * d.professor.mult, CL.distValue(S, pid, u.dist) * d.professor.mult);
