@@ -57,7 +57,26 @@
       if (t.decade === CL.DECADES[S.decade] && !c.impactFlipped) f.impNow += Math.min(im, t.threshold) / t.threshold * CL.notLevel(p) * t.multiplier;
       if (t.decade !== 1970) f.endImp += Math.min(im, t.endgame.threshold) / t.endgame.threshold * t.endgame.vp;
     });
-    f.obsN = p.built.obs || 0; f.ccN = p.built.cc || 0; // poids 0 par défaut (tests de stratégie)
+    // Plan Construction ciblée : se préparer (Notoriété, blueprints, points d'action sur la Construction) pour poser un bâtiment
+    // dans une des 2 villes décomptées en fin de décennie, là où +1 d'Impact rapporte le plus
+    f.bldPlan = 0;
+    if (S.decade < 3) {
+      const bi = S.cities.findIndex(c => c.action === 'build'), C0 = CL.CITIES[bi];
+      const line = f2 => S.cities.reduce((n, c, i) => n + (f2(CL.CITIES[i]) ? c.workers.filter(w => w === pid).length : 0), 0);
+      const ap = 1 + Math.max(line(x => x.row === C0.row), line(x => x.col === C0.col)) + (S.cities[bi].build.cc != null ? 1 : 0) + p.inf;
+      const nl = CL.notLevel(p), res = p.b + Math.max(0, p.c);
+      let bestCity = 0;
+      S.cities.forEach((c, ci) => { const t = CL.IMPACT[c.impact]; if (t.decade !== CL.DECADES[S.decade] || c.impactFlipped) return;
+        const gap = t.threshold - CL.impact(S, pid, ci); if (gap <= 0 || gap > p.workers + 1) return;
+        bestCity = Math.max(bestCity, nl * t.multiplier / gap); });
+      if (bestCity > 0) for (const b of ['obs', 'cc', 'iu']) {
+        const i = p.built[b], lv = CL.BUILD[b].levels[i]; if (lv == null) continue;
+        const cost = { iu: 2, obs: S.n, cc: 4 }[b];
+        const r = (nl >= lv ? 1 : Math.max(0, 1 - (lv - nl) * .5)) * Math.min(1, res / cost) * Math.min(1, ap / lv);
+        f.bldPlan = Math.max(f.bldPlan, r * (bestCity + (b === 'obs' ? 2 : 0)));
+      }
+    }
+ // poids 0 par défaut (tests de stratégie)
     // Plan Impact de la décennie : PV attendus des 2 villes décomptées, selon l'écart au seuil et les ouvriers qui restent à poser
     f.impReach = 0;
     { const left = p.workers;
