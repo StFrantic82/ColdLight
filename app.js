@@ -139,7 +139,7 @@
     fitMap(S);
     $('#tracks').innerHTML = tracksHtml(S);
     // Joueurs
-    $('#hrecap').innerHTML = S.order.map(pid => { const p = S.players[pid]; return '<span class="hr' + (ask && ask.pid === pid ? ' on' : '') + '" style="--pc:' + PC[p.color] + '"><b>' + (S.over && S.winners.includes(pid) ? '🏆 ' : '') + esc(p.name) + '</b>' + ICN.vp(S.over ? S.scores[pid].total : p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span>'; }).join('');
+    $('#hrecap').innerHTML = S.players.map((p, pid) => { return '<span class="hr' + (ask && ask.pid === pid ? ' on' : '') + '" style="--pc:' + PC[p.color] + '"><b>' + (S.over && S.winners.includes(pid) ? '🏆 ' : '') + esc(p.name) + '</b>' + ICN.vp(S.over ? S.scores[pid].total : p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span>'; }).join('');
     { const me = viewerPid(S), act = pid => ask && ask.pid === pid;
       $('#players').innerHTML = (S.over ? scoreHtml(S) : '') + '<div class="pmine">' + playerHtml(S, S.players[me], act(me)) + '</div><div class="popps"><div class="zl2">' + t('Adversaires') + '</div>' +
         S.order.filter(pid => pid !== me).map(pid => { const p = S.players[pid]; return '<button class="oppc' + (act(pid) ? ' on' : '') + '" data-opp="' + pid + '" style="--pc:' + PC[p.color] + '"><span class="on2">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (act(pid) ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span><span class="ov2">' + t('Voir le plateau') + ' ›</span></button>'; }).join('') + '</div>';
