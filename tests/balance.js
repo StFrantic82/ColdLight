@@ -1,0 +1,36 @@
+// Tests d'équilibrage contrôlés (parties appariées). Usage : node tests/balance.js <phase train|disco> <nb graines> <sortie.jsonl> [joueurs]
+// train : même partie (même graine) jouée 5 fois, le joueur testé reçoit à chaque fois une autre tuile Train de départ.
+// disco : même partie jouée sans cadeau puis 36 fois, le joueur testé reçoit chaque fois un Brevet différent, gratuit, au départ.
+const { Worker, isMainThread, parentPort } = require('worker_threads');
+const LV = 'expert-court';
+if (!isMainThread) {
+  const CL = require('../engine.js'), B = require('../bots.js');
+  // Variante de tuiles Train de départ (TV=prop : proposition mise de côté le 9 déc.)
+  const P1 = { a: { impact: 2, extraMove: 0, immediate: { c: 3 } }, b: { impact: 3, extraMove: 0, immediate: { k: 2 } }, e: { impact: 1, extraMove: 1, immediate: { train: 2 } } };
+  const TV = { prop: P1, prop2: Object.assign({}, P1, { e: { impact: 1, extraMove: 1, immediate: { train: 1 } } }) }[process.env.TV];
+  if (process.env.RULES) Object.assign(CL.RULES, JSON.parse(process.env.RULES)); // ex. RULES='{"telemetry":1}'
+  if (TV) for (const k in TV) Object.assign(CL.TRAIN_START[k], TV[k], { immediate: TV[k].immediate });
+  parentPort.on('message', j => {
+    const g = new CL.Game({ seed: j.seed, players: Array.from({ length: j.n }, (_, i) => ({ name: 'B' + i, bot: LV })), test: j.test });
+    while (g.ask) g.choose(B.pick(g, LV));
+    const s = g.S.scores.map(x => x.total), o = s.filter((_, i) => i !== j.pid);
+    parentPort.postMessage(Object.assign({}, j, { score: s[j.pid], margin: s[j.pid] - o.reduce((a, b) => a + b, 0) / o.length, win: g.S.winners.includes(j.pid) ? 1 / g.S.winners.length : 0, test: undefined, t: j.test }));
+  });
+  return;
+}
+const fs = require('fs'), os = require('os');
+const [phase, nSeeds, out, nP = 3] = process.argv.slice(2);
+const jobs = [];
+for (let k = 0; k < +nSeeds; k++) {
+  const seed = (phase === 'train' ? 710000 : 820000) + k, n = +nP, pid = k % n;
+  if (phase === 'train') for (const tile of ['a', 'b', 'c', 'd', 'e']) jobs.push({ seed, n, pid, key: tile, test: { train: { pid, tile } } });
+  else if (phase.startsWith('gift')) { const id = +phase.slice(4); jobs.push({ seed: 820000 + k, n, pid, key: id, test: { gift: { pid, id } } }); }
+  else { jobs.push({ seed, n, pid, key: 0, test: null }); for (let id = 1; id <= 36; id++) jobs.push({ seed, n, pid, key: id, test: { gift: { pid, id } } }); }
+}
+const done = new Set(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').trim().split('\n').filter(Boolean).map(l => { const r = JSON.parse(l); return r.seed + ':' + r.key; }) : []);
+const todo = jobs.filter(j => !done.has(j.seed + ':' + j.key));
+console.log('à faire', todo.length, '/', jobs.length);
+let next = 0; const t0 = Date.now();
+const N = Math.max(1, os.cpus().length);
+for (let i = 0; i < N; i++) { const w = new Worker(__filename); const feed = () => { if (next >= todo.length) return w.terminate(); w.postMessage(todo[next++]); };
+  w.on('message', r => { fs.appendFileSync(out, JSON.stringify(r) + '\n'); feed(); }); w.on('error', e => { console.error(e); feed(); }); feed(); }

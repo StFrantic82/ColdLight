@@ -135,11 +135,12 @@
     for (let i = 0; i < n; i++) {
       if (p.notIdx >= 8) { addVp(S, pid, hasDisco(p, 6) ? 2 : 1, tr('Notoriété au maximum')); continue; }
       const next = p.notIdx + 1;
-      if (NOT_GATE[next] && !hasDisco(p, 6)) {
-        if (!canPay(p, { k: 2 })) { log(S, pid, tr('ne peut pas payer 2 savoir pour progresser en Notoriété')); continue; }
+      const gate = hasDisco(p, 6) ? (RULES.ctvGate || 0) : 2; // Color Television : pas de coût (variante de test : RULES.ctvGate)
+      if (NOT_GATE[next] && gate) {
+        if (!canPay(p, { k: gate })) { log(S, pid, tr('ne peut pas payer 2 savoir pour progresser en Notoriété')); continue; }
         const o = yield* ask(S, pid, 'notGate', tr('Payer 2 savoir pour passer au niveau ') + NOT_LEVEL[next] + tr(' de Notoriété ?'), [opt('yes', tr('Payer 2 savoir')), opt('no', tr('Ne pas progresser'))], { force: true });
         if (o.key === 'no') continue;
-        pay(S, pid, { k: 2 });
+        pay(S, pid, { k: gate });
       }
       p.notIdx = next;
       if (next === 8) addVp(S, pid, 5, tr('Notoriété niveau 6'));
@@ -624,7 +625,7 @@
     const p = P(S, pid);
     log(S, pid, ACTION_NAMES[action] + tr(' avec ') + ap + (ap > 1 ? tr(' points') : tr(' point')) + tr(' d\'action'));
     if (action === 'logistics') {
-      const max = ap + trainExtra(p) + (hasDisco(p, 19) ? 2 : 0);
+      const max = ap + trainExtra(p) + (hasDisco(p, 19) ? (RULES.telemetry != null ? RULES.telemetry : 2) : 0);
       yield* moveTrain(S, pid, max, true);
     }
     if (action === 'patent') {
@@ -864,7 +865,7 @@
   function incomeVp(S, pid, id) {
     const p = P(S, pid);
     if (id === 25) return discoCards(p).length;
-    if (id === 26) return 2 * trainImpact(p);
+    if (id === 26) return (RULES.insMult != null ? RULES.insMult : 2) * trainImpact(p);
     if (id === 27) return BUILD_KEYS.reduce((n, b) => n + (p.built[b] ? (b === 'found' ? 2 : 1) : 0), 0);
     if (id === 28) return new Set(p.fundings.filter(x => x.v).map(x => FUND[x.id].type)).size;
     if (id === 29) return new Set(p.spies.map(s => SPY[s].level)).size;
@@ -960,6 +961,7 @@
     S.combos = startIds.slice(1, n + 2).map((s, i) => ({ start: s, fund: sf[i], train: st[i] }));
     S.order = shuffle([...Array(n).keys()], r);
     S.order.forEach(pid => S.players[pid].mediaStamp = ++S.stamp);
+    if (cfg.test) S.test = cfg.test; // tests d'équilibrage : { train: { pid, tile }, gift: { pid, id } }
     return S;
   }
   function* startChoice(S, pid) {
@@ -976,6 +978,7 @@
     p.fundings.push({ id: c.fund, v: false });
     yield* gain(S, pid, { [FUND_BONUS[FUND[c.fund].type]]: 1 }, tr('Projet gouvernemental de départ'));
     p.train.tile = c.train;
+    if (S.test && S.test.train && S.test.train.pid === pid) p.train.tile = c.train = S.test.train.tile;
     yield* gain(S, pid, TRAIN_START[c.train].immediate, tr('tuile Train de départ'));
     if (s.extra === 'train:2') yield* moveTrain(S, pid, 2, true);
     if (s.extra === 'freeFieldStation') { if (buildSpots(S, pid, 'fs').length) yield* doBuild(S, pid, 'fs', { cost: {} }); }
@@ -998,6 +1001,11 @@
     if (!S.started) {
       if (RULES.lateCredit) S.order.forEach((pid, i) => { P(S, pid).c += RULES.lateCredit * i; });
       for (const pid of S.order.slice().reverse()) yield* startChoice(S, pid);
+      if (S.test && S.test.gift) { // test : Brevet donné gratuitement au départ (retiré de la pioche / rangée)
+        const { pid, id } = S.test.gift, p = P(S, pid);
+        S.discoDeck = S.discoDeck.filter(x => x !== id); const ri = S.discoRow.indexOf(id); if (ri >= 0) { S.discoRow.splice(ri, 1); refillDiscoRow(S); }
+        yield* fileDisco(S, pid, id, { free: true, slot: p.disco[0] == null ? 0 : 1 });
+      }
       S.started = true; S.decade = 0;
     }
     for (; S.decade < 3; S.decade++) {
