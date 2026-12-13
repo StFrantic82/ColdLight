@@ -409,9 +409,35 @@
       '<div class="trk"><div class="tl2">' + ICN.media('') + ' ' + t('Piste Média') + '</div><div class="media"><div class="ms mo" data-tip="' + esc(t('Reculer sous la case Départ : −2 PV')) + '"><span>◀</span><div>' + ICN.vp(-2) + '</div></div>' + media + '<div class="ms mo" data-tip="' + esc(t('Avancer au-delà de la dernière case : +2 PV')) + '"><span>▶</span><div>' + ICN.vp(2) + '</div></div></div></div>';
   }
 
+  // Brevets qui remplacent une zone du plateau perso : on recouvre la zone imprimée par la nouvelle (coordonnées du plateau 1600×848)
+  function boardMods(p) {
+    const has = id => p.disco.includes(id); if (!has(2) && !has(3) && !has(6)) return '';
+    const BG = '#f2f2f2', F = 'font-family="Arial Black,Arial,sans-serif" font-weight="900"';
+    const star = (cx, cy, r, n, fs) => '<polygon points="' + Array.from({ length: 16 }, (_, i) => { const rr = i % 2 ? r * .7 : r, a = i * Math.PI / 8; return (cx + rr * Math.sin(a)).toFixed(1) + ',' + (cy - rr * Math.cos(a)).toFixed(1); }).join(' ') + '" fill="#e2a92b" stroke="#0c2428" stroke-width="2"/><text x="' + cx + '" y="' + (cy + fs * .36) + '" text-anchor="middle" font-size="' + fs + '" ' + F + ' fill="#0c2428">' + n + '</text>';
+    const patch = (x, y, w, h, name) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + BG + '"><title>' + esc(name) + '</title></rect>';
+    const mark = (x, y, w, h) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="none" stroke="#e07a2e" stroke-width="3" stroke-dasharray="7 5"/>';
+    let g = '';
+    if (has(3)) { // Composite Materials : barème des Projets gouvernementaux différents
+      g += patch(1282, 66, 214, 80, 'Composite Materials') + star(1377, 106, 36, '', 1) +
+        '<text x="1389" y="119" text-anchor="middle" font-size="31" ' + F + ' fill="#0c2428" textLength="200" lengthAdjust="spacingAndGlyphs">1-3-6-10-15-21</text>' + mark(1280, 64, 218, 84);
+    }
+    if (has(2)) { // Laser : piste d'Influence
+      g += patch(1494, 190, 76, 70, 'Laser') + '<text x="1503" y="226" font-size="30" ' + F + ' fill="#0c2428">+</text>' + star(1544, 217, 21, '2', 22);
+      g += patch(1505, 230, 72, 66, 'Laser') + star(1541, 263, 30, '4', 34);
+      g += patch(1528, 613, 60, 36, 'Laser') + '<text x="1522" y="645" font-size="24" ' + F + ' fill="#0c2428">+1</text><circle cx="1570" cy="636" r="15" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/influence.webp" x="1560" y="624" width="20" height="24" preserveAspectRatio="xMidYMid meet"/>';
+      g += mark(1497, 186, 92, 470);
+    }
+    if (has(6)) { // Color Television : piste de Notoriété (plus de coût en savoir) et +2 PV au-delà
+      [[963, 1004], [1123, 1163], [1277, 1318], [1375, 1412], [1463, 1505]].forEach(([a, b]) => g += patch(a, 742, b - a, 54, 'Color Television'));
+      g += patch(1526, 698, 64, 41, 'Color Television') + '<text x="1527" y="733" font-size="30" ' + F + ' fill="#0c2428">+</text>' + star(1567, 722, 20, '2', 22);
+      g += mark(845, 696, 750, 108);
+    }
+    return '<svg class="pbmods" viewBox="0 0 1600 848" preserveAspectRatio="none" aria-hidden="true">' + g + '</svg>';
+  }
+
   function playerHtml(S, p, active) {
     const tile = p.train.tile ? (p.train.level1 ? CL.TRAIN_L1 : CL.TRAIN_START)[p.train.tile] : null;
-    let ov = '';
+    let ov = boardMods(p);
     ov += '<span class="mk ' + p.color + '" style="' + at(...PB.not[p.notIdx]) + '" title="' + t('Notoriété') + ' ' + CL.notLevel(p) + '"></span>';
     ov += '<span class="mk ' + p.color + '" style="' + at(PB.inf.x, PB.inf.y[p.inf]) + '" title="' + t('Influence') + ' ' + p.inf + '"></span>';
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (p.cell[i][j] != null) ov += '<img class="ov spy" src="' + img.spy(p.cell[i][j]) + '" data-zoom="' + img.spy(p.cell[i][j]) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '" alt="">';
