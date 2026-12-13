@@ -24,6 +24,7 @@ const jobs = [];
 for (let k = 0; k < +nSeeds; k++) {
   const seed = (phase === 'train' ? 710000 : 820000) + k, n = +nP, pid = k % n;
   if (phase === 'train') for (const tile of ['a', 'b', 'c', 'd', 'e']) jobs.push({ seed, n, pid, key: tile, test: { train: { pid, tile } } });
+  else if (phase === 'l1') for (const tile of ['a', 'b', 'c', 'd', 'e']) jobs.push({ seed: 930000 + k, n, pid, key: tile, test: { l1: { pid, tile } } });
   else if (phase.startsWith('gift')) { const id = +phase.slice(4); jobs.push({ seed: 820000 + k, n, pid, key: id, test: { gift: { pid, id } } }); }
   else { jobs.push({ seed, n, pid, key: 0, test: null }); for (let id = 1; id <= 36; id++) jobs.push({ seed, n, pid, key: id, test: { gift: { pid, id } } }); }
 }

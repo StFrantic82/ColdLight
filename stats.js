@@ -149,7 +149,7 @@
   function startBlock(M) {
     if (!M.length) return '<p class="muted">' + esc(t('Pas encore assez de parties.')) + '</p>';
     const lv1 = winTable('l1', t('Tuiles Train niveau 1 (après un tour complet)'), M, (r, pid) => [r.meta[pid].l1 || '—'], k => k === '—' ? { text: t('Pas d\'amélioration'), sort: 'z' } : trainLabel(true)(k), { col: t('Tuile') });
-    const fifth = winTable('fifth', t('5ᵉ type d\'action de la partie'), M, r => [r.fifth], k => ({ text: k === 'income' ? t('Revenu') : t('Immédiat') }), { col: t('Type') });
+    const fifth = winTable('fifth', t('5ᵉ type de Brevets'), M, r => [r.fifth], k => ({ text: k === 'income' ? t('Revenu') : t('Immédiat') }), { col: t('Type') });
     return '<div class="labg labw"><div>' + winTable('train', t('Tuiles Train de départ'), M, (r, pid) => [r.meta[pid].tr], trainLabel(false), { col: t('Tuile') }) + lv1 + fifth + '</div><div>' +
       winTable('startc', t('Cartes de départ (université)'), M, (r, pid) => [r.meta[pid].st], k => ({ text: root.CL.START[k] ? root.CL.START[k].university : k, img: 'img/start/' + k + '.webp' }), { col: t('Carte') }) +
       winTable('startf', t('Projets gouvernementaux de départ'), M, (r, pid) => [r.meta[pid].sf], fundLabel, { col: t('Projet'), extra: (r, pid, k) => r.meta[pid].fv.includes(k), extraName: t('Validé') }) + '</div></div>' +

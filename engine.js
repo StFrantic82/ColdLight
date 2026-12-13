@@ -526,7 +526,7 @@
       case 1: return yield* captureWithKnowledge(S, pid, 0);
       case 2: case 15: return addInf(S, pid, 1);
       case 3: return yield* validateFunding(S, pid, { free: true });
-      case 13: case 26: return yield* placeStudent(S, pid, { free: true });
+      case 4: case 13: return yield* placeStudent(S, pid, { free: true });
       case 17: return yield* moveTrain(S, pid, 1, true);
       case 19: case 25: p.c += 1; return;
       case 20: p.k += 2; return;
@@ -626,7 +626,7 @@
     const p = P(S, pid);
     log(S, pid, ACTION_NAMES[action] + tr(' avec ') + ap + (ap > 1 ? tr(' points') : tr(' point')) + tr(' d\'action'));
     if (action === 'logistics') {
-      const max = ap + trainExtra(p) + (hasDisco(p, 19) ? (RULES.telemetry != null ? RULES.telemetry : 2) : 0);
+      const max = ap + trainExtra(p) + (hasDisco(p, 19) ? (RULES.telemetry != null ? RULES.telemetry : 1) : 0);
       yield* moveTrain(S, pid, max, true);
     }
     if (action === 'patent') {
@@ -715,7 +715,7 @@
   function onceOk(S, pid, id) {
     const ci = actionCity(S, DISCO[id].region), p = P(S, pid);
     if (impact(S, pid, ci) < 4) return false;
-    if (id === 8) return (buildable(S, pid, 'cc', 9, { ignoreLevel: true, cost: { k: 2 } }) || buildable(S, pid, 'found', 9, { ignoreLevel: true, cost: { k: 2 } }));
+    if (id === 8) return (buildable(S, pid, 'cc', 9, { ignoreLevel: true, cost: { k: 3 } }) || buildable(S, pid, 'found', 9, { ignoreLevel: true, cost: { k: 3 } }));
     if (id === 12) return canPay(p, { b: 1, c: 1 });
     if (id === 10) return p.fundings.some(x => !x.v);
     if (id === 11) return p.students > 0 && discoCards(p).length >= 2;
@@ -734,9 +734,9 @@
     log(S, pid, tr('utilise « ') + DISCO[id].name + ' »');
     if (id === 7) return yield* moveTrain(S, pid, 6, true);
     if (id === 8) {
-      const os = ['cc', 'found'].filter(b => buildable(S, pid, b, 9, { ignoreLevel: true, cost: { k: 2 } })).map(b => opt(b, BUILD[b].name));
-      const o = yield* ask(S, pid, 'penicillin', tr('Construire pour 2 savoir'), os, { force: true });
-      return yield* doBuild(S, pid, o.key, { cost: { k: 2 } });
+      const os = ['cc', 'found'].filter(b => buildable(S, pid, b, 9, { ignoreLevel: true, cost: { k: 3 } })).map(b => opt(b, BUILD[b].name));
+      const o = yield* ask(S, pid, 'penicillin', tr('Construire pour 3 savoir'), os, { force: true });
+      return yield* doBuild(S, pid, o.key, { cost: { k: 3 } });
     }
     if (id === 9) { const n = new Set(p.spies.map(s => SPY[s].level)).size; return yield* gain(S, pid, { inf: n, b: n }, 'Radar'); }
     if (id === 10) { yield* validateFunding(S, pid, { free: true }); return yield* validateFunding(S, pid, { free: true }); }
