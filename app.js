@@ -141,7 +141,7 @@
     fitMap(S);
     $('#tracks').innerHTML = tracksHtml(S);
     // Joueurs
-    $('#hrecap').innerHTML = S.players.map((p, pid) => { return '<span class="hr' + (ask && ask.pid === pid ? ' on' : '') + '" style="--pc:' + PC[p.color] + '"><b>' + (S.over && S.winners.includes(pid) ? '🏆 ' : '') + esc(p.name) + '</b>' + ICN.vp(S.over ? S.scores[pid].total : p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '</span>'; }).join('');
+    $('#hrecap').innerHTML = S.players.map((p, pid) => { return '<span class="hr' + (ask && ask.pid === pid ? ' on' : '') + '" style="--pc:' + PC[p.color] + '"><b>' + (S.over && S.winners.includes(pid) ? '🏆 ' : '') + esc(p.name) + '</b>' + ICN.vp(S.over ? S.scores[pid].total : p.vp) + ICN.k(p.k) + ICN.b(p.b) + ICN.c(p.c) + ICN.inf(p.inf) + ICN.w(p.workers) + ICN.s(p.students) + ICN.media(p.media) + '<span class="tip" style="display:inline-flex;align-items:center;vertical-align:middle" data-tip="' + esc(t('Niveaux d\'espions capturés cette manche (Guerre froide)')) + '">' + ICN.spy(p.spyDecade || 0) + '</span></span>'; }).join('');
     { const me = viewerPid(S), act = pid => ask && ask.pid === pid;
       $('#players').innerHTML = (S.over ? scoreHtml(S) : '') + '<div class="pmine">' + playerHtml(S, S.players[me], act(me)) + '</div><div class="popps"><div class="zl2">' + t('Adversaires') + '</div>' +
         S.order.filter(pid => pid !== me).map(pid => { const p = S.players[pid]; return '<button class="oppc' + (act(pid) ? ' on' : '') + '" data-opp="' + pid + '" style="--pc:' + PC[p.color] + '"><span class="on2">' + esc(p.name) + (p.bot ? ' <small>' + t('bot') + '</small>' : '') + (act(pid) ? ' <small class="turn">' + t('à jouer') + '</small>' : '') + '</span><span class="ov2">' + t('Voir le plateau') + ' ›</span></button>'; }).join('') + '</div>';
@@ -192,6 +192,7 @@
     s: n => '<svg class="ic" viewBox="0 0 40 40"><path transform="translate(3 3) scale(.53)" d="' + MEEPLE + '" fill="#1d2422" stroke="#f6eedd" stroke-width="2.5"/><text x="20" y="29" text-anchor="middle" class="w">' + n + '</text></svg>',
     not: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/notoriety.webp" x="8" y="6" width="24" height="28" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
     media: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/media.webp" x="8" y="6" width="24" height="28" preserveAspectRatio="xMidYMid meet"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
+    spy: n => '<svg class="ic" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/espionage.webp" x="7" y="4" width="26" height="26" preserveAspectRatio="xMidYMid meet" opacity=".55"/><text x="20" y="27" text-anchor="middle">' + n + '</text></svg>',
   };
   // Coûts : valeur négative → nombre positif écrit en rouge dans l'icône de la ressource
   for (const key of Object.keys(ICN)) { const f = ICN[key]; ICN[key] = (n, ...r) => {
