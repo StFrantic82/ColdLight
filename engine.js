@@ -23,7 +23,7 @@
   const DECADES = [1950, 1960, 1970];
   const ACTIONS = ['logistics', 'patent', 'espionage', 'funding', 'build', 'research'];
   const ACTION_NAMES = { logistics: 'Logistique', patent: 'Dépôt de brevets', espionage: 'Contre-espionnage', funding: 'Projet gouvernemental', build: 'Construction', research: 'Colloque' };
-  const RES_NAMES = { vp: 'PV', k: 'savoir', b: 'blueprint', c: 'crédit', inf: 'Influence', not: 'Notoriété', media: 'Média' };
+  const RES_NAMES = { vp: 'PV', k: 'savoir', b: 'blueprint', c: 'crédit', inf: 'Influence', not: 'Notoriété', media: 'Média', train: 'case de train' };
   const BONUS6 = ['inf', 'k', 'not', 'vp', 'b', 'media']; // les 6 onglets du plateau perso
   const BONUS6_NAMES = { inf: '1 Influence', k: '1 savoir', not: '1 Notoriété', vp: '1 PV', b: '1 blueprint', media: 'Média +1' };
   const FUND_TYPES = ['brown', 'red', 'purple', 'green', 'teal', 'ochre'];
@@ -285,6 +285,7 @@
     const o = yield* ask(S, pid, 'trainUpgrade', tr('Premier tour de train : choisir une amélioration'),
       S.trainL1.map(id => opt('t' + id, tr('Impact ') + TRAIN_L1[id].impact + (TRAIN_L1[id].extraMove ? ', +' + TRAIN_L1[id].extraMove + tr(' déplacement') : '') + (TRAIN_L1[id].immediate ? tr(', immédiat ') + costText(TRAIN_L1[id].immediate) : ''), { t: id })), { force: true });
     const p = P(S, pid); S.trainL1 = S.trainL1.filter(x => x !== o.t);
+    if (S.test && S.test.l1 && S.test.l1.pid === pid) o.t = S.test.l1.tile; // test : tuile niveau 1 imposée
     p.train.tile = o.t; p.train.level1 = true;
     log(S, pid, tr('améliore son train'));
     yield* gain(S, pid, TRAIN_L1[o.t].immediate, tr('amélioration du train'));

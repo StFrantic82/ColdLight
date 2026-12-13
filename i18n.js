@@ -253,7 +253,7 @@
   // ---------- Constantes ----------
   I.consts.en = {
     actions: { logistics: 'Logistics', patent: 'Patent filing', espionage: 'Espionage', funding: 'Government project', build: 'Construction', research: 'Research' },
-    res: { vp: 'VP', k: 'knowledge', b: 'blueprint', c: 'credit', inf: 'Influence', not: 'Notoriety', media: 'Media' },
+    res: { vp: 'VP', k: 'knowledge', b: 'blueprint', c: 'credit', inf: 'Influence', not: 'Notoriety', media: 'Media', train: 'train space' },
     b6: { inf: '1 Influence', k: '1 knowledge', not: '1 Notoriety', vp: '1 VP', b: '1 blueprint', media: 'Media +1' },
     fund: { brown: 'brown', red: 'red', purple: 'purple', green: 'green', teal: 'blue', ochre: 'ochre' },
     cities: ['North-West', 'North-East', 'Center-West', 'Center-East', 'South-West', 'South-East'], rows: ['North', 'Center', 'South'], cols: ['West', 'East'],
@@ -261,7 +261,7 @@
   };
   I.consts.de = {
     actions: { logistics: 'Logistik', patent: 'Patentanmeldung', espionage: 'Spionageabwehr', funding: 'Regierungsprojekt', build: 'Bau', research: 'Kolloquium' },
-    res: { vp: 'SP', k: 'Wissen', b: 'Bauplan', c: 'Kredit', inf: 'Einfluss', not: 'Bekanntheit', media: 'Medien' },
+    res: { vp: 'SP', k: 'Wissen', b: 'Bauplan', c: 'Kredit', inf: 'Einfluss', not: 'Bekanntheit', media: 'Medien', train: 'Zugfeld' },
     b6: { inf: '1 Einfluss', k: '1 Wissen', not: '1 Bekanntheit', vp: '1 SP', b: '1 Bauplan', media: 'Medien +1' },
     fund: { brown: 'braun', red: 'rot', purple: 'violett', green: 'grün', teal: 'blau', ochre: 'ocker' },
     cities: ['Nordwest', 'Nordost', 'Zentrum-West', 'Zentrum-Ost', 'Südwest', 'Südost'], rows: ['Nord', 'Zentrum', 'Süd'], cols: ['West', 'Ost'],
