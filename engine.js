@@ -493,7 +493,7 @@
     log(S, pid, tr('prend le Projet gouvernemental « ') + f.name + ' »');
     yield* gain(S, pid, { [FUND_BONUS[f.type]]: 1 + already }, tr('Projet gouvernemental ') + FUND_NAMES[f.type]);
   }
-  function refillFundRow(S) { while (S.fundRow.length < 5 && S.fundDeck.length) S.fundRow.unshift(S.fundDeck.shift()); }
+  function refillFundRow(S) { S.fundRow = S.fundRow.filter(x => x != null); while (S.fundRow.length < 5 && S.fundDeck.length) S.fundRow.unshift(S.fundDeck.shift()); }
 
   // ---------- Brevets ----------
   function discoSlotsFree(p) { return [0, 1, 2, 3, 4, 5].filter(i => p.disco[i] == null); }
@@ -537,7 +537,7 @@
     }
   }
   const INSTANT_ACTION = { 31: 'research', 32: 'build', 34: 'espionage', 35: 'logistics', 36: 'funding' };
-  function refillDiscoRow(S) { while (S.discoRow.length < 5 && S.discoDeck.length) S.discoRow.push(S.discoDeck.shift()); }
+  function refillDiscoRow(S) { S.discoRow = S.discoRow.filter(x => x != null); while (S.discoRow.length < 5 && S.discoDeck.length) S.discoRow.push(S.discoDeck.shift()); }
 
   // ---------- Construction ----------
   function nextBuildIdx(p, b) { return p.built[b] < BUILD[b].levels.length ? p.built[b] : -1; }
@@ -630,13 +630,13 @@
     if (action === 'patent') {
       let left = ap;
       while (true) {
-        const os = S.discoRow.map((id, i) => ({ id, i, cost: DISCO_ROW_COST[i] })).filter(x => x.cost <= left && discoSlotsFree(p).some(s => canPay(p, { k: DISCO_SLOT_COST[s] })))
+        const os = S.discoRow.map((id, i) => ({ id, i, cost: DISCO_ROW_COST[i] })).filter(x => x.id != null && x.cost <= left && discoSlotsFree(p).some(s => canPay(p, { k: DISCO_SLOT_COST[s] })))
           .map(x => opt('d' + x.id, DISCO[x.id].name + ' (' + x.cost + tr(' pt)'), x));
         if (!os.length) break;
         os.push(opt('done', tr('Terminer')));
         const o = yield* ask(S, pid, 'pickDisco', tr('Choisir un Brevet (') + left + (left > 1 ? tr(' points') : tr(' point')) + (left > 1 ? tr(' restants') : tr(' restant')) + ')', os, { force: true });
         if (o.key === 'done') break;
-        left -= o.cost; S.discoRow.splice(o.i, 1); // la rangée n'est complétée qu'à la fin du tour
+        left -= o.cost; S.discoRow[o.i] = null; // case vide : les autres cartes gardent leur coût ; la rangée glisse et se complète à la fin du tour
         yield* fileDisco(S, pid, o.id, { action: true });
       }
     }
@@ -657,7 +657,7 @@
       let left = ap;
       if (hasDisco(p, 22)) yield* anyBonus(S, pid, 1);
       while (true) {
-        const os = S.fundRow.map((id, i) => ({ id, i, cost: FUND_ROW_COST[i + (5 - S.fundRow.length)] })).filter(x => x.cost <= left && !fundTypeBlocked(p, FUND[x.id].type))
+        const os = S.fundRow.map((id, i) => ({ id, i, cost: FUND_ROW_COST[i + (5 - S.fundRow.length)] })).filter(x => x.id != null && x.cost <= left && !fundTypeBlocked(p, FUND[x.id].type))
           .map(x => opt('f' + x.id, FUND[x.id].name + ' [' + FUND_NAMES[FUND[x.id].type] + '] (' + x.cost + tr(' pt)'), x));
         if (left >= 3) for (const t of FUND_TYPES) if (!fundTypeBlocked(p, t) && S.fundDeck.some(id => FUND[id].type === t)) os.push(opt('t' + t, tr('Chercher un Projet gouvernemental ') + FUND_NAMES[t] + tr(' dans la pioche (3 pts)'), { type: t, cost: 3 }));
         if (!os.length) break;
@@ -670,7 +670,7 @@
           const id = S.fundDeck.splice(idx, 1)[0]; shuffle(S.fundDeck, S.rnd);
           yield* takeFunding(S, pid, id);
         } else {
-          S.fundRow.splice(o.i, 1); // complétée à la fin du tour
+          S.fundRow[o.i] = null; // case vide jusqu'à la fin du tour (coûts inchangés)
           yield* takeFunding(S, pid, o.id);
         }
       }
@@ -854,9 +854,9 @@
     S.cities.forEach(c => { for (const n in c.spies) if (c.spies[n] !== 'X') c.spies[n] = null; });
     placeSpies(S, d + 1);
     // Brevets : 2 de gauche sous la pioche
-    S.discoDeck.push(...S.discoRow.splice(0, 2)); refillDiscoRow(S);
+    S.discoRow = S.discoRow.filter(x => x != null); S.discoDeck.push(...S.discoRow.splice(0, 2)); refillDiscoRow(S);
     // Projets gouvernementaux : 2 de droite sous la pioche
-    S.fundDeck.push(...S.fundRow.splice(-2, 2)); refillFundRow(S);
+    S.fundRow = S.fundRow.filter(x => x != null); S.fundDeck.push(...S.fundRow.splice(-2, 2)); refillFundRow(S);
     S.cities.forEach(c => c.workers = []);
     S.players.forEach(p => p.workers = 6);
   }

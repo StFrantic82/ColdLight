@@ -131,8 +131,10 @@
     $('#hdr-info').innerHTML = '<span class="pill">' + decadeLabel(CL.DECADES[Math.min(S.decade, 2)]) + '</span> ' + (S.round ? '<span class="pill" title="' + esc(t('Tour de la décennie')) + '">' + t('Tour') + ' ' + S.round + '/6</span> ' : '') + '<span class="pill">' + t('Ordre :') + ' ' + S.order.map(pid => dot(pc(pid))).join(' ') + '</span>';
     // Rangées
     const RP = picks(), rp = (kind, id) => G.ask && G.ask.type === kind && RP['card' + id] ? ' pick" data-k="' + RP['card' + id].key : '';
-    $('#fund-row').innerHTML = S.fundRow.map((id, i) => '<div class="slot' + rp('pickFunding', id) + '"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
-    $('#disco-row').innerHTML = S.discoRow.map((id, i) => '<div class="slot' + rp('pickDisco', id) + '"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', DCAP(id)) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
+    // Case vidée pendant le tour : elle garde sa place (les coûts ne bougent pas) jusqu'à la fin du tour
+    const emptySlot = (src, cls, cost) => '<div class="slot empty" title="' + esc(t('Remplie à la fin du tour')) + '"><span class="cost">' + ICN.ap(cost) + '</span>' + I(src, cls, '') + '</div>';
+    $('#fund-row').innerHTML = S.fundRow.map((id, i) => id == null ? emptySlot(img.fund(S.fundRow.find(x => x != null) || 1), 'fund', CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) : '<div class="slot' + rp('pickFunding', id) + '"><span class="cost">' + ICN.ap(CL.FUND_ROW_COST[i + 5 - S.fundRow.length]) + '</span>' + I(img.fund(id), 'fund', CL.FUND[id].text) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.fundDeck.length + '</div>';
+    $('#disco-row').innerHTML = S.discoRow.map((id, i) => id == null ? emptySlot(img.disco(S.discoRow.find(x => x != null) || 1), 'card', CL.DISCO_ROW_COST[i]) : '<div class="slot' + rp('pickDisco', id) + '"><span class="cost">' + ICN.ap(CL.DISCO_ROW_COST[i]) + '</span>' + I(img.disco(id), 'card', DCAP(id)) + '</div>').join('') + '<div class="muted small">' + t('pioche') + ' ' + S.discoDeck.length + '</div>';
     $('#dist-row').innerHTML = S.distRow.map(id => '<div class="slot' + rp('distinction', 'D' + id) + '">' + I(img.dist(id), 'dist', CL.DIST[id].text) + '</div>').join('');
     // Plateau redessiné
     $('#map').innerHTML = mapHtml(S);
