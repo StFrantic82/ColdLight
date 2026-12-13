@@ -107,7 +107,7 @@
 
   // ---------- Images ----------
   const img = {
-    disco: id => 'img/disco/' + id + '.webp', fund: id => 'img/fund/' + id + '.webp', dist: id => 'img/dist/' + id + '.webp', spy: id => 'img/spy/' + id + '.webp',
+    disco: id => 'img/disco/' + id + '.webp', fund: id => 'img/fund/' + id + '.webp', dist: id => 'img/dist/' + id + '.webp', spy: id => 'img/spy/' + id + '.webp', spyBack: id => 'img/spy/b' + id + '.webp',
     univ: id => 'img/univ/' + id + '.webp', start: id => 'img/start/' + id + '.webp', impact: (id, b) => 'img/impact/' + id + (b ? 'b' : '') + '.webp',
     found: id => 'img/found/' + id + '.webp', action: a => 'img/action/' + a + '.webp', fs: t => 'img/fs/' + t + '.webp', train: (t, l1) => 'img/train/' + (l1 ? 'l' : 's') + t + '.webp',
   };
@@ -409,30 +409,11 @@
       '<div class="trk"><div class="tl2">' + ICN.media('') + ' ' + t('Piste Média') + '</div><div class="media"><div class="ms mo" data-tip="' + esc(t('Reculer sous la case Départ : −2 PV')) + '"><span>◀</span><div>' + ICN.vp(-2) + '</div></div>' + media + '<div class="ms mo" data-tip="' + esc(t('Avancer au-delà de la dernière case : +2 PV')) + '"><span>▶</span><div>' + ICN.vp(2) + '</div></div></div></div>';
   }
 
-  // Brevets qui remplacent une zone du plateau perso : on recouvre la zone imprimée par la nouvelle (coordonnées du plateau 1600×848)
+  // Brevets qui remplacent une zone du plateau perso : on pose la tuile officielle sur la zone (coordonnées du plateau 1600×848)
+  const PB_OVL = { 3: ['composite', 1433, 123, 274, 103, 'Composite Materials'], 2: ['laser', 1521, 435, 135, 503, 'Laser'], 6: ['colortv', 1194, 774, 787, 137, 'Color Television'] }; // centre x, y, largeur, hauteur
   function boardMods(p) {
-    const has = id => p.disco.includes(id); if (!has(2) && !has(3) && !has(6)) return '';
-    const BG = '#f2f2f2', F = 'font-family="Arial Black,Arial,sans-serif" font-weight="900"';
-    const star = (cx, cy, r, n, fs) => '<polygon points="' + Array.from({ length: 16 }, (_, i) => { const rr = i % 2 ? r * .7 : r, a = i * Math.PI / 8; return (cx + rr * Math.sin(a)).toFixed(1) + ',' + (cy - rr * Math.cos(a)).toFixed(1); }).join(' ') + '" fill="#e2a92b" stroke="#0c2428" stroke-width="2"/><text x="' + cx + '" y="' + (cy + fs * .36) + '" text-anchor="middle" font-size="' + fs + '" ' + F + ' fill="#0c2428">' + n + '</text>';
-    const patch = (x, y, w, h, name) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + BG + '"><title>' + esc(name) + '</title></rect>';
-    const mark = (x, y, w, h) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="none" stroke="#e07a2e" stroke-width="3" stroke-dasharray="7 5"/>';
-    let g = '';
-    if (has(3)) { // Composite Materials : barème des Projets gouvernementaux différents
-      g += patch(1282, 66, 214, 80, 'Composite Materials') + star(1377, 106, 36, '', 1) +
-        '<text x="1389" y="119" text-anchor="middle" font-size="31" ' + F + ' fill="#0c2428" textLength="200" lengthAdjust="spacingAndGlyphs">1-3-6-10-15-21</text>' + mark(1280, 64, 218, 84);
-    }
-    if (has(2)) { // Laser : piste d'Influence
-      g += patch(1494, 190, 76, 70, 'Laser') + '<text x="1503" y="226" font-size="30" ' + F + ' fill="#0c2428">+</text>' + star(1544, 217, 21, '2', 22);
-      g += patch(1505, 230, 72, 66, 'Laser') + star(1541, 263, 30, '4', 34);
-      g += patch(1528, 613, 60, 36, 'Laser') + '<text x="1522" y="645" font-size="24" ' + F + ' fill="#0c2428">+1</text><circle cx="1570" cy="636" r="15" fill="#f6eedd" stroke="#0c2428" stroke-width="1.5"/><image href="img/ico/influence.webp" x="1560" y="624" width="20" height="24" preserveAspectRatio="xMidYMid meet"/>';
-      g += mark(1497, 186, 92, 470);
-    }
-    if (has(6)) { // Color Television : piste de Notoriété (plus de coût en savoir) et +2 PV au-delà
-      [[963, 1004], [1123, 1163], [1277, 1318], [1375, 1412], [1463, 1505]].forEach(([a, b]) => g += patch(a, 742, b - a, 54, 'Color Television'));
-      g += patch(1526, 698, 64, 41, 'Color Television') + '<text x="1527" y="733" font-size="30" ' + F + ' fill="#0c2428">+</text>' + star(1567, 722, 20, '2', 22);
-      g += mark(845, 696, 750, 108);
-    }
-    return '<svg class="pbmods" viewBox="0 0 1600 848" preserveAspectRatio="none" aria-hidden="true">' + g + '</svg>';
+    return Object.keys(PB_OVL).filter(id => p.disco.includes(+id)).map(id => { const [f, x, y, w, h, name] = PB_OVL[id];
+      return '<img class="ov pbovl" src="img/ovl/' + f + '.webp" data-zoom="img/ovl/' + f + '.webp" data-cap="' + esc(name) + '" style="' + at(x, y, w, h) + '" alt="">'; }).join('');
   }
 
   function playerHtml(S, p, active) {
@@ -440,7 +421,7 @@
     let ov = boardMods(p);
     ov += '<span class="mk ' + p.color + '" style="' + at(...PB.not[p.notIdx]) + '" title="' + t('Notoriété') + ' ' + CL.notLevel(p) + '"></span>';
     ov += '<span class="mk ' + p.color + '" style="' + at(PB.inf.x, PB.inf.y[p.inf]) + '" title="' + t('Influence') + ' ' + p.inf + '"></span>';
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (p.cell[i][j] != null) ov += '<img class="ov spy" src="' + img.spy(p.cell[i][j]) + '" data-zoom="' + img.spy(p.cell[i][j]) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '" alt="">';
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (p.cell[i][j] != null) { const back = p.cellBack && p.cellBack[i][j], src = back ? img.spyBack(p.cell[i][j]) : img.spy(p.cell[i][j]); ov += '<img class="ov spy' + (back ? ' back' : '') + '" src="' + src + '" data-zoom="' + src + '"' + (back ? ' title="' + esc(t('Espion capturé lors d\'une manche précédente')) + '"' : '') + ' style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '" alt="">'; }
     { const PKc = picks(); if (G.ask && G.ask.type === 'cell' && G.ask.pid === p.id) for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const o = PKc['cell' + i + j]; if (o) ov += '<span class="cpick" data-k="' + o.key + '" title="' + esc(o.label) + '" style="' + at(PB.cellX[j], PB.cellY[i], PB.cellS, PB.cellS) + '"></span>'; } }
     { const BP = G.ask && (G.ask.type === 'pickBuild' || G.ask.type === 'penicillin') && G.ask.pid === p.id ? picks() : {}; for (const b of CL.BUILD_KEYS) { const o = BP['b_' + b], xy = PB.build[b][p.built[b]]; if (o && xy) ov += '<span class="cpick bpk" data-k="' + o.key + '" title="' + esc(o.label) + '" style="' + at(xy[0], xy[1], 96, 96) + '"></span>'; } }
     for (const b of CL.BUILD_KEYS) PB.build[b].forEach((xy, i) => { if (i >= p.built[b]) ov += '<img class="bpiece" src="img/bld/' + b + '_' + p.color + '.webp" style="' + at(xy[0], xy[1], 78, 78) + '" title="' + CL.BUILD[b].name + ' (' + t('pas encore construit') + ')" alt="">'; });

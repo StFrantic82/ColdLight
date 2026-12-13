@@ -845,7 +845,8 @@
         else if (RULES.impactPartial && im === t.threshold - 1) addVp(S, p.id, notLevel(p) * (t.multiplier - 1), tr('Impact ') + CITIES[ci].name); }
       c.impactFlipped = true;
     });
-    S.players.forEach(p => { p.spyDecade = 0; p.tapped = {}; });
+    // Fin de manche : les espions capturés sont retournés sur leur verso (gris)
+    S.players.forEach(p => { p.spyDecade = 0; p.tapped = {}; p.cellBack = p.cell.map(r => r.map(x => x != null)); });
     if (d === 2) return;
     // Ordre du tour : Média décroissant, égalité = au-dessus de la pile (dernier arrivé)
     S.order = S.players.map(p => p.id).sort((a, b) => (P(S, b).media - P(S, a).media) || (P(S, b).mediaStamp - P(S, a).mediaStamp));
@@ -924,7 +925,7 @@
       id: i, name: pl.name, color: pl.color || ['blue', 'green', 'red', 'yellow'][i], bot: pl.bot || null,
       vp: 5, k: 0, b: 0, c: 0, inf: 0, notIdx: 0, media: 0, mediaVal: 1, mediaStamp: 0, workers: 6, students: 6,
       train: { pos: -1, tile: null, level1: false, laps: 0 }, built: { fs: 0, iu: 0, obs: 0, cc: 0, found: 0 },
-      cell: [[null, null, null, null], [null, null, null, null], [null, null, null, null]], spies: [], spyDecade: 0,
+      cell: [[null, null, null, null], [null, null, null, null], [null, null, null, null]], cellBack: [[false, false, false, false], [false, false, false, false], [false, false, false, false]], spies: [], spyDecade: 0,
       disco: [null, null, null, null, null, null], used: {}, tapped: {}, pendingInstant: [], fundings: [], distinctions: [],
       patentMarker: false, fundMarker: false, acts: {}, first: [],
     }));
