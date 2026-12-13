@@ -9,6 +9,8 @@ if (!isMainThread) {
   const P1 = { a: { impact: 2, extraMove: 0, immediate: { c: 3 } }, b: { impact: 3, extraMove: 0, immediate: { k: 2 } }, e: { impact: 1, extraMove: 1, immediate: { train: 2 } } };
   const TV = { prop: P1, prop2: Object.assign({}, P1, { e: { impact: 1, extraMove: 1, immediate: { train: 1 } } }) }[process.env.TV];
   if (process.env.RULES) Object.assign(CL.RULES, JSON.parse(process.env.RULES)); // ex. RULES='{"telemetry":1}'
+  const L1V = { p1: { c: { immediate: { k: 2 } }, d: { immediate: { c: 1 } } } }[process.env.L1V]; // variantes des tuiles niveau 1
+  if (L1V) for (const k in L1V) Object.assign(CL.TRAIN_L1[k], L1V[k]);
   if (TV) for (const k in TV) Object.assign(CL.TRAIN_START[k], TV[k], { immediate: TV[k].immediate });
   parentPort.on('message', j => {
     const g = new CL.Game({ seed: j.seed, players: Array.from({ length: j.n }, (_, i) => ({ name: 'B' + i, bot: LV })), test: j.test });
