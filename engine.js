@@ -10,10 +10,10 @@
   // Villes : grille 3 lignes (Nord/Centre/Sud) × 2 colonnes (Ouest/Est)
   const CITIES = [
     { id: 'NW', name: 'Nord-Ouest', row: 0, col: 0, color: 'orange', spySlots: [1, 2], seg: { k: 1, b: 1 } },
-    { id: 'NE', name: 'Nord-Est', row: 0, col: 1, color: 'red', spySlots: [7, 8], seg: { k: 1, c: 1 } },
+    { id: 'NE', name: 'Nord-Est', row: 0, col: 1, color: 'red', spySlots: [7, 8], seg: { c: 1 } },
     { id: 'CW', name: 'Centre-Ouest', row: 1, col: 0, color: 'yellow', spySlots: [3, 4], seg: { k: 1, b: 1 } },
     { id: 'CE', name: 'Centre-Est', row: 1, col: 1, color: 'purple', spySlots: [9, 10], seg: { k: 1, b: 1 } },
-    { id: 'SW', name: 'Sud-Ouest', row: 2, col: 0, color: 'blue', spySlots: [5, 6], seg: { k: 1, c: 1 } },
+    { id: 'SW', name: 'Sud-Ouest', row: 2, col: 0, color: 'blue', spySlots: [5, 6], seg: { c: 1 } },
     { id: 'SE', name: 'Sud-Est', row: 2, col: 1, color: 'green', spySlots: [11, 12], seg: { k: 1, b: 1 } },
   ];
   const ROWS = ['Nord', 'Centre', 'Sud'], COLS = ['Ouest', 'Est'];
