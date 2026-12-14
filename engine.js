@@ -258,13 +258,20 @@
     for (let i = 0; i < n; i++) {
       const from = p.train.pos, to = (from + 1) % 12;
       if (from === 11) { p.train.laps++; if (p.train.laps === 1 && !p.train.level1) yield* trainUpgrade(S, pid); }
-      if (from >= 0 && TRAIN[from] === TRAIN[to]) yield* passSegment(S, pid, TRAIN[from]);
+      if (from >= 0 && TRAIN[from] === TRAIN[to]) yield* passSegment(S, pid, TRAIN[from], !RULES.fsEnd || i === n - 1);
       p.train.pos = to;
     }
     if (n) log(S, pid, tr('avance son train de ') + n + tr(' (arrêt ') + CITIES[TRAIN[p.train.pos]].name + ')');
   }
-  function* passSegment(S, pid, ci) {
-    yield* gain(S, pid, CITIES[ci].seg, tr('voie ferrée ') + CITIES[ci].name);
+  function* passSegment(S, pid, ci, fsOk = true) {
+    let seg = RULES.segNoK ? Object.assign({}, CITIES[ci].seg, { k: 0 }) : CITIES[ci].seg; // variante de test : tronçons sans savoir
+    if (RULES.segChoice) { // variante de test : une seule ressource du tronçon, au choix
+      const ks = Object.keys(seg).filter(k => seg[k] > 0);
+      const o = yield* ask(S, pid, 'segPick', tr('Voie ferrée : choisir une ressource'), ks.map(k => opt(k, costText({ [k]: seg[k] }))), { force: ks.length > 1 });
+      seg = { [o.key]: seg[o.key] };
+    }
+    yield* gain(S, pid, seg, tr('voie ferrée ') + CITIES[ci].name);
+    if (!fsOk) return; // variante de test : Field Station seulement au dernier tronçon
     const fs = S.fs[CITIES[ci].row], side = CITIES[ci].col === 0 ? 'W' : 'E';
     const owners = fs.slots[side].filter(x => x != null);
     if (!owners.length) return;
@@ -626,7 +633,7 @@
     const p = P(S, pid);
     log(S, pid, ACTION_NAMES[action] + tr(' avec ') + ap + (ap > 1 ? tr(' points') : tr(' point')) + tr(' d\'action'));
     if (action === 'logistics') {
-      const max = ap + trainExtra(p) + (hasDisco(p, 19) ? (RULES.telemetry != null ? RULES.telemetry : 1) : 0);
+      const max = Math.min(ap + trainExtra(p) + (hasDisco(p, 19) ? (RULES.telemetry != null ? RULES.telemetry : 1) : 0), RULES.trainCap || 99);
       yield* moveTrain(S, pid, max, true);
     }
     if (action === 'patent') {
@@ -726,7 +733,7 @@
     if (id === 16) return p.c >= 1;
     if (id === 17) return p.built.fs > 0;
     if (id === 13) return S.univ.some(u => [4, 5, 6].some(s => u.slots[s] === pid) || u.prof === pid || u.cc === pid);
-    if (id === 18) return availableSpies(S).some(sp => cellSlots(S, pid, sp.id, { k: spyCost(S, pid, sp.ci, sp.id) }).length);
+    if (id === 18) return availableSpies(S).some(sp => cellSlots(S, pid, sp.id, { k: Math.max(0, spyCost(S, pid, sp.ci, sp.id) - 1) }).length);
     return true;
   }
   function* useOnce(S, pid, id) {
@@ -759,7 +766,7 @@
       const o = yield* ask(S, pid, 'radio', tr('Activer une de tes Field Stations'), os, { force: true });
       return yield* gain(S, pid, D.fieldstations.tiles.find(t => t.id === S.fs[o.row].tile).bonus, tr('Field Station'));
     }
-    if (id === 18) return yield* captureWithKnowledge(S, pid, 0);
+    if (id === 18) return yield* captureWithKnowledge(S, pid, 1); // X−1 savoir (et −1 de plus avec une Intelligence Unit)
   }
   function* placeWorker(S, pid, ci) {
     const p = P(S, pid), city = S.cities[ci], cap = S.n + 1;
