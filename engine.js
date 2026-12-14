@@ -48,7 +48,7 @@
     [{ req: 2, g: { not: 1 } }, { req: 3 }, { req: 3, c: { c: 1 } }, { req: 4, g: { distinction: 1 } }],
   ];
   const CELL_ROW_VP = [4, 7, 10];
-  const DISCO_SLOT_COST = [1, 2, 3, 4, 3, 2];
+  const DISCO_SLOT_COST = [1, 1, 2, 3, 2, 2];
   const dsc = i => (RULES.slotCost || DISCO_SLOT_COST)[i]; // coût en savoir de l'emplacement de Brevet i (variante de test : RULES.slotCost)
   const DISCO_LINK = [null, { inf: 1 }, { train: 1 }, { media: 1 }, { vp: 3 }]; // entre emplacements i et i+1
   const DISCO_ROW_COST = [1, 1, 2, 2, 3], FUND_ROW_COST = [3, 2, 2, 1, 1];

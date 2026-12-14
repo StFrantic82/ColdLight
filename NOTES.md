@@ -383,3 +383,5 @@ Deuxième passe p2 (60 nouvelles parties, `SV=p2 SEEDBASE=970000`) : Le Caire +8
 
 ### 14 déc. (soir) — Réentraînement après les changements de règles
 `node tests/evolve.js 10 3 2 40` (3 joueurs, seed 21) : 10 générations, aucune variante adoptée (contre-épreuves de −5,1 à +2,1 PV, toutes sous une erreur-type ~2,7). Le bot simule les vraies règles dans ses anticipations (gains des tronçons, PV de cellule, cartes) ; ses poids restent adaptés.
+### 14 déc. (soir) — Coût des emplacements de Brevets 1/1/2/3/2/2 (au lieu de 1/2/3/4/3/2)
+Constat (20 parties) : savoir moyen en début de tour 1,5 ; dépôt impossible faute de savoir à 57 % des tours ; savoir dépensé : paliers de Notoriété 5,1, Brevets 3,8. Test (60 parties, mêmes graines) : actions Brevet 1,93 → 2,38 par joueur, PV par action Brevet en plus +4,0 → +1,6, score moyen 96 → 103 ; Logistique +2,7 → +2,3 PV par action. Appliqué (moteur + chiffres des 4 plateaux joueurs).
