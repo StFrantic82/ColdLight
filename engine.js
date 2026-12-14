@@ -786,7 +786,7 @@
     const ob = city.build.obs;
     if (ob != null && ob !== pid && P(S, ob).inf >= 1) {
       const o = yield* ask(S, ob, 'observatory', pname(S, pid) + tr(' pose dans ta ville avec Observatory : activer ta piste d\'Influence en dépensant 1 Influence ?'), [opt('yes', tr('Oui')), opt('no', tr('Non'))], { force: true });
-      if (o.key === 'yes') { yield* activateInfluence(S, ob); P(S, ob).inf -= 1; }
+      if (o.key === 'yes') { yield* activateInfluence(S, ob); const q = P(S, ob); q.inf -= 1; const sp = q.spent || (q.spent = {}); sp.inf = (sp.inf || 0) + 1; }
     }
     const row = CITIES[ci].row, col = CITIES[ci].col;
     const inRow = S.cities.reduce((n, c, i) => n + (CITIES[i].row === row ? c.workers.filter(x => x === pid).length : 0), 0);
@@ -799,7 +799,7 @@
     if (p.inf > 0) {
       const os = []; for (let i = 0; i <= p.inf; i++) os.push(opt('i' + i, i === 0 ? tr('Aucune Influence') : tr('Dépenser ') + i + tr(' Influence (') + (ap + i) + tr(' points)'), { n: i }));
       const o = yield* ask(S, pid, 'spendInf', tr('Tu as ') + ap + (ap > 1 ? tr(' points') : tr(' point')) + tr(' d\'action pour ') + ACTION_NAMES[action] + tr('. Dépenser de l\'Influence ?'), os, { force: true });
-      p.inf -= o.n; ap += o.n;
+      p.inf -= o.n; ap += o.n; if (o.n) { const sp = p.spent || (p.spent = {}); sp.inf = (sp.inf || 0) + o.n; sp.infAp = (sp.infAp || 0) + o.n; } // statistiques
     }
     p.acts[action] = (p.acts[action] || 0) + 1; if (p.first.length < 3) p.first.push(action);
     yield* doAction(S, pid, action, ap);
