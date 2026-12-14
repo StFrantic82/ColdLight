@@ -11,7 +11,9 @@ if (!isMainThread) {
   if (process.env.RULES) Object.assign(CL.RULES, JSON.parse(process.env.RULES)); // ex. RULES='{"telemetry":1}'
   const L1V = { p1: { c: { immediate: { k: 2 } }, d: { immediate: { c: 1 } } } }[process.env.L1V]; // variantes des tuiles niveau 1
   if (L1V) for (const k in L1V) Object.assign(CL.TRAIN_L1[k], L1V[k]);
-  const SV = { p1: { 7: { extra: 'train:1' }, 4: { gain: { knowledge: 3, credit: 1, influence: 3 } }, 13: { gain: { knowledge: 3, blueprint: 2, credit: 1, influence: 3, vp: -3 } }, 5: { gain: { knowledge: 4, blueprint: 2, credit: 1 } }, 6: { gain: { knowledge: 2, blueprint: 1, credit: 1, influence: 5 } }, 9: { gain: { knowledge: 1, blueprint: 1, credit: 2, influence: 2 } }, 10: { gain: { knowledge: 1, credit: 1, influence: 2 } } } }[process.env.SV]; // variantes des cartes de départ
+  const SVS = { p1: { 7: { extra: 'train:1' }, 4: { gain: { knowledge: 3, credit: 1, influence: 3 } }, 13: { gain: { knowledge: 3, blueprint: 2, credit: 1, influence: 3, vp: -3 } }, 5: { gain: { knowledge: 4, blueprint: 2, credit: 1 } }, 6: { gain: { knowledge: 2, blueprint: 1, credit: 1, influence: 5 } }, 9: { gain: { knowledge: 1, blueprint: 1, credit: 2, influence: 2 } }, 10: { gain: { knowledge: 1, credit: 1, influence: 2 } } } };
+  SVS.p2 = Object.assign({}, SVS.p1, { 8: { gain: { knowledge: 1, blueprint: 4, credit: 1, influence: 4 } }, 11: { gain: { knowledge: 2, credit: 1, influence: 2 } }, 10: { gain: { knowledge: 1, influence: 2 } } });
+  const SV = SVS[process.env.SV]; // variantes des cartes de départ
   if (SV) for (const k in SV) Object.assign(CL.START[k], SV[k]);
   if (TV) for (const k in TV) Object.assign(CL.TRAIN_START[k], TV[k], { immediate: TV[k].immediate });
   parentPort.on('message', j => {
@@ -28,7 +30,7 @@ const jobs = [];
 for (let k = 0; k < +nSeeds; k++) {
   const seed = (phase === 'train' ? 710000 : 820000) + k, n = +nP, pid = k % n;
   if (phase === 'train') for (const tile of ['a', 'b', 'c', 'd', 'e']) jobs.push({ seed, n, pid, key: tile, test: { train: { pid, tile } } });
-  else if (phase === 'start') for (let id = 1; id <= 13; id++) jobs.push({ seed: 950000 + k, n, pid, key: id, test: { start: { pid, id } } });
+  else if (phase === 'start') for (let id = 1; id <= 13; id++) jobs.push({ seed: (+process.env.SEEDBASE || 950000) + k, n, pid, key: id, test: { start: { pid, id } } });
   else if (phase === 'l1') for (const tile of ['a', 'b', 'c', 'd', 'e']) jobs.push({ seed: 930000 + k, n, pid, key: tile, test: { l1: { pid, tile } } });
   else if (phase.startsWith('gift')) { const id = +phase.slice(4); jobs.push({ seed: 820000 + k, n, pid, key: id, test: { gift: { pid, id } } }); }
   else { jobs.push({ seed, n, pid, key: 0, test: null }); for (let id = 1; id <= 36; id++) jobs.push({ seed, n, pid, key: id, test: { gift: { pid, id } } }); }
