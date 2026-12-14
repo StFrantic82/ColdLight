@@ -49,6 +49,7 @@
   ];
   const CELL_ROW_VP = [4, 7, 10];
   const DISCO_SLOT_COST = [1, 2, 3, 4, 3, 2];
+  const dsc = i => (RULES.slotCost || DISCO_SLOT_COST)[i]; // coût en savoir de l'emplacement de Brevet i (variante de test : RULES.slotCost)
   const DISCO_LINK = [null, { inf: 1 }, { train: 1 }, { media: 1 }, { vp: 3 }]; // entre emplacements i et i+1
   const DISCO_ROW_COST = [1, 1, 2, 2, 3], FUND_ROW_COST = [3, 2, 2, 1, 1];
   const INF_TRACK = { 2: { c: 1 }, 4: { any: 1 }, 6: { vp: 3 } }, INF_TRACK_LASER = { 2: { c: 1 }, 4: { any: 1 }, 6: { vp: 4 } };
@@ -517,10 +518,10 @@
     let slot;
     if (o2.slot != null) slot = o2.slot;
     else {
-      const os = discoSlotsFree(p).filter(i => o2.free || canPay(p, { k: DISCO_SLOT_COST[i] })).map(i => opt('d' + i, tr('Emplacement ') + (i + 1) + ' (' + DISCO_SLOT_COST[i] + tr(' savoir)'), { i }));
+      const os = discoSlotsFree(p).filter(i => o2.free || canPay(p, { k: dsc(i) })).map(i => opt('d' + i, tr('Emplacement ') + (i + 1) + ' (' + dsc(i) + tr(' savoir)'), { i }));
       slot = (yield* ask(S, pid, 'discoSlot', tr('Où poser « ') + DISCO[id].name + ' » ?', os, { force: true })).i;
     }
-    if (!o2.free) pay(S, pid, { k: DISCO_SLOT_COST[slot] });
+    if (!o2.free) pay(S, pid, { k: dsc(slot) });
     p.disco[slot] = id;
     log(S, pid, tr('dépose le Brevet « ') + DISCO[id].name + ' »');
     const mult = hasDisco(p, 20) && o2.action ? 2 : 1;
@@ -645,7 +646,7 @@
     if (action === 'patent') {
       let left = ap;
       while (true) {
-        const os = S.discoRow.map((id, i) => ({ id, i, cost: DISCO_ROW_COST[i] })).filter(x => x.id != null && x.cost <= left && discoSlotsFree(p).some(s => canPay(p, { k: DISCO_SLOT_COST[s] })))
+        const os = S.discoRow.map((id, i) => ({ id, i, cost: DISCO_ROW_COST[i] })).filter(x => x.id != null && x.cost <= left && discoSlotsFree(p).some(s => canPay(p, { k: dsc(s) })))
           .map(x => opt('d' + x.id, DISCO[x.id].name + ' (' + x.cost + tr(' pt)'), x));
         if (!os.length) break;
         os.push(opt('done', tr('Terminer')));
