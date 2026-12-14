@@ -1,0 +1,14 @@
+start parties appariées complètes : 50
+7 La Sorbonne {"knowledge":1,"blueprint":1,"credit":1,"influence":3}   n= 50 écart +  8.3 ±3.4  vict 50%   ▲
+4 Universität Heidelberg {"knowledge":3,"credit":1,"influence":4}      n= 50 écart +  8.1 ±3.1  vict 52%   ▲
+13 Jāmiʿat al-Qāhirah {"knowledge":3,"blueprint":3,"credit":1,"influence":3,"vp":-3} n= 50 écart +  7.1 ±3.8  vict 50% 
+5 Harvard University {"knowledge":5,"blueprint":2,"credit":1}          n= 50 écart +  6.2 ±3.2  vict 38% 
+1 Oxford University {"knowledge":2,"blueprint":2,"credit":1,"influence":3} n= 50 écart +  3.7 ±3.3  vict 46% 
+3 Leningradskiy Universitet {"knowledge":2,"blueprint":4,"credit":1,"influence":1} n= 50 écart  -0.6 ±4.2  vict 46% 
+12 Indian Institute of Science {"knowledge":2,"credit":2,"influence":5} n= 50 écart  -1.7 ±3.1  vict 28% 
+2 Collège de France {"knowledge":3,"blueprint":2,"credit":1,"influence":2} n= 50 écart  -2.5 ±4.0  vict 28% 
+8 Cambridge University {"knowledge":1,"blueprint":4,"influence":4}     n= 50 écart  -2.8 ±2.9  vict 32% 
+11 University of Melbourne {"knowledge":2,"influence":2}               n= 50 écart  -3.8 ±3.4  vict 30% 
+9 Università di Bologna {"knowledge":1,"blueprint":1,"credit":1,"influence":2} n= 50 écart  -5.8 ±3.0  vict 26% 
+6 Tokyo Daigaku {"knowledge":1,"blueprint":1,"credit":1,"influence":5} n= 50 écart  -6.2 ±2.8  vict 24%   ▼
+10 University of Toronto {"influence":2}                               n= 50 écart -10.1 ±3.7  vict 20%   ▼
