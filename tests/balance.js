@@ -11,6 +11,8 @@ if (!isMainThread) {
   if (process.env.RULES) Object.assign(CL.RULES, JSON.parse(process.env.RULES)); // ex. RULES='{"telemetry":1}'
   const L1V = { p1: { c: { immediate: { k: 2 } }, d: { immediate: { c: 1 } } } }[process.env.L1V]; // variantes des tuiles niveau 1
   if (L1V) for (const k in L1V) Object.assign(CL.TRAIN_L1[k], L1V[k]);
+  const SV = { p1: { 7: { extra: 'train:1' }, 4: { gain: { knowledge: 3, credit: 1, influence: 3 } }, 13: { gain: { knowledge: 3, blueprint: 2, credit: 1, influence: 3, vp: -3 } }, 5: { gain: { knowledge: 4, blueprint: 2, credit: 1 } }, 6: { gain: { knowledge: 2, blueprint: 1, credit: 1, influence: 5 } }, 9: { gain: { knowledge: 1, blueprint: 1, credit: 2, influence: 2 } }, 10: { gain: { knowledge: 1, credit: 1, influence: 2 } } } }[process.env.SV]; // variantes des cartes de départ
+  if (SV) for (const k in SV) Object.assign(CL.START[k], SV[k]);
   if (TV) for (const k in TV) Object.assign(CL.TRAIN_START[k], TV[k], { immediate: TV[k].immediate });
   parentPort.on('message', j => {
     const g = new CL.Game({ seed: j.seed, players: Array.from({ length: j.n }, (_, i) => ({ name: 'B' + i, bot: LV })), test: j.test });

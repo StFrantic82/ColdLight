@@ -998,7 +998,7 @@
     p.train.tile = c.train;
     if (S.test && S.test.train && S.test.train.pid === pid) p.train.tile = c.train = S.test.train.tile;
     yield* gain(S, pid, TRAIN_START[c.train].immediate, tr('tuile Train de départ'));
-    if (s.extra === 'train:2') yield* moveTrain(S, pid, 2, true);
+    if (/^train:\d+$/.test(s.extra || '')) yield* moveTrain(S, pid, +s.extra.slice(6), true);
     if (s.extra === 'freeFieldStation') { if (buildSpots(S, pid, 'fs').length) yield* doBuild(S, pid, 'fs', { cost: {} }); }
     if (s.extra === 'discoveryChoose1of3') {
       const three = S.discoDeck.splice(0, 3);
