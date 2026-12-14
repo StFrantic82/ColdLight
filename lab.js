@@ -27,7 +27,7 @@
         not: p.notIdx, inf: p.inf, dec: dec[pid], bt: ['fs', 'iu', 'obs', 'cc', 'found'].map(b => p.built[b] || 0)
       };
     });
-    return { n, seat: S.order.slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), acts: S.players.map(p => Object.assign({}, p.acts)), first: S.players.map(p => p.first.slice()), fifth: S.fifthType, univ: S.univ.map(u => u.id), meta };
+    return { n, seat: S.order.slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), acts: S.players.map(p => Object.assign({}, p.acts)), spent: S.players.map(p => Object.assign({}, p.spent || {})), first: S.players.map(p => p.first.slice()), fifth: S.fifthType, univ: S.univ.map(u => u.id), meta };
   }
   // Agrège une liste de résumés
   function aggregate(list) {

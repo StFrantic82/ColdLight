@@ -121,6 +121,7 @@
     const p = P(S, pid), plan = payPlan(p, cost);
     if (!plan) throw new Error(tr('Paiement impossible'));
     p.k -= plan.k; p.b -= plan.b; p.c -= plan.c; p.inf -= plan.inf; p.vp -= plan.vp;
+    const sp = p.spent || (p.spent = {}); for (const r of ['k', 'b', 'c', 'inf']) if (plan[r]) sp[r] = (sp[r] || 0) + plan[r]; // statistiques
   }
   const costText = c => Object.entries(c).filter(([, v]) => v).map(([k, v]) => v + ' ' + RES_NAMES[k]).join(', ') || 'rien';
 
@@ -941,7 +942,7 @@
       train: { pos: -1, tile: null, level1: false, laps: 0 }, built: { fs: 0, iu: 0, obs: 0, cc: 0, found: 0 },
       cell: [[null, null, null, null], [null, null, null, null], [null, null, null, null]], cellBack: [[false, false, false, false], [false, false, false, false], [false, false, false, false]], spies: [], spyDecade: 0,
       disco: [null, null, null, null, null, null], used: {}, tapped: {}, pendingInstant: [], fundings: [], distinctions: [],
-      patentMarker: false, fundMarker: false, acts: {}, first: [],
+      patentMarker: false, fundMarker: false, acts: {}, spent: {}, first: [],
     }));
     const actions = shuffle(ACTIONS.slice(), r), impacts = shuffle(D.impact.tiles.map(t => t.id), r);
     const fTok = shuffle(D.foundations.tokens.map(t => t.id), r);

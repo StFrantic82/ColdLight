@@ -8,6 +8,7 @@
   const PC = { blue: '#2f6fd6', green: '#2f9a3e', red: '#d23b3b', yellow: '#e0b21c' };
   const COMP = ['pendant', 'professeurs', 'distinctions', 'impact', 'ressources', 'financements'];
   const ACTS = ['logistics', 'patent', 'espionage', 'funding', 'build', 'research', 'board'];
+  const SPENT = ['k', 'b', 'c', 'inf'];
   const COMPN = { pendant: 'PV en cours de partie', professeurs: 'Professeurs', distinctions: 'Distinctions', impact: 'Tuiles Impact', ressources: 'Ressources', financements: 'Projets gouvernementaux non validés' };
   const META = ['tr', 'st', 'sf', 'l1', 'fu', 'fv', 'dist', 'prof', 'cc', 'stud', 'spies', 'rows', 'bld', 'laps', 'not', 'inf', 'dec', 'bt'];
   let sec = 'ov';
@@ -16,10 +17,10 @@
   const LABK = 'coldlight-lab', LABMAX = 3000;
   function packOne(r, level) {
     const keys = []; const ki = k => { let i = keys.indexOf(k); if (i < 0) { keys.push(k); i = keys.length - 1; } return i; };
-    return { n: r.n, l: level, o: r.seat, w: r.winners, s: r.scores.map(x => COMP.map(c => x[c]).concat(x.total)), d: r.disco, k: keys, x: r.src.map(o => Object.entries(o).map(([k, v]) => [ki(k), v])), a: r.acts ? r.acts.map(o => ACTS.map(k => o[k] || 0)) : null, f: r.first ? r.first.map(l => l.map(k => ACTS.indexOf(k))) : null, m: r.meta ? r.meta.map(o => META.map(k => o[k])) : null, g: r.univ ? [r.fifth === 'income' ? 1 : 0, r.univ] : null, h: r.hb || null };
+    return { n: r.n, l: level, o: r.seat, w: r.winners, s: r.scores.map(x => COMP.map(c => x[c]).concat(x.total)), d: r.disco, k: keys, x: r.src.map(o => Object.entries(o).map(([k, v]) => [ki(k), v])), a: r.acts ? r.acts.map(o => ACTS.map(k => o[k] || 0)) : null, p: r.spent ? r.spent.map(o => SPENT.map(k => o[k] || 0)) : null, f: r.first ? r.first.map(l => l.map(k => ACTS.indexOf(k))) : null, m: r.meta ? r.meta.map(o => META.map(k => o[k])) : null, g: r.univ ? [r.fifth === 'income' ? 1 : 0, r.univ] : null, h: r.hb || null };
   }
   function unpack(c) {
-    return { n: c.n, level: c.l, seat: c.o, winners: c.w, scores: c.s.map(a => { const o = { total: a[6] }; COMP.forEach((k, i) => o[k] = a[i]); return o; }), disco: c.d, src: c.x.map(arr => Object.fromEntries(arr.map(([i, v]) => [c.k[i], v]))), acts: c.a ? c.a.map(a => Object.fromEntries(ACTS.map((k, i) => [k, a[i]]))) : null, first: c.f ? c.f.map(l => l.map(i => ACTS[i])) : null, meta: c.m ? c.m.map(a => Object.fromEntries(META.map((k, i) => [k, a[i]]))) : null, fifth: c.g ? (c.g[0] ? 'income' : 'instant') : null, univ: c.g ? c.g[1] : null, hb: c.h || null };
+    return { n: c.n, level: c.l, seat: c.o, winners: c.w, scores: c.s.map(a => { const o = { total: a[6] }; COMP.forEach((k, i) => o[k] = a[i]); return o; }), disco: c.d, src: c.x.map(arr => Object.fromEntries(arr.map(([i, v]) => [c.k[i], v]))), acts: c.a ? c.a.map(a => Object.fromEntries(ACTS.map((k, i) => [k, a[i]]))) : null, spent: c.p ? c.p.map(a => Object.fromEntries(SPENT.map((k, i) => [k, a[i]]))) : null, first: c.f ? c.f.map(l => l.map(i => ACTS[i])) : null, meta: c.m ? c.m.map(a => Object.fromEntries(META.map((k, i) => [k, a[i]]))) : null, fifth: c.g ? (c.g[0] ? 'income' : 'instant') : null, univ: c.g ? c.g[1] : null, hb: c.h || null };
   }
   function loadLab() { try { return (JSON.parse(localStorage.getItem(LABK)) || []).map(unpack); } catch (e) { return []; } }
   let saved = null;
@@ -102,7 +103,17 @@
     const firstH = '<h4>' + esc(t('Victoires selon les 3 premières actions')) + '</h4>' + (cs.length ? '<div class="scroll"><table class="st-t acts" data-id="first3"><thead><tr><th>' + esc(t('3 premières actions')) + '</th><th>' + esc(t('Joueurs')) + '</th><th>' + esc(t('Victoires')) + '</th><th>' + esc(t('Attendu')) + '</th><th>' + esc(t('Score moyen')) + '</th></tr></thead><tbody>' +
       cs.map(c => { const wr = c.w / c.n, ex = c.exp / c.n; return '<tr><td class="combo3" data-sort="' + esc(c.key.split('|').map(actName).join(' + ')) + '">' + c.key.split('|').map(actIcon).join('') + '</td><td>' + c.n + '</td><td data-sort="' + wr + '" class="' + (wr > ex + .05 ? 'up' : wr < ex - .05 ? 'down' : '') + '">' + Math.round(wr * 100) + ' %</td><td>' + Math.round(ex * 100) + ' %</td><td>' + (c.score / c.n).toFixed(1) + '</td></tr>'; }).join('') +
       '</tbody></table></div><p class="muted small">' + esc(t('Ordre ignoré. « Attendu » = chance de victoire moyenne pour ce nombre de joueurs. Seules les combinaisons jouées au moins {n} fois sont listées.').replace('{n}', minN)) + '</p>' : '<p class="muted">' + esc(t('Pas encore assez de parties.')) + '</p>');
-    return '<div class="labg"><div>' + actsH + '</div><div>' + firstH + '</div></div>';
+    // Ressources dépensées (parties enregistrées depuis le 14 déc.)
+    const SL = L.filter(r => r.spent), sg = { w: [], m: [], l: [] };
+    SL.forEach(r => { const min = Math.min(...r.scores.map(s => s.total));
+      r.spent.forEach((a, pid) => { sg.m.push(a); if (r.winners.includes(pid)) sg.w.push(a); else if (r.scores[pid].total === min) sg.l.push(a); }); });
+    const SN = { k: ['knowledge', 'Savoir'], b: ['blueprint', 'Blueprints'], c: [null, 'Crédits'], inf: ['influence', 'Influence'] };
+    const sIcon = k => SN[k][0] ? '<img class="aico" style="width:22px;height:22px;object-fit:contain;background:none" src="img/ico/' + SN[k][0] + '.webp" alt="">' : '<span class="aico b" style="background:#e3a64a;color:#0c2428;border-radius:50%">¢</span>';
+    const spentH = SL.length ? '<h4>' + esc(t('Ressources dépensées par partie (moyenne par joueur)')) + '</h4><div class="scroll"><table class="st-t acts" data-id="spent"><thead><tr><th>' + esc(t('Ressource')) + '</th><th>' + esc(t('Gagnants')) + '</th><th>' + esc(t('Moyenne')) + '</th><th>' + esc(t('Perdants')) + '</th></tr></thead><tbody>' +
+      SPENT.map(k => { const w = avg(sg.w, k), m = avg(sg.m, k), l = avg(sg.l, k);
+        return '<tr><td><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">' + sIcon(k) + esc(t(SN[k][1])) + '</span></td><td class="' + (w > l + .5 ? 'up' : w < l - .5 ? 'down' : '') + '">' + w.toFixed(1) + '</td><td>' + m.toFixed(1) + '</td><td>' + l.toFixed(1) + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="muted small">' + SL.length + ' ' + esc(t('parties (les plus anciennes n\'enregistraient pas les dépenses).')) + '</p>' : '';
+    return '<div class="labg"><div>' + actsH + spentH + '</div><div>' + firstH + '</div></div>';
   }
   function labResults() {
     const results = filtered();
