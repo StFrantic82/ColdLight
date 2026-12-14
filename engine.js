@@ -143,7 +143,7 @@
         pay(S, pid, { k: gate });
       }
       p.notIdx = next;
-      if (next === 8) addVp(S, pid, 5, tr('Notoriété niveau 6'));
+      if (next === 8) addVp(S, pid, hasDisco(p, 6) ? 3 : 5, tr('Notoriété niveau 6')); // Color Television : 3 PV
     }
   }
   function addMedia(S, pid, n) {
@@ -530,12 +530,12 @@
       case 17: return yield* moveTrain(S, pid, 1, true);
       case 19: case 25: p.c += 1; return;
       case 20: p.k += 2; return;
-      case 21: case 30: return yield* addNot(S, pid, 1);
+      case 30: return yield* addNot(S, pid, 1);
       case 22: case 28: return addMedia(S, pid, 1);
       case 23: case 29: return addInf(S, pid, 2);
       case 24: return yield* promote(S, pid, { free: true });
       case 27: p.b += 2; return;
-      case 33: return addVp(S, pid, 2 * discoCards(p).length, 'Microscope');
+      case 33: p.c += 1; return addVp(S, pid, 2 * discoCards(p).length, 'Microscope'); // + 1 crédit immédiat
     }
   }
   const INSTANT_ACTION = { 31: 'research', 32: 'build', 34: 'espionage', 35: 'logistics', 36: 'funding' };
@@ -732,7 +732,7 @@
   function* useOnce(S, pid, id) {
     const p = P(S, pid); p.used[id] = true;
     log(S, pid, tr('utilise « ') + DISCO[id].name + ' »');
-    if (id === 7) return yield* moveTrain(S, pid, 6, true);
+    if (id === 7) return yield* moveTrain(S, pid, RULES.rocket != null ? RULES.rocket : 5, true);
     if (id === 8) {
       const os = ['cc', 'found'].filter(b => buildable(S, pid, b, 9, { ignoreLevel: true, cost: { k: 3 } })).map(b => opt(b, BUILD[b].name));
       const o = yield* ask(S, pid, 'penicillin', tr('Construire pour 3 savoir'), os, { force: true });
