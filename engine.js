@@ -938,7 +938,7 @@
     const S = { n, rngA: cfg.seed >>> 0, decade: 0, log: [], stamp: 0, over: false, cfg }; S.rnd = mkRnd(S); const r = S.rnd;
     S.players = cfg.players.map((pl, i) => ({
       id: i, name: pl.name, color: pl.color || ['blue', 'green', 'red', 'yellow'][i], bot: pl.bot || null,
-      vp: 5, k: 0, b: 0, c: 0, inf: 0, notIdx: 0, media: 0, mediaVal: 1, mediaStamp: 0, workers: 6, students: 6,
+      vp: 2, k: 0, b: 0, c: 0, inf: 0, notIdx: 0, media: 0, mediaVal: 1, mediaStamp: 0, workers: 6, students: 6,
       train: { pos: -1, tile: null, level1: false, laps: 0 }, built: { fs: 0, iu: 0, obs: 0, cc: 0, found: 0 },
       cell: [[null, null, null, null], [null, null, null, null], [null, null, null, null]], cellBack: [[false, false, false, false], [false, false, false, false], [false, false, false, false]], spies: [], spyDecade: 0,
       disco: [null, null, null, null, null, null], used: {}, tapped: {}, pendingInstant: [], fundings: [], distinctions: [],
@@ -959,6 +959,7 @@
     // Universités
     const univs = cfg.universities || (cfg.firstGame ? D.universities.universities.filter(u => u.recommended).map(u => u.id) : D.universities.universities.map(u => u.id));
     const chosen = shuffle(univs.slice(), r).slice(0, 6);
+    const tst = cfg.test && cfg.test.start; if (tst && !chosen.includes(tst.id)) chosen[5] = tst.id; // test : carte de départ imposée
     const dist = shuffle(D.distinctions.tiles.map(t => t.id), r);
     S.univ = chosen.map((id, ci) => ({ id, slots: { 4: null, 5: null, 6: null }, prof: null, cc: null, dist: dist[ci] }));
     S.distPile = dist.slice(6); S.distRow = S.distPile.splice(0, 3);
@@ -970,6 +971,7 @@
     S.trainL1 = shuffle(D.train.level1.map(t => t.id), r).slice(0, n + 1);
     // Doyen + combinaisons de départ
     const startIds = shuffle(S.univ.map(u => u.id), r); // carte de départ n = université n
+    if (tst && startIds[0] === tst.id) [startIds[0], startIds[1]] = [startIds[1], startIds[0]];
     S.dean = S.univ.findIndex(u => u.id === startIds[0]);
     const sf = shuffle(D.fundings.startingCards.map(c => c.id), r), st = shuffle(D.train.starting.map(t => t.id), r);
     S.combos = startIds.slice(1, n + 2).map((s, i) => ({ start: s, fund: sf[i], train: st[i] }));
@@ -980,7 +982,9 @@
   }
   function* startChoice(S, pid) {
     const o = yield* ask(S, pid, 'combo', tr('Choisir ta combinaison de départ'), S.combos.map((c, i) => opt('c' + i, START[c.start].university + ' + ' + FUND[c.fund].name + tr(' + train ') + c.train, { i })), { force: true });
-    const c = S.combos.splice(o.i, 1)[0], p = P(S, pid), s = START[c.start];
+    const c = S.combos.splice(o.i, 1)[0], p = P(S, pid);
+    if (S.test && S.test.start && S.test.start.pid === pid && c.start !== S.test.start.id) { const ot = S.combos.find(x => x.start === S.test.start.id); if (ot) ot.start = c.start; c.start = S.test.start.id; }
+    const s = START[c.start];
     p.start = c;
     log(S, pid, tr('choisit ') + s.university);
     const g = s.gain;
