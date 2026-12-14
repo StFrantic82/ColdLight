@@ -265,6 +265,11 @@
   }
   function* passSegment(S, pid, ci, fsOk = true) {
     let seg = RULES.segNoK ? Object.assign({}, CITIES[ci].seg, { k: 0 }) : CITIES[ci].seg; // variante de test : tronçons sans savoir
+    if (RULES.segJoker && seg.c) seg = { joker: 1 }; // variante de test : les tronçons « savoir + crédit » donnent 1 ressource au choix
+    if (seg.joker) {
+      const o = yield* ask(S, pid, 'segPick', tr('Voie ferrée : 1 ressource au choix'), ['k', 'b', 'c'].map(k => opt(k, costText({ [k]: 1 }))), { force: true });
+      seg = { [o.key]: seg.joker };
+    }
     if (RULES.segChoice) { // variante de test : une seule ressource du tronçon, au choix
       const ks = Object.keys(seg).filter(k => seg[k] > 0);
       const o = yield* ask(S, pid, 'segPick', tr('Voie ferrée : choisir une ressource'), ks.map(k => opt(k, costText({ [k]: seg[k] }))), { force: ks.length > 1 });
