@@ -938,7 +938,7 @@
     const S = { n, rngA: cfg.seed >>> 0, decade: 0, log: [], stamp: 0, over: false, cfg }; S.rnd = mkRnd(S); const r = S.rnd;
     S.players = cfg.players.map((pl, i) => ({
       id: i, name: pl.name, color: pl.color || ['blue', 'green', 'red', 'yellow'][i], bot: pl.bot || null,
-      vp: 2, k: 0, b: 0, c: 0, inf: 0, notIdx: 0, media: 0, mediaVal: 1, mediaStamp: 0, workers: 6, students: 6,
+      vp: 5, k: 0, b: 0, c: 0, inf: 0, notIdx: 0, media: 0, mediaVal: 1, mediaStamp: 0, workers: 6, students: 6,
       train: { pos: -1, tile: null, level1: false, laps: 0 }, built: { fs: 0, iu: 0, obs: 0, cc: 0, found: 0 },
       cell: [[null, null, null, null], [null, null, null, null], [null, null, null, null]], cellBack: [[false, false, false, false], [false, false, false, false], [false, false, false, false]], spies: [], spyDecade: 0,
       disco: [null, null, null, null, null, null], used: {}, tapped: {}, pendingInstant: [], fundings: [], distinctions: [],
