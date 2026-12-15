@@ -388,3 +388,12 @@ Constat (20 parties) : savoir moyen en début de tour 1,5 ; dépôt impossible f
 ### 15 déc. — Cartes de départ, version de l'auteur (60 nouvelles parties × 13, SEEDBASE=990000)
 Le Caire (3/3/1/3, −3 PV) +10,3 · Bologne +8,2 · Collège de France +7,4 · Leningrad +5,7 · Indian Institute +3,9 · Heidelberg +3,0 · Oxford +2,8 · Harvard +1,8 · Tokyo +0,4 · Melbourne (sans crédit) −8,4 · Toronto (3 Influence) −10,7 · Cambridge −10,9 · La Sorbonne (sans crédit) −13,6 (±3 à 4). Les 4 dernières sont exactement les 4 cartes sans crédit de départ.
 Même série après La Sorbonne (1 crédit, 3 Influence, train +2) et Le Caire −5 PV : Bologne +8,9 · Le Caire +8,1 · Collège de France +6,2 · Indian Institute +5,7 · Leningrad +3,8 · Heidelberg +1,8 · Tokyo +1,2 · Harvard +0,2 · Oxford 0,0 · Melbourne −7,3 · La Sorbonne −8,2 · Toronto −9,4 · Cambridge −11,1.
+
+### 15 déc. — cartes de départ, ensemble conseillé (SV=p3, 60 graines, SEEDBASE 990000)
+Gains testés : CdF k3 b1 c1 i2 · Sorbonne k1 b1 c1 i3 +train 2 · Cambridge k1 b3 c2 i3 · Bologne k1 b1 c2 i1 · Toronto c1 i3 · Melbourne k2 c1 i3 · Caire k2 b2 c1 i3 −3 PV (autres inchangées).
+Écarts : Melbourne +7.8, Oxford +3.4, IIS +2.1, Caire +2.0, Heidelberg +1.7, Tokyo +0.9, Cambridge +0.7, Sorbonne +0.2, Leningrad −0.5, Harvard −0.9, Toronto −1.9, Bologne −4.4, CdF −11.0.
+(Le rapport affiche les gains de data.js, pas ceux de la variante.) Détail : tests/results-start-p3.txt
+
+### 15 déc. — cartes de départ FINALES (visuels de l'auteur, 60 graines, SEEDBASE 990000)
+Gains : Oxford k2 b2 c1 i3 · CdF k3 b1 c1 i3 · Leningrad k2 b4 c1 i1 · Heidelberg k3 c1 i3 · Harvard k4 b2 c1 · Tokyo k2 b1 c1 i5 · Sorbonne k1 b1 c1 i3 +train 2 · Cambridge k1 b3 c2 i3 · Bologne k1 b1 c2 i1 +Field Station · Toronto c1 i3 +Brevet 1/3 · Melbourne k2 c1 i2 +Fondation 1/3 · IIS k2 c2 i5 · Caire k2 b2 c1 i3 −3 PV.
+Écarts : Cambridge +4.7, CdF +3.6, Caire +3.6, Oxford +3.4, Tokyo +1.1, Sorbonne 0.0, IIS −0.1, Toronto −0.6, Heidelberg −1.3, Bologne −2.9, Melbourne −3.0, Leningrad −3.1, Harvard −5.6 (marge ±3). Toutes les cartes dans ±6 PV (avant : −11 à +9).

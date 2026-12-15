@@ -13,6 +13,7 @@ if (!isMainThread) {
   if (L1V) for (const k in L1V) Object.assign(CL.TRAIN_L1[k], L1V[k]);
   const SVS = { p1: { 7: { extra: 'train:1' }, 4: { gain: { knowledge: 3, credit: 1, influence: 3 } }, 13: { gain: { knowledge: 3, blueprint: 2, credit: 1, influence: 3, vp: -3 } }, 5: { gain: { knowledge: 4, blueprint: 2, credit: 1 } }, 6: { gain: { knowledge: 2, blueprint: 1, credit: 1, influence: 5 } }, 9: { gain: { knowledge: 1, blueprint: 1, credit: 2, influence: 2 } }, 10: { gain: { knowledge: 1, credit: 1, influence: 2 } } } };
   SVS.p2 = Object.assign({}, SVS.p1, { 8: { gain: { knowledge: 1, blueprint: 4, credit: 1, influence: 4 } }, 11: { gain: { knowledge: 2, credit: 1, influence: 2 } }, 10: { gain: { knowledge: 1, influence: 2 } } });
+  SVS.p3 = { 2: { gain: { knowledge: 3, blueprint: 1, credit: 1, influence: 2 } }, 7: { gain: { knowledge: 1, blueprint: 1, credit: 1, influence: 3 }, extra: 'train:2' }, 8: { gain: { knowledge: 1, blueprint: 3, credit: 2, influence: 3 } }, 9: { gain: { knowledge: 1, blueprint: 1, credit: 2, influence: 1 } }, 10: { gain: { credit: 1, influence: 3 } }, 11: { gain: { knowledge: 2, credit: 1, influence: 3 } }, 13: { gain: { knowledge: 2, blueprint: 2, credit: 1, influence: 3, vp: -3 } } };
   const SV = SVS[process.env.SV]; // variantes des cartes de départ
   if (SV) for (const k in SV) Object.assign(CL.START[k], SV[k]);
   if (TV) for (const k in TV) Object.assign(CL.TRAIN_START[k], TV[k], { immediate: TV[k].immediate });
