@@ -1,0 +1,14 @@
+start parties appariées complètes : 60
+9 Università di Bologna {k:1,b:1,c:2,inf:2} n= 60 écart +  8.9 ±3.1  vict 45%   ▲
+13 Jāmiʿat al-Qāhirah {k:3,b:3,c:1,inf:3,"vp":-5} n= 60 écart +  8.1 ±3.3  vict 47%   ▲
+2 Collège de France {k:3,b:2,c:1,inf:2} n= 60 écart +  6.2 ±3.8  vict 42% 
+12 Indian Institute of Science {k:2,c:2,inf:5} n= 60 écart +  5.7 ±3.7  vict 33% 
+3 Leningradskiy Universitet {k:2,b:4,c:1,inf:1} n= 60 écart +  3.8 ±3.2  vict 33% 
+4 Universität Heidelberg {k:3,c:1,inf:3}      n= 60 écart +  1.8 ±3.5  vict 40% 
+6 Tokyo Daigaku {k:2,b:1,c:1,inf:5} n= 60 écart +  1.2 ±3.8  vict 40% 
+5 Harvard University {k:4,b:2,c:1}          n= 60 écart +  0.2 ±3.3  vict 37% 
+1 Oxford University {k:2,b:2,c:1,inf:3} n= 60 écart +  0.0 ±3.4  vict 37% 
+11 University of Melbourne {k:2,inf:2}               n= 60 écart  -7.3 ±2.8  vict 22%   ▼
+7 La Sorbonne {c:1,inf:3}                               n= 60 écart  -8.2 ±3.4  vict 28%   ▼
+10 University of Toronto {inf:3}                               n= 60 écart  -9.4 ±3.4  vict 22%   ▼
+8 Cambridge University {k:1,b:4,inf:4}     n= 60 écart -11.1 ±3.7  vict 23%   ▼
