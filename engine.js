@@ -1020,7 +1020,7 @@
     if (!S.started) {
       if (RULES.lateCredit) S.order.forEach((pid, i) => { P(S, pid).c += RULES.lateCredit * i; });
       for (const pid of S.order.slice().reverse()) yield* startChoice(S, pid);
-      if (S.test && S.test.gift) { // test : Brevet donné gratuitement au départ (retiré de la pioche / rangée)
+      if (S.test && S.test.gift && !S.test.gift.at) { // test : Brevet donné gratuitement au départ (retiré de la pioche / rangée)
         const { pid, id } = S.test.gift, p = P(S, pid);
         S.discoDeck = S.discoDeck.filter(x => x !== id); const ri = S.discoRow.indexOf(id); if (ri >= 0) { S.discoRow.splice(ri, 1); refillDiscoRow(S); }
         yield* fileDisco(S, pid, id, { free: true, slot: p.disco[0] == null ? 0 : 1 });
@@ -1029,6 +1029,11 @@
     }
     for (; S.decade < 3; S.decade++) {
       if (!S.inDecade) { log(S, null, tr('— Années ') + DECADES[S.decade] + ' —'); S.round = 0; S.ti = S.order.length; S.inDecade = true; }
+      if (S.round === 0 && S.test && S.test.gift && S.test.gift.at === S.decade && !S.giftDone) { // test : Brevet donné au début d'une décennie
+        S.giftDone = true; const { pid, id } = S.test.gift, p = P(S, pid);
+        S.discoDeck = S.discoDeck.filter(x => x !== id); const ri = S.discoRow.indexOf(id); if (ri >= 0) { S.discoRow[ri] = null; refillDiscoRow(S); }
+        const fr = p.disco.findIndex(x => x == null); if (fr >= 0 && !S.players.some(q => q.disco.includes(id))) yield* fileDisco(S, pid, id, { free: true, slot: fr });
+      }
       while (true) {
         if (S.ti >= S.order.length) { if (!S.players.some(p => p.workers > 0)) break; S.round++; S.ti = 0; }
         const pid = S.order[S.ti];

@@ -34,7 +34,7 @@ for (let k = 0; k < +nSeeds; k++) {
   else if (phase === 'start') for (let id = 1; id <= 13; id++) jobs.push({ seed: (+process.env.SEEDBASE || 950000) + k, n, pid, key: id, test: { start: { pid, id } } });
   else if (phase === 'l1') for (const tile of ['a', 'b', 'c', 'd', 'e']) jobs.push({ seed: 930000 + k, n, pid, key: tile, test: { l1: { pid, tile } } });
   else if (phase.startsWith('gift')) { const id = +phase.slice(4); jobs.push({ seed: 820000 + k, n, pid, key: id, test: { gift: { pid, id } } }); }
-  else { jobs.push({ seed, n, pid, key: 0, test: null }); for (let id = 1; id <= 36; id++) jobs.push({ seed, n, pid, key: id, test: { gift: { pid, id } } }); }
+  else { jobs.push({ seed, n, pid, key: 0, test: null }); for (let id = 1; id <= 36; id++) jobs.push({ seed, n, pid, key: id, test: { gift: Object.assign({ pid, id }, process.env.GIFTAT ? { at: +process.env.GIFTAT } : {}) } }); }
 }
 const done = new Set(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').trim().split('\n').filter(Boolean).map(l => { const r = JSON.parse(l); return r.seed + ':' + r.key; }) : []);
 const todo = jobs.filter(j => !done.has(j.seed + ':' + j.key));
