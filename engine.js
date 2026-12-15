@@ -974,7 +974,7 @@
     if (tst && startIds[0] === tst.id) [startIds[0], startIds[1]] = [startIds[1], startIds[0]];
     S.dean = S.univ.findIndex(u => u.id === startIds[0]);
     const sf = shuffle(D.fundings.startingCards.map(c => c.id), r), st = shuffle(D.train.starting.map(t => t.id), r);
-    S.combos = startIds.slice(1, n + 2).map((s, i) => ({ start: s, fund: sf[i], train: st[i] }));
+    S.combos = startIds.slice(1, n + 2 - (RULES.combosN ? 1 : 0)).map((s, i) => ({ start: s, fund: sf[i], train: st[i] }));
     S.order = shuffle([...Array(n).keys()], r);
     S.order.forEach(pid => S.players[pid].mediaStamp = ++S.stamp);
     if (cfg.test) S.test = cfg.test; // tests d'équilibrage : { train: { pid, tile }, gift: { pid, id } }
