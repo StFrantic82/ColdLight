@@ -390,12 +390,61 @@
       const st = sortState[id]; if (st) sortTable(tb, st.col, st.dir);
     });
   }
+  // ---------- Export PDF (capacité « downloads ») ----------
+  let dl = null;
+  if (root.claude && root.claude.use) root.claude.use('downloads').then(d => { dl = d; const el = $('#stats'); if (d && el && !el.classList.contains('hidden') && el.innerHTML && !$('#st-pdf')) render(); }).catch(() => { });
+  const loadJs = src => new Promise((ok, ko) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  async function exportPdf() {
+    const btn = $('#st-pdf'); if (!btn || btn.disabled || !dl) return;
+    const label = btn.textContent, restoreSec = sec; btn.disabled = true; btn.textContent = t('Préparation du PDF…');
+    try {
+      await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+      await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      const { jsPDF } = root.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+      const W = 210, H = 297, M = 10, cw = W - 2 * M; let y = M;
+      const tabName = { mine: 'Vos parties', lab: 'Laboratoire', train: 'Entraînement' }[tab];
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16);
+      pdf.text('Cold Light - ' + t('Statistiques') + ' - ' + t(tabName), M, y + 6);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9);
+      pdf.text(new Date().toLocaleString(), W - M, y + 6, { align: 'right' }); y += 12;
+      // Ajoute un élément au PDF, découpé en pages si besoin
+      const add = async (el, title) => {
+        const cv = await root.html2canvas(el, { scale: 1.6, backgroundColor: "#f6eedd", logging: false });
+        const mmPerPx = cw / cv.width; let sy = 0;
+        if (title) { if (y > H - 40) { pdf.addPage(); y = M; } pdf.setFont('helvetica', 'bold'); pdf.setFontSize(13); pdf.text(title, M, y + 5); y += 9; }
+        while (sy < cv.height - 1) {
+          let room = (H - M - y) / mmPerPx; if (room < 40 / mmPerPx) { pdf.addPage(); y = M; room = (H - 2 * M) / mmPerPx; }
+          const h = Math.min(room, cv.height - sy), part = document.createElement('canvas');
+          part.width = cv.width; part.height = Math.ceil(h);
+          part.getContext('2d').drawImage(cv, 0, sy, cv.width, h, 0, 0, cv.width, h);
+          pdf.addImage(part.toDataURL('image/jpeg', 0.9), 'JPEG', M, y, cw, h * mmPerPx);
+          sy += h; y += h * mmPerPx + 4;
+        }
+      };
+      $('#stats').classList.add('pdf-mode');
+      if (tab === 'lab' && $('#lab-r')) {
+        const secs = [['ov', 'Vue d\'ensemble'], ['start', 'Mise en place'], ['cards', 'Cartes'], ['play', 'Façon de jouer']];
+        for (const [v, l] of secs) { sec = v; $('#lab-r').innerHTML = labResults(); enhanceTables(); await frame(); await add($('#lab-r'), t(l)); }
+      } else await add($('#stats .st-body'));
+      await dl.save({ filename: 'Cold Light - statistiques - ' + t(tabName) + '.pdf', data: pdf.output('arraybuffer') });
+      btn.textContent = t('PDF enregistré');
+    } catch (e) {
+      btn.textContent = e && e.code === 'declined' ? label : t('Export impossible');
+      if (!(e && e.code === 'declined')) console.warn('[Cold Light] export PDF', e);
+    } finally {
+      $('#stats').classList.remove('pdf-mode');
+      if (tab === 'lab' && $('#lab-r')) { sec = restoreSec; $('#lab-r').innerHTML = labResults(); enhanceTables(); }
+      setTimeout(() => { const b = $('#st-pdf'); if (b) { b.disabled = false; b.textContent = label; } }, 2500);
+    }
+  }
   function render() {
     const el = $('#stats');
-    el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button><button data-v="train" class="' + (tab === 'train' ? 'on' : '') + '">' + esc(t('Entraînement')) + '</button></div></div>' +
+    el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button><button data-v="train" class="' + (tab === 'train' ? 'on' : '') + '">' + esc(t('Entraînement')) + '</button></div>' + (dl ? '<button type="button" id="st-pdf" class="st-pdf">' + esc(t('Exporter en PDF')) + '</button>' : '') + '</div>' +
       '<div class="st-body">' + (tab === 'mine' ? mine() : tab === 'lab' ? lab() : trainTab()) + '</div>';
     el.onclick = e => { const b = e.target.closest('#lab-sec button'); if (b) { sec = b.dataset.v; $('#lab-r').innerHTML = labResults(); enhanceTables(); } };
     el.querySelectorAll('#st-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.v; render(); });
+    if ($('#st-pdf')) $('#st-pdf').onclick = exportPdf;
     enhanceTables();
     if (tab === 'train') trBind();
     if (tab === 'lab') {
