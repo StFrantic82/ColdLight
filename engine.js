@@ -447,7 +447,7 @@
   const fundTypeBlocked = (p, t) => p.fundings.some(x => !x.v && FUND[x.id].type === t);
   function fundCondition(S, pid, f) {
     const p = P(S, pid), c = f.condition || {};
-    const studentsIn = (filter) => S.univ.reduce((n, u, ci) => n + (filter(ci) && [4, 5, 6].some(s => u.slots[s] === pid) ? 1 : 0), 0);
+    const studentsIn = (filter) => S.univ.reduce((n, u, ci) => n + (filter(ci) && ([4, 5, 6].some(s => u.slots[s] === pid) || u.prof === pid || u.cc === pid) ? 1 : 0), 0); // étudiant OU professeur
     const where = { west: ci => CITIES[ci].col === 0, east: ci => CITIES[ci].col === 1, north: ci => CITIES[ci].row === 0, center: ci => CITIES[ci].row === 1, south: ci => CITIES[ci].row === 2 };
     if (c.students != null && studentsIn(where[c.where] || (() => true)) < c.students) return false;
     if (c.professors != null && S.univ.filter(u => u.prof === pid || u.cc === pid).length < c.professors) return false;
