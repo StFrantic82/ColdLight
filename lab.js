@@ -27,7 +27,7 @@
         not: p.notIdx, inf: p.inf, dec: dec[pid], bt: ['fs', 'iu', 'obs', 'cc', 'found'].map(b => p.built[b] || 0)
       };
     });
-    return { n, seat: S.order.slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), acts: S.players.map(p => Object.assign({}, p.acts)), spent: S.players.map(p => Object.assign({}, p.spent || {})), first: S.players.map(p => p.first.slice()), fifth: S.fifthType, univ: S.univ.map(u => u.id), meta };
+    return { n, s0: S.order0 ? 1 : 0, seat: (S.order0 || S.order).slice(), scores: S.scores, winners: S.winners, src, disco: S.players.map(p => p.disco.filter(x => x != null)), acts: S.players.map(p => Object.assign({}, p.acts)), spent: S.players.map(p => Object.assign({}, p.spent || {})), first: S.players.map(p => p.first.slice()), fifth: S.fifthType, univ: S.univ.map(u => u.id), meta };
   }
   // Agrège une liste de résumés
   function aggregate(list) {
@@ -35,8 +35,8 @@
     for (const r of list) {
       r.scores.forEach((s, pid) => {
         const pos = r.seat.indexOf(pid) + 1, k = r.n + '-' + pos;
-        const b = A.byPos[k] = A.byPos[k] || { n: r.n, pos, games: 0, wins: 0, score: 0 };
-        b.games++; b.score += s.total; if (r.winners.includes(pid)) b.wins += 1 / r.winners.length;
+        if (r.s0) { const b = A.byPos[k] = A.byPos[k] || { n: r.n, pos, games: 0, wins: 0, score: 0 };
+        b.games++; b.score += s.total; if (r.winners.includes(pid)) b.wins += 1 / r.winners.length; }
         for (const c in s) A.comp[c] = (A.comp[c] || 0) + s[c];
         for (const c in r.src[pid]) A.src[c] = (A.src[c] || 0) + r.src[pid][c];
         r.disco[pid].forEach(id => { const d = A.disco[id] = A.disco[id] || { id, owned: 0, score: 0, wins: 0 }; d.owned++; d.score += s.total; if (r.winners.includes(pid)) d.wins += 1 / r.winners.length; });

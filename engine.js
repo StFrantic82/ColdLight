@@ -976,6 +976,7 @@
     const sf = shuffle(D.fundings.startingCards.map(c => c.id), r), st = shuffle(D.train.starting.map(t => t.id), r);
     S.combos = startIds.slice(1, n + 2 - (RULES.combosN ? 1 : 0)).map((s, i) => ({ start: s, fund: sf[i], train: st[i] }));
     S.order = shuffle([...Array(n).keys()], r);
+    S.order0 = S.order.slice(); // ordre du tour au départ (statistiques)
     S.order.forEach(pid => S.players[pid].mediaStamp = ++S.stamp);
     if (cfg.test) S.test = cfg.test; // tests d'équilibrage : { train: { pid, tile }, gift: { pid, id } }
     return S;

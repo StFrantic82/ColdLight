@@ -409,3 +409,4 @@ Gains : Oxford k2 b2 c1 i3 · CdF k3 b1 c1 i3 · Leningrad k2 b4 c1 i1 · Heidel
 3 j., 150 parties : N+1 combinaisons → places 1/2/3 : victoires 33/29/38 %, écart −0.8/−1.7/+2.5 (±3). N combinaisons (RULES.combosN) → 37/22/41 %, −1.0/−4.2/+5.2.
 4 j., 100 parties : N+1 → 25/32/19/24 %, −1.3/+3.1/−3.0/+1.2 (±4). N → 25/25/19/31 %, +1.1/−1.2/−2.0/+2.1.
 Pas d'avantage du 1er joueur chez les bots ; passer à N combinaisons favorise surtout le dernier joueur (qui choisit en premier).
+- 15 déc. : stats « Victoires par place » corrigées. La place était lue dans S.order en fin de partie (ordre de la dernière décennie, fixé par la piste Média → biais vers le meilleur joueur). Désormais S.order0 (ordre de départ) ; les anciens résultats (sans drapeau s0) sont exclus de ce graphique. Contrôle sur 50 parties 3 j. : victoires selon l'ordre final 40/30/30 %, selon l'ordre de départ 34/40/26 %.
