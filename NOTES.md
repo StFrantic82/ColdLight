@@ -402,3 +402,4 @@ Gains : Oxford k2 b2 c1 i3 · CdF k3 b1 c1 i3 · Leningrad k2 b4 c1 i1 · Heidel
 - Donné au départ (1950) : moyenne +9,1. Détail tests/results-disco-gift-dec15.txt
 - Donné au début des années 1960 (GIFTAT=1, crochet `test.gift.at`, ignoré si les 6 emplacements sont pleins) : moyenne +7,8. Détail tests/results-disco-gift60-dec15.txt
 - Combiné (écart à la moyenne, moyenne des 2 tests) : hauts Space Suit +11,4, Color TV +7,8, Telemetry +5,3, Multilayer +5,1, Rocket +5,0 ; bas Nuclear Reactor −9,9, Genetic Code −6,8, Reentry Capsule −6,2, Particle Accelerator −6,1, Prestressed Concrete −5,4, Birth Control Pill −5,3.
+- 15 déc. (décision auteur) : Color Television → plus de PV en dernière case (progression gratuite gardée, +2 PV au-delà conservés) ; Automated Telephone Switchboard → +1 Influence immédiat ; Heat-Resistant Plastic → plus de bonus immédiat (+2 savoir retiré). Visuels 06/18/20 et superposition colortv mis à jour.

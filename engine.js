@@ -145,7 +145,7 @@
         pay(S, pid, { k: gate });
       }
       p.notIdx = next;
-      if (next === 8) addVp(S, pid, hasDisco(p, 6) ? 3 : 5, tr('Notoriété niveau 6')); // Color Television : 3 PV
+      if (next === 8 && !hasDisco(p, 6)) addVp(S, pid, 5, tr('Notoriété niveau 6')); // Color Television : pas de PV en fin de piste
     }
   }
   function addMedia(S, pid, n) {
@@ -538,12 +538,11 @@
     const p = P(S, pid);
     switch (id) {
       case 1: return yield* captureWithKnowledge(S, pid, 0);
-      case 2: case 15: return addInf(S, pid, 1);
+      case 2: case 15: case 18: return addInf(S, pid, 1);
       case 3: return yield* validateFunding(S, pid, { free: true });
       case 4: case 13: return yield* placeStudent(S, pid, { free: true });
       case 17: return yield* moveTrain(S, pid, 1, true);
       case 19: case 25: p.c += 1; return;
-      case 20: p.k += 2; return;
       case 30: return yield* addNot(S, pid, 1);
       case 22: case 28: return addMedia(S, pid, 1);
       case 23: case 29: return addInf(S, pid, 2);
