@@ -392,11 +392,17 @@
   }
   // ---------- Export PDF (capacité « downloads ») ----------
   let dl = null;
-  if (root.claude && root.claude.use) root.claude.use('downloads').then(d => { dl = d; const el = $('#stats'); if (d && el && !el.classList.contains('hidden') && el.innerHTML && !$('#st-pdf')) render(); }).catch(() => { });
+  let dlAsk = null;
+  // window.claude n'existe pas toujours au chargement du script : on demande la capacité au moment voulu
+  const getDl = () => { if (dl) return Promise.resolve(dl); if (!root.claude || !root.claude.use) return Promise.resolve(null);
+    if (!dlAsk) dlAsk = root.claude.use('downloads').then(d => (dl = d)).catch(() => null).finally(() => { if (!dl) dlAsk = null; });
+    return dlAsk; };
   const loadJs = src => new Promise((ok, ko) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
   const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   async function exportPdf() {
-    const btn = $('#st-pdf'); if (!btn || btn.disabled || !dl) return;
+    const btn = $('#st-pdf'); if (!btn || btn.disabled) return;
+    if (!dl) { btn.disabled = true; btn.textContent = t('Préparation du PDF…'); await Promise.race([getDl(), new Promise(r => setTimeout(r, 15000))]); btn.disabled = false; btn.textContent = t('Exporter en PDF');
+      if (!dl) { btn.textContent = t('Export indisponible ici'); setTimeout(() => { const b = $('#st-pdf'); if (b) b.textContent = t('Exporter en PDF'); }, 4000); return; } }
     const label = btn.textContent, restoreSec = sec; btn.disabled = true; btn.textContent = t('Préparation du PDF…');
     try {
       await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
@@ -440,11 +446,11 @@
   }
   function render() {
     const el = $('#stats');
-    el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button><button data-v="train" class="' + (tab === 'train' ? 'on' : '') + '">' + esc(t('Entraînement')) + '</button></div>' + (dl ? '<button type="button" id="st-pdf" class="st-pdf">' + esc(t('Exporter en PDF')) + '</button>' : '') + '</div>' +
+    el.innerHTML = '<div class="st-head"><h2>' + esc(t('Statistiques')) + '</h2><div class="seg" id="st-tabs"><button data-v="mine" class="' + (tab === 'mine' ? 'on' : '') + '">' + esc(t('Vos parties')) + '</button><button data-v="lab" class="' + (tab === 'lab' ? 'on' : '') + '">' + esc(t('Laboratoire')) + '</button><button data-v="train" class="' + (tab === 'train' ? 'on' : '') + '">' + esc(t('Entraînement')) + '</button></div>' + '<button type="button" id="st-pdf" class="st-pdf">' + esc(t('Exporter en PDF')) + '</button>' + '</div>' +
       '<div class="st-body">' + (tab === 'mine' ? mine() : tab === 'lab' ? lab() : trainTab()) + '</div>';
     el.onclick = e => { const b = e.target.closest('#lab-sec button'); if (b) { sec = b.dataset.v; $('#lab-r').innerHTML = labResults(); enhanceTables(); } };
     el.querySelectorAll('#st-tabs button').forEach(b => b.onclick = () => { tab = b.dataset.v; render(); });
-    if ($('#st-pdf')) $('#st-pdf').onclick = exportPdf;
+    if ($('#st-pdf')) $('#st-pdf').onclick = exportPdf; getDl();
     enhanceTables();
     if (tab === 'train') trBind();
     if (tab === 'lab') {
